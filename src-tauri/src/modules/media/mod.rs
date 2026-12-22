@@ -6,10 +6,11 @@ mod gsmtc;
 pub mod model;
 
 use crate::core::module::IslandModule;
+use crate::core::sync::lock;
 use model::{MediaAction, MediaState};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
@@ -18,9 +19,6 @@ pub const MODULE_ID: &str = "media";
 pub const STATE_EVENT: &str = "media:state";
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 /// Shared with the commands: how to reach the worker, and the last state it saw.
 #[derive(Default)]

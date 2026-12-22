@@ -21,6 +21,8 @@ pub struct AppConfig {
     pub hide_on_fullscreen: bool,
     /// Module id → enabled. Missing ids count as disabled.
     pub modules: BTreeMap<String, bool>,
+    /// Module id → that module's own settings; each module owns and validates its shape.
+    pub module_settings: BTreeMap<String, serde_json::Value>,
 }
 
 impl Default for AppConfig {
@@ -30,6 +32,7 @@ impl Default for AppConfig {
             top_offset: DEFAULT_TOP_OFFSET_PX,
             hide_on_fullscreen: true,
             modules: BTreeMap::new(),
+            module_settings: BTreeMap::new(),
         }
     }
 }
@@ -44,6 +47,17 @@ impl AppConfig {
         let mut modules = self.modules.clone();
         modules.insert(id.to_owned(), enabled);
         Self { modules, ..self.clone() }
+    }
+
+    pub fn module_setting(&self, id: &str) -> Option<&serde_json::Value> {
+        self.module_settings.get(id)
+    }
+
+    /// Returns a new config with the settings of one module replaced.
+    pub fn with_module_setting(&self, id: &str, value: serde_json::Value) -> Self {
+        let mut module_settings = self.module_settings.clone();
+        module_settings.insert(id.to_owned(), value);
+        Self { module_settings, ..self.clone() }
     }
 
     /// Returns a new config targeting another monitor.
@@ -109,6 +123,18 @@ mod tests {
     fn modules_are_disabled_by_default() {
         let cfg = AppConfig::default();
         assert!(!cfg.is_module_enabled("media"));
+    }
+
+    #[test]
+    fn stores_module_settings_without_touching_the_original() {
+        let original = AppConfig::default();
+        let value = serde_json::json!({ "detail": "title" });
+        let updated = original.with_module_setting("notifications", value.clone());
+        assert_eq!(updated.module_setting("notifications"), Some(&value));
+        assert_eq!(original.module_setting("notifications"), None);
+        let reloaded = parse(&serde_json::to_string(&updated).unwrap()).unwrap();
+        assert_eq!(reloaded, updated, "module settings survive a save/load round trip");
+        assert_eq!(parse("{}").unwrap().module_settings.len(), 0, "older files without the field still load");
     }
 
     #[test]

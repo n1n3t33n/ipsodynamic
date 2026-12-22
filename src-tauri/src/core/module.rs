@@ -3,7 +3,8 @@
 
 use super::config::AppConfig;
 use super::settings;
-use tauri::{AppHandle, Manager};
+use tauri::menu::Submenu;
+use tauri::{AppHandle, Manager, Wry};
 
 pub trait IslandModule: Send + Sync {
     /// Stable identifier, also used as the key in `AppConfig::modules`.
@@ -21,6 +22,17 @@ pub trait IslandModule: Send + Sync {
     /// Undoes outside changes when the user turns the module off. Default: nothing.
     fn deactivate(&self, _app: &AppHandle) -> Result<(), String> {
         Ok(())
+    }
+
+    /// Optional settings submenu for the tray, built once at startup. Default: none.
+    fn settings_menu(&self, _app: &AppHandle) -> tauri::Result<Option<Submenu<Wry>>> {
+        Ok(None)
+    }
+
+    /// Handles a click on one of this module's tray items.
+    /// Returns Ok(false) when the id is not one of ours. Default: never ours.
+    fn on_menu(&self, _app: &AppHandle, _id: &str) -> Result<bool, String> {
+        Ok(false)
     }
 }
 

@@ -2,6 +2,8 @@
 //! Every call here may block, so it only runs on the media worker thread.
 
 use super::model::{self, MediaAction, MediaState};
+use crate::core::apps::app_label;
+use crate::core::clock::{filetime_to_unix_ms, ticks_to_ms};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession as Session,
     GlobalSystemMediaTransportControlsSessionManager as SessionManager,
@@ -62,7 +64,7 @@ impl Media {
         let timeline = session.GetTimelineProperties().ok()?;
         let text = |r: windows::core::Result<windows::core::HSTRING>| r.map(|s| s.to_string()).unwrap_or_default();
 
-        let app = model::app_label(&text(session.SourceAppUserModelId()));
+        let app = app_label(&text(session.SourceAppUserModelId()));
         let (title, artist, album) = (text(props.Title()), text(props.Artist()), text(props.AlbumTitle()));
         if title.is_empty() {
             return None;
@@ -82,9 +84,9 @@ impl Media {
             can_toggle: controls.IsPlayPauseToggleEnabled().unwrap_or(false),
             can_next: controls.IsNextEnabled().unwrap_or(false),
             can_previous: controls.IsPreviousEnabled().unwrap_or(false),
-            position_ms: model::ticks_to_ms(timeline.Position().map(|t| t.Duration).unwrap_or(0)),
-            duration_ms: model::ticks_to_ms(duration),
-            position_at_ms: model::filetime_to_unix_ms(timeline.LastUpdatedTime().map(|t| t.UniversalTime).unwrap_or(0)),
+            position_ms: ticks_to_ms(timeline.Position().map(|t| t.Duration).unwrap_or(0)),
+            duration_ms: ticks_to_ms(duration),
+            position_at_ms: filetime_to_unix_ms(timeline.LastUpdatedTime().map(|t| t.UniversalTime).unwrap_or(0)),
             artwork: cache.artwork.clone(),
         })
     }

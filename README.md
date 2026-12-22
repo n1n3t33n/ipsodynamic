@@ -40,6 +40,12 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
   - **Étagère** : glisse un fichier ou un dossier sur la pilule pour le garder sous la main, puis
     fais glisser sa tuile vers un dossier ou une application pour l'y **copier** (l'original n'est
     jamais déplacé). L'étagère ne garde que le chemin ; elle se vide quand on désactive le module.
+  - **Notifications** : montre les notifications Windows des applications que tu choisis (aucune par
+    défaut) dans le menu de l'icône : Notifications › Applications suivies (la liste se remplit avec les
+    applications qui envoient des notifications). Le même menu règle ce qui s'affiche : app, titre et début
+    du texte, app et titre, ou nom de l'app seulement. Lecture seule : rien n'est supprimé ni modifié côté
+    Windows, rien n'est enregistré sur le disque à part tes choix. Si les notifications sont désactivées
+    dans Paramètres › Système › Notifications, Windows n'en produit plus et l'île n'a rien à montrer.
   - Plusieurs modules actifs : l'île montre d'abord le plus important (Claude qui attend ton accord >
     musique en cours > Claude au travail > musique en pause), et les empile quand elle est ouverte.
   - **Suivi de Claude Code** : à l'activation, ajoute des hooks HTTP dans `~/.claude/settings.json`

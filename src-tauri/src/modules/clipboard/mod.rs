@@ -7,18 +7,16 @@ mod reader;
 
 use crate::core::clock::now_ms;
 use crate::core::module::IslandModule;
+use crate::core::sync::lock;
 use history::{EntryPreview, History};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const MODULE_ID: &str = "clipboard";
 pub const HISTORY_EVENT: &str = "clipboard:history";
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 /// Shared with the commands. Holds full texts; only previews leave it.
 #[derive(Default)]

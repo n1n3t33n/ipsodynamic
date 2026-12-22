@@ -5,10 +5,11 @@ pub mod model;
 
 use crate::core::island_window;
 use crate::core::module::IslandModule;
+use crate::core::sync::lock;
 use model::{Dropped, Shelf, ShelfView};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
 
 pub const MODULE_ID: &str = "shelf";
@@ -16,9 +17,6 @@ pub const ITEMS_EVENT: &str = "shelf:items";
 /// true while files are dragged over the island.
 pub const HOVER_EVENT: &str = "shelf:hover";
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 #[derive(Default)]
 pub struct ShelfStore {

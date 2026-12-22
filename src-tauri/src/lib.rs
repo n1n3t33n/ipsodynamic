@@ -70,6 +70,7 @@ pub fn run() {
             commands::shelf::shelf_drag_out,
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
+            commands::notifications::get_notifications,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

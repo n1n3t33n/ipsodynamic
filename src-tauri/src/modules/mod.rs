@@ -4,6 +4,7 @@
 pub mod agents;
 pub mod clipboard;
 pub mod media;
+pub mod notifications;
 pub mod shelf;
 pub mod system;
 
@@ -15,6 +16,7 @@ pub fn all() -> Vec<Box<dyn IslandModule>> {
         Box::new(system::SystemModule::default()),
         Box::new(clipboard::ClipboardModule::default()),
         Box::new(shelf::ShelfModule::default()),
+        Box::new(notifications::NotificationsModule::default()),
         Box::new(agents::AgentsModule::default()),
     ]
 }

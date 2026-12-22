@@ -12,10 +12,11 @@ mod power;
 mod wifi;
 
 use crate::core::module::IslandModule;
+use crate::core::sync::lock;
 use model::{SystemAction, SystemState};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -23,9 +24,6 @@ pub const MODULE_ID: &str = "system";
 pub const STATE_EVENT: &str = "system:state";
 pub const OSD_EVENT: &str = "system:osd";
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 /// Shared with the commands: how to reach the worker, and the last state it saw.
 #[derive(Default)]

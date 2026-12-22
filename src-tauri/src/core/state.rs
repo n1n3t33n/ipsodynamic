@@ -4,7 +4,8 @@ use super::config::AppConfig;
 use super::geometry::Rect;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use super::sync::lock;
+use std::sync::Mutex;
 
 pub struct IslandState {
     /// Island bounds reported by the UI, in logical px relative to the window.
@@ -18,12 +19,6 @@ pub struct IslandState {
     user_hidden: AtomicBool,
     /// A full-screen app is currently in front.
     fullscreen_active: AtomicBool,
-}
-
-/// A poisoned lock only means another thread panicked mid-update; the stored value
-/// is a plain snapshot, so recovering it is safe.
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
-    m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl IslandState {

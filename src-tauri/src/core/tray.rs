@@ -1,9 +1,10 @@
-//! Notification-area icon: show/hide, monitor choice, full-screen hiding, autostart, quit.
+//! Notification-area icon: show/hide, monitor choice, full-screen hiding, autostart,
+//! modules on/off, settings submenus contributed by modules, quit.
 
 use super::module::{self, ModuleRegistry};
 use super::state::IslandState;
 use super::{island_window, settings, visibility};
-use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, Submenu, SubmenuBuilder};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
@@ -47,6 +48,27 @@ fn module_items(app: &AppHandle) -> tauri::Result<Vec<(&'static str, CheckMenuIt
         .collect()
 }
 
+/// Settings submenus contributed by modules (e.g. "Notifications").
+fn module_settings_menus(app: &AppHandle) -> tauri::Result<Vec<Submenu<Wry>>> {
+    let mut menus = Vec::new();
+    for module in app.state::<ModuleRegistry>().modules() {
+        if let Some(submenu) = module.settings_menu(app)? {
+            menus.push(submenu);
+        }
+    }
+    Ok(menus)
+}
+
+/// Lets each module claim a click on its own tray items.
+fn dispatch_to_modules(app: &AppHandle, id: &str) -> Result<bool, String> {
+    for module in app.state::<ModuleRegistry>().modules() {
+        if module.on_menu(app, id)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 fn check(app: &AppHandle, id: &str, text: &str, checked: bool) -> tauri::Result<CheckMenuItem<Wry>> {
     CheckMenuItemBuilder::with_id(id, text).checked(checked).build(app)
 }
@@ -82,13 +104,18 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     for (_, item) in &items.modules {
         features = features.item(item);
     }
-    let menu = MenuBuilder::new(app)
+    let module_menus = module_settings_menus(app)?;
+    let mut menu = MenuBuilder::new(app)
         .item(&items.show)
         .item(&items.hide_fullscreen)
         .item(&screen.build()?)
         .item(&items.autostart)
         .separator()
-        .item(&features.build()?)
+        .item(&features.build()?);
+    for submenu in &module_menus {
+        menu = menu.item(submenu);
+    }
+    let menu = menu
         .separator()
         .item(&MenuItemBuilder::with_id(ID_QUIT, "Quitter").build(app)?)
         .build()?;
@@ -129,10 +156,13 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
             if let Some(index) = monitor_index_from_id(other) {
                 return select_monitor(app, index, &items.monitors);
             }
-            match module_id_from_menu_id(other) {
-                Some(id) => toggle_module(app, id, &items.modules),
-                None => Err(format!("unknown menu item '{other}'")),
+            if let Some(id) = module_id_from_menu_id(other) {
+                return toggle_module(app, id, &items.modules);
             }
+            if dispatch_to_modules(app, other)? {
+                return Ok(());
+            }
+            Err(format!("unknown menu item '{other}'"))
         }
     }
 }

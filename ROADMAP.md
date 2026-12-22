@@ -95,11 +95,19 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Ne jamais répondre à la place de l'agent (lecture seule)
 - Critère : lancer une tâche Claude Code et la voir évoluer sur l'île.
 
-### Phase 7 — Notifications (2 jours)
-- [ ] Lecture des notifications Windows (`UserNotificationListener`, demande d'accès)
-- [ ] Affichage dans l'île, filtrage par application
-- Note : cette API demande une identité de paquet (MSIX) → à faire avec la phase 9
-  ou à tester en paquet local.
+### Phase 7 — Notifications (2 jours) ✅
+- [x] Lecture des notifications Windows (`UserNotificationListener`) — **lecture seule** : l'île
+  ne supprime ni ne modifie aucune notification et ne demande jamais l'accès (aucun réglage
+  Windows n'est changé ; si Windows refuse l'accès, le module reste muet)
+- [x] Affichage dans l'île : pastille quelques secondes pour une nouvelle notification, liste quand l'île est ouverte
+- [x] Filtrage par application : aucune suivie par défaut, choix dans le menu de l'icône
+  (Notifications › Applications suivies, alimenté par les applications vues)
+- [x] Niveau de détail réglable dans le même menu : app + titre + début du texte (défaut),
+  app + titre, ou nom de l'app seulement — le texte masqué ne quitte jamais Rust
+- Note : sans identité de paquet (MSIX), l'événement « notification reçue » n'est pas disponible :
+  l'île relit la liste toutes les 1,5 s. Fonctionne tel quel hors paquet (testé sur Windows 11 build 26300).
+- Critère : l'aide s'affiche tant qu'aucune app n'est suivie ✅ ; arrivée d'une nouvelle notification
+  d'une app suivie : à vérifier quand les notifications Windows sont actives pour la session.
 
 ### Phase 8 — Tes adaptations (en continu)
 - [ ] Raccourcis vers tes outils (VS Code, terminal, projets dans `school\VS_CODE`)

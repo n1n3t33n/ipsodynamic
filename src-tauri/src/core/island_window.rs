@@ -43,6 +43,8 @@ pub fn place(window: &WebviewWindow, config: &AppConfig) -> Result<(), String> {
 pub fn spawn_hit_test_loop(app: AppHandle) {
     thread::spawn(move || {
         let mut inside = false;
+        // The cursor is unreadable while the session is locked: report it once, not every tick.
+        let mut last_error: Option<String> = None;
         loop {
             thread::sleep(HIT_TEST_INTERVAL);
             if !app.state::<IslandState>().is_running() {
@@ -50,9 +52,15 @@ pub fn spawn_hit_test_loop(app: AppHandle) {
             }
             let Ok(win) = window(&app) else { return };
             let now_inside = match pointer_inside(&app, &win) {
-                Ok(v) => v,
-                Err(e) => {
-                    eprintln!("[island] hit-test failed: {e}");
+                Ok(v) => {
+                    last_error = None;
+                    v
+                }
+                Err(message) => {
+                    if last_error.as_deref() != Some(message.as_str()) {
+                        eprintln!("[island] hit-test failed: {message}");
+                    }
+                    last_error = Some(message);
                     continue;
                 }
             };
