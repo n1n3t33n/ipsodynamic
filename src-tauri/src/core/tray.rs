@@ -1,5 +1,6 @@
 //! Notification-area icon: show/hide, monitor choice, full-screen hiding, autostart, quit.
 
+use super::module::{self, ModuleRegistry};
 use super::state::IslandState;
 use super::{island_window, settings, visibility};
 use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
@@ -13,6 +14,7 @@ const ID_HIDE_FULLSCREEN: &str = "hide-fullscreen";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
 const MONITOR_PREFIX: &str = "monitor:";
+const MODULE_PREFIX: &str = "module:";
 
 /// Check items whose state the menu handler keeps in sync.
 struct TrayItems {
@@ -20,11 +22,29 @@ struct TrayItems {
     hide_fullscreen: CheckMenuItem<Wry>,
     autostart: CheckMenuItem<Wry>,
     monitors: Vec<CheckMenuItem<Wry>>,
+    modules: Vec<(&'static str, CheckMenuItem<Wry>)>,
 }
 
 /// Parses a monitor menu id such as `monitor:1`.
 pub fn monitor_index_from_id(id: &str) -> Option<usize> {
     id.strip_prefix(MONITOR_PREFIX)?.parse().ok()
+}
+
+/// Parses a module menu id such as `module:agents`.
+pub fn module_id_from_menu_id(id: &str) -> Option<&str> {
+    id.strip_prefix(MODULE_PREFIX).filter(|m| !m.is_empty())
+}
+
+fn module_items(app: &AppHandle) -> tauri::Result<Vec<(&'static str, CheckMenuItem<Wry>)>> {
+    let config = app.state::<IslandState>().config();
+    app.state::<ModuleRegistry>()
+        .modules()
+        .iter()
+        .map(|m| {
+            let item = check(app, &format!("{MODULE_PREFIX}{}", m.id()), m.label(), config.is_module_enabled(m.id()))?;
+            Ok((m.id(), item))
+        })
+        .collect()
 }
 
 fn check(app: &AppHandle, id: &str, text: &str, checked: bool) -> tauri::Result<CheckMenuItem<Wry>> {
@@ -51,17 +71,24 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         hide_fullscreen: check(app, ID_HIDE_FULLSCREEN, "Masquer en plein écran", config.hide_on_fullscreen)?,
         autostart: check(app, ID_AUTOSTART, "Démarrer avec Windows", app.autolaunch().is_enabled().unwrap_or(false))?,
         monitors: monitor_items(app, config.monitor_index)?,
+        modules: module_items(app)?,
     };
 
     let mut screen = SubmenuBuilder::new(app, "Écran");
     for item in &items.monitors {
         screen = screen.item(item);
     }
+    let mut features = SubmenuBuilder::new(app, "Modules");
+    for (_, item) in &items.modules {
+        features = features.item(item);
+    }
     let menu = MenuBuilder::new(app)
         .item(&items.show)
         .item(&items.hide_fullscreen)
         .item(&screen.build()?)
         .item(&items.autostart)
+        .separator()
+        .item(&features.build()?)
         .separator()
         .item(&MenuItemBuilder::with_id(ID_QUIT, "Quitter").build(app)?)
         .build()?;
@@ -98,10 +125,15 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
             app.exit(0);
             Ok(())
         }
-        other => match monitor_index_from_id(other) {
-            Some(index) => select_monitor(app, index, &items.monitors),
-            None => Err(format!("unknown menu item '{other}'")),
-        },
+        other => {
+            if let Some(index) = monitor_index_from_id(other) {
+                return select_monitor(app, index, &items.monitors);
+            }
+            match module_id_from_menu_id(other) {
+                Some(id) => toggle_module(app, id, &items.modules),
+                None => Err(format!("unknown menu item '{other}'")),
+            }
+        }
     }
 }
 
@@ -111,6 +143,17 @@ fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) -> Result<(), St
     let result = if enabled { launcher.disable() } else { launcher.enable() };
     result.map_err(|e| e.to_string())?;
     item.set_checked(!enabled).map_err(|e| e.to_string())
+}
+
+/// The check mark always reflects the saved config, even when the toggle failed.
+fn toggle_module(app: &AppHandle, id: &str, items: &[(&'static str, CheckMenuItem<Wry>)]) -> Result<(), String> {
+    let enabled = app.state::<IslandState>().config().is_module_enabled(id);
+    let result = module::set_enabled(app, id, !enabled);
+    let saved = app.state::<IslandState>().config().is_module_enabled(id);
+    if let Some((_, item)) = items.iter().find(|(m, _)| *m == id) {
+        item.set_checked(saved).map_err(|e| e.to_string())?;
+    }
+    result
 }
 
 fn select_monitor(app: &AppHandle, index: usize, items: &[CheckMenuItem<Wry>]) -> Result<(), String> {
@@ -129,6 +172,13 @@ mod tests {
     fn parses_monitor_ids() {
         assert_eq!(monitor_index_from_id("monitor:0"), Some(0));
         assert_eq!(monitor_index_from_id("monitor:12"), Some(12));
+    }
+
+    #[test]
+    fn parses_module_ids() {
+        assert_eq!(super::module_id_from_menu_id("module:agents"), Some("agents"));
+        assert_eq!(super::module_id_from_menu_id("module:"), None);
+        assert_eq!(super::module_id_from_menu_id("monitor:1"), None);
     }
 
     #[test]

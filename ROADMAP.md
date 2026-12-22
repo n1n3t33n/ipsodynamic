@@ -86,12 +86,12 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [ ] Étagère : déposer des fichiers sur l'île, les ressortir par glisser
 - Critère : copier 3 textes et les retrouver ; déposer un fichier et le ressortir.
 
-### Phase 6 — Module Agents IA (2–3 jours) — le plus utile pour toi
-- [ ] Mini-serveur HTTP sur `127.0.0.1` uniquement, jeton secret obligatoire
-- [ ] Bouton « Connecter Claude Code » qui ajoute nos hooks dans `~/.claude/settings.json`
+### Phase 6 — Module Agents IA (2–3 jours) — le plus utile pour toi ✅
+- [x] Mini-serveur HTTP sur `127.0.0.1` uniquement, jeton secret obligatoire
+- [x] Bouton « Connecter Claude Code » qui ajoute nos hooks dans `~/.claude/settings.json`
       **avec sauvegarde préalable**, et bouton « Déconnecter » qui les retire proprement
-- [ ] Afficher : en cours / en attente de ton accord / terminé, par session
-- [ ] Ne jamais répondre à la place de l'agent (lecture seule)
+- [x] Afficher : en cours / en attente de ton accord / terminé, par session
+- [x] Ne jamais répondre à la place de l'agent (lecture seule)
 - Critère : lancer une tâche Claude Code et la voir évoluer sur l'île.
 
 ### Phase 7 — Notifications (2 jours)

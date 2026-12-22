@@ -4,6 +4,7 @@
   --island-muted: rgba(245, 245, 247, 0.6);
   --island-compact-w: 200px;
   --island-compact-h: 34px;
+  --island-active-w: 300px;
   --island-hover-w: 360px;
   --island-hover-h: 64px;
   --island-expanded-w: 480px;
@@ -49,6 +50,15 @@ body,
     border-radius var(--island-duration) var(--island-ease);
 }
 
+.island--active.island--compact {
+  width: var(--island-active-w);
+}
+
+.island--active:not(.island--expanded) .island__label {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
 .island--hover {
   width: var(--island-hover-w);
   height: var(--island-hover-h);
@@ -58,6 +68,11 @@ body,
   width: var(--island-expanded-w);
   height: var(--island-expanded-h);
   border-radius: 0 0 var(--island-radius-expanded) var(--island-radius-expanded);
+}
+
+.island__label {
+  max-width: 100%;
+  font-size: 12px;
 }
 
 .island__label,

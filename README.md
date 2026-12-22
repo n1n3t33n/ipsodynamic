@@ -25,6 +25,14 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 - **Survol** : l'île s'agrandit ; **clic** : elle s'ouvre ; elle se referme 1,5 s après le départ de la souris.
 - **Icône de notification** : afficher/masquer, choix de l'écran, masquer en plein écran, démarrer avec Windows, quitter.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
+- **Modules** (menu de l'icône) : tous désactivés par défaut.
+  - **Suivi de Claude Code** : à l'activation, ajoute des hooks HTTP dans `~/.claude/settings.json`
+    (ou `$CLAUDE_CONFIG_DIR/settings.json`) après une sauvegarde `settings.json.ipsodynamic-<date>.bak` ;
+    à la désactivation, les retire. L'île affiche chaque session : en cours (bleu), attend ton accord
+    (orange clignotant), terminé (vert). Elle ne lit ni tes prompts ni le contenu des commandes, et ne
+    répond jamais à la place de Claude Code. Les hooks n'existent que pendant que l'île tourne : ils sont
+    retirés quand tu quittes l'île (et remis au démarrage). Si l'île plante, ils restent jusqu'au prochain
+    démarrage ; Claude Code continue normalement en attendant. Les 5 dernières sauvegardes sont gardées.
 - ⚠️ « Démarrer avec Windows » en mode `tauri dev` enregistre l'exécutable de développement : à n'activer qu'avec la version installée.
 
 ## Architecture

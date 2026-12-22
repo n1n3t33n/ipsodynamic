@@ -2,17 +2,65 @@
 //! Adding a feature = adding a module in `crate::modules` and listing it there.
 
 use super::config::AppConfig;
-use tauri::AppHandle;
+use super::settings;
+use tauri::{AppHandle, Manager};
 
 pub trait IslandModule: Send + Sync {
     /// Stable identifier, also used as the key in `AppConfig::modules`.
     fn id(&self) -> &'static str;
 
-    /// Starts background work (listeners, threads). Must not block.
+    /// Name shown in the tray "Modules" menu.
+    fn label(&self) -> &'static str;
+
+    /// Starts background work (listeners, threads). Must not block. Must be idempotent.
     fn start(&self, app: &AppHandle) -> Result<(), String>;
 
-    /// Releases resources. Default: nothing to release.
+    /// Releases runtime resources (also called when the app quits). Default: nothing.
     fn stop(&self) {}
+
+    /// Undoes outside changes when the user turns the module off. Default: nothing.
+    fn deactivate(&self, _app: &AppHandle) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+/// Every registered module, kept in Tauri state for the tray and for shutdown.
+pub struct ModuleRegistry(Vec<Box<dyn IslandModule>>);
+
+impl ModuleRegistry {
+    pub fn new(modules: Vec<Box<dyn IslandModule>>) -> Self {
+        Self(modules)
+    }
+
+    pub fn modules(&self) -> &[Box<dyn IslandModule>] {
+        &self.0
+    }
+
+    pub fn find(&self, id: &str) -> Option<&dyn IslandModule> {
+        self.0.iter().find(|m| m.id() == id).map(|m| m.as_ref())
+    }
+
+    pub fn stop_all(&self) {
+        self.0.iter().for_each(|m| m.stop());
+    }
+}
+
+/// Turns a module on or off at runtime and saves the choice.
+/// Enabling is saved only if the module started. Disabling is always saved (the module is
+/// stopped either way); a cleanup error is still returned so it can be reported.
+pub fn set_enabled(app: &AppHandle, id: &str, enabled: bool) -> Result<(), String> {
+    let registry = app.state::<ModuleRegistry>();
+    let module = registry.find(id).ok_or_else(|| format!("unknown module '{id}'"))?;
+    let result = if enabled {
+        module.start(app)
+    } else {
+        module.stop();
+        module.deactivate(app)
+    };
+    if result.is_ok() || !enabled {
+        settings::apply(app, |c| c.with_module(id, enabled));
+    }
+    result
 }
 
 /// Selects the modules the user enabled, in registration order.
@@ -50,6 +98,9 @@ mod tests {
         fn id(&self) -> &'static str {
             self.0
         }
+        fn label(&self) -> &'static str {
+            self.0
+        }
         fn start(&self, _app: &AppHandle) -> Result<(), String> {
             Ok(())
         }
@@ -57,6 +108,13 @@ mod tests {
 
     fn registry() -> Vec<Box<dyn IslandModule>> {
         vec![Box::new(Fake("media")), Box::new(Fake("system")), Box::new(Fake("agents"))]
+    }
+
+    #[test]
+    fn registry_finds_modules_by_id() {
+        let registry = ModuleRegistry::new(registry());
+        assert_eq!(registry.find("system").map(|m| m.id()), Some("system"));
+        assert!(registry.find("unknown").is_none());
     }
 
     #[test]

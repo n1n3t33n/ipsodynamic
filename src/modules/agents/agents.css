@@ -1,0 +1,78 @@
+.agents-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.agents-badge__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agents-badge__count {
+  color: var(--island-muted);
+  font-weight: 400;
+}
+
+.agents-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8e8e93;
+}
+
+.agents-dot--working {
+  background: #64d2ff;
+}
+
+.agents-dot--done {
+  background: #30d158;
+}
+
+.agents-dot--waiting {
+  background: #ff9f0a;
+  animation: agents-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes agents-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.agents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.agents-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.agents-row__project {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agents-row__status {
+  color: var(--island-muted);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents-dot--waiting {
+    animation: none;
+  }
+}

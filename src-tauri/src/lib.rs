@@ -3,7 +3,8 @@ mod core;
 mod modules;
 
 use crate::core::config::{self, AppConfig, CONFIG_FILE_NAME};
-use crate::core::{island_window, module, state::IslandState, tray, visibility};
+use crate::core::module::{self, ModuleRegistry};
+use crate::core::{island_window, state::IslandState, tray, visibility};
 use std::path::PathBuf;
 use tauri::{App, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -38,12 +39,13 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     visibility::refresh(&handle)?;
     island_window::spawn_hit_test_loop(handle.clone());
     visibility::spawn_fullscreen_watch(handle.clone());
-    tray::install(&handle)?;
 
-    let registry = modules::all();
-    for (id, error) in module::start_enabled(&registry, &config, &handle) {
+    let registry = ModuleRegistry::new(modules::all());
+    for (id, error) in module::start_enabled(registry.modules(), &config, &handle) {
         eprintln!("[module:{id}] failed to start: {error}");
     }
+    app.manage(registry);
+    tray::install(&handle)?;
     Ok(())
 }
 
@@ -55,6 +57,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::island::get_config,
             commands::island::set_island_rect,
+            commands::agents::get_agent_sessions,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")
@@ -62,6 +65,9 @@ pub fn run() {
             if let RunEvent::Exit = event {
                 if let Some(state) = app.try_state::<IslandState>() {
                     state.stop();
+                }
+                if let Some(registry) = app.try_state::<ModuleRegistry>() {
+                    registry.stop_all();
                 }
             }
         });
