@@ -28,3 +28,10 @@ export function summarize(sessions: readonly AgentSession[]): AgentsSummary | nu
   if (!top) return null;
   return { tone: top.status, headline: `${top.project} · ${statusLabel(top)}`, count: sessions.length };
 }
+
+/** Island priority: a session waiting for you outranks music; a finished one does not. */
+const ISLAND_PRIORITY: Record<AgentStatus, number> = { waiting: 100, working: 60, done: 30, idle: 10 };
+
+export function agentsPriority(summary: AgentsSummary): number {
+  return ISLAND_PRIORITY[summary.tone];
+}

@@ -45,3 +45,13 @@ describe("agents summary", () => {
     expect(statusLabel(session({ status: "idle" }))).toBe("Prêt");
   });
 });
+
+describe("agents priority", () => {
+  it("puts waiting above working above done above idle", async () => {
+    const { agentsPriority } = await import("./summary");
+    const p = (tone: "waiting" | "working" | "done" | "idle") => agentsPriority({ tone, headline: "", count: 1 });
+    expect(p("waiting")).toBeGreaterThan(p("working"));
+    expect(p("working")).toBeGreaterThan(p("done"));
+    expect(p("done")).toBeGreaterThan(p("idle"));
+  });
+});

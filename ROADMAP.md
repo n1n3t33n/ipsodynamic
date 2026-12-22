@@ -71,9 +71,9 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Icône dans la zone de notification (quitter, réglages, démarrage auto)
 - Critère : l'île s'ouvre/se ferme proprement sur ton écran.
 
-### Phase 3 — Module Médias (2 jours)
-- [ ] Titre/artiste/pochette via `GlobalSystemMediaTransportControlsSessionManager`
-- [ ] Lecture/pause/suivant/précédent, position
+### Phase 3 — Module Médias (2 jours) ✅
+- [x] Titre/artiste/pochette via `GlobalSystemMediaTransportControlsSessionManager`
+- [x] Lecture/pause/suivant/précédent, position
 - Critère : contrôler Spotify/YouTube depuis l'île.
 
 ### Phase 4 — Module Système (2 jours)

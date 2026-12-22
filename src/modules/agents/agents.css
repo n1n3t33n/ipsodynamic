@@ -57,6 +57,7 @@
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+  height: 16px;
   font-size: 13px;
 }
 

@@ -26,6 +26,11 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 - **Icône de notification** : afficher/masquer, choix de l'écran, masquer en plein écran, démarrer avec Windows, quitter.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
 - **Modules** (menu de l'icône) : tous désactivés par défaut.
+  - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
+    actif (Spotify, navigateur, lecteur Windows…), avec lecture/pause, précédent, suivant. Rien n'est
+    modifié en dehors du lecteur lui-même.
+  - Plusieurs modules actifs : l'île montre d'abord le plus important (Claude qui attend ton accord >
+    musique en cours > Claude au travail > musique en pause), et les empile quand elle est ouverte.
   - **Suivi de Claude Code** : à l'activation, ajoute des hooks HTTP dans `~/.claude/settings.json`
     (ou `$CLAUDE_CONFIG_DIR/settings.json`) après une sauvegarde `settings.json.ipsodynamic-<date>.bak` ;
     à la désactivation, les retire. L'île affiche chaque session : en cours (bleu), attend ton accord

@@ -58,6 +58,8 @@ pub fn run() {
             commands::island::get_config,
             commands::island::set_island_rect,
             commands::agents::get_agent_sessions,
+            commands::media::get_media_state,
+            commands::media::media_control,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

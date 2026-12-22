@@ -2,9 +2,10 @@
 //! gets its own sub-folder here and one line in `all()`.
 
 pub mod agents;
+pub mod media;
 
 use crate::core::module::IslandModule;
 
 pub fn all() -> Vec<Box<dyn IslandModule>> {
-    vec![Box::new(agents::AgentsModule::default())]
+    vec![Box::new(media::MediaModule::default()), Box::new(agents::AgentsModule::default())]
 }

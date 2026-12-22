@@ -2,7 +2,15 @@ import { statusLabel } from "./summary";
 import type { AgentSession, AgentsSummary } from "./types";
 import "./agents.css";
 
-const MAX_ROWS = 3;
+export const MAX_ROWS = 3;
+const ROW_HEIGHT_PX = 16;
+const ROW_GAP_PX = 10;
+
+/** Height of the panel for `count` sessions (rows are capped). */
+export function agentsPanelHeight(count: number): number {
+  const rows = Math.min(Math.max(count, 1), MAX_ROWS);
+  return rows * ROW_HEIGHT_PX + (rows - 1) * ROW_GAP_PX;
+}
 
 /** Compact line: status dot + most urgent session. */
 export function AgentsBadge({ summary }: { summary: AgentsSummary }) {
