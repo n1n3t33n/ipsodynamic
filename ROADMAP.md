@@ -1,0 +1,125 @@
+# ipsodynamic — Roadmap
+
+Île dynamique (« Dynamic Island ») pour Windows, écrite par nous, adaptée à ce PC.
+
+## Règle de départ : conception propre (« clean-room »)
+
+Obsidian Island (Shivansh Rai) n'a ni code source public ni licence : son code, son design,
+ses textes et ses images restent la propriété de son auteur.
+
+- On **ne copie rien** de son binaire : ni JS/CSS extrait, ni textes, ni images, ni noms.
+- On **réutilise ce qui est libre** : l'idée (une île en haut de l'écran), les API Windows
+  publiques, les bibliothèques open source (Tauri, React…), les polices sous licence libre
+  installées depuis npm.
+- L'analyse REA sert uniquement de **cahier des charges fonctionnel** (quoi faire, quelles
+  API Windows existent), jamais de source de code.
+
+## Stack
+
+| Couche | Choix | Rôle |
+|---|---|---|
+| Moteur | Rust + Tauri 2 | Fenêtre transparente, accès aux API Windows |
+| Interface | React + TypeScript + Vite + Tailwind | L'île, les panneaux |
+| Windows | crate `windows` (WinRT + Win32) | Médias, volume, notifications… |
+
+## Architecture modulaire
+
+Principe : **chaque fonctionnalité est un module isolé**, activable/désactivable dans la
+config. Aucune logique métier dans les composants React : ils affichent, les services décident.
+
+```
+ipsodynamic/
+├─ src-tauri/src/
+│  ├─ main.rs              # démarrage seulement
+│  ├─ core/                # fenêtre, config, bus d'événements, registre de modules
+│  ├─ modules/
+│  │  ├─ media/            # lecture en cours + contrôles
+│  │  ├─ system/           # volume, luminosité, batterie, Wi-Fi
+│  │  ├─ clipboard/        # historique presse-papier
+│  │  ├─ notifications/    # notifications Windows
+│  │  ├─ shelf/            # étagère de fichiers (glisser-déposer)
+│  │  └─ agents/           # suivi Claude Code (hooks)
+│  └─ commands/            # pont Tauri : fines couches qui appellent les modules
+└─ src/                    # interface
+   ├─ core/                # client IPC typé, store d'état
+   ├─ features/<module>/   # services (logique) + composants (affichage) par module
+   └─ shell/               # l'île elle-même (formes, animations)
+```
+
+Contrat de module (Rust) : `id`, `start()`, `stop()`, `commands`, événements émis.
+Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
+
+## Phases
+
+### Phase 0 — Préparer le poste (½ journée) ✅
+- [x] Installer Visual Studio Build Tools, charge « Développement Desktop en C++ »
+- [x] Installer Rust via rustup (cible `x86_64-pc-windows-msvc`)
+- [x] Vérifier WebView2 (déjà présent sur Windows 11)
+- [x] `git init` **dans ce dossier** (le dépôt Git du dossier personnel ne doit pas l'englober)
+- Critère : `cargo --version` et `node --version` répondent.
+
+### Phase 1 — Squelette (1 jour) ✅
+- [x] Créer l'app Tauri 2 + React + TS
+- [x] Fenêtre sans bordure, transparente, toujours au-dessus, centrée en haut, hors barre des tâches
+- [x] Clics qui traversent l'espace vide autour de l'île
+- [x] Registre de modules + fichier de config (modules activés, écran, position)
+- Critère : une pilule noire en haut de l'écran, qui ne bloque pas la souris ailleurs.
+
+### Phase 2 — L'île (2 jours) ✅
+- [x] États : compacte → survol → étendue, animations fluides
+- [x] Choix de l'écran, décalages, masquage en plein écran
+- [x] Icône dans la zone de notification (quitter, réglages, démarrage auto)
+- Critère : l'île s'ouvre/se ferme proprement sur ton écran.
+
+### Phase 3 — Module Médias (2 jours)
+- [ ] Titre/artiste/pochette via `GlobalSystemMediaTransportControlsSessionManager`
+- [ ] Lecture/pause/suivant/précédent, position
+- Critère : contrôler Spotify/YouTube depuis l'île.
+
+### Phase 4 — Module Système (2 jours)
+- [ ] Volume (Core Audio), luminosité (API moniteur), batterie, Wi-Fi
+- [ ] Affichage maison (OSD) lors des changements de volume/luminosité
+- Critère : changer le volume affiche l'île au lieu de l'OSD Windows.
+
+### Phase 5 — Presse-papier + Étagère (2 jours)
+- [ ] Historique presse-papier (local uniquement, désactivable, effaçable)
+- [ ] Étagère : déposer des fichiers sur l'île, les ressortir par glisser
+- Critère : copier 3 textes et les retrouver ; déposer un fichier et le ressortir.
+
+### Phase 6 — Module Agents IA (2–3 jours) — le plus utile pour toi
+- [ ] Mini-serveur HTTP sur `127.0.0.1` uniquement, jeton secret obligatoire
+- [ ] Bouton « Connecter Claude Code » qui ajoute nos hooks dans `~/.claude/settings.json`
+      **avec sauvegarde préalable**, et bouton « Déconnecter » qui les retire proprement
+- [ ] Afficher : en cours / en attente de ton accord / terminé, par session
+- [ ] Ne jamais répondre à la place de l'agent (lecture seule)
+- Critère : lancer une tâche Claude Code et la voir évoluer sur l'île.
+
+### Phase 7 — Notifications (2 jours)
+- [ ] Lecture des notifications Windows (`UserNotificationListener`, demande d'accès)
+- [ ] Affichage dans l'île, filtrage par application
+- Note : cette API demande une identité de paquet (MSIX) → à faire avec la phase 9
+  ou à tester en paquet local.
+
+### Phase 8 — Tes adaptations (en continu)
+- [ ] Raccourcis vers tes outils (VS Code, terminal, projets dans `school\VS_CODE`)
+- [ ] Thème, couleurs, polices à ton goût
+- [ ] Idées : minuteur Pomodoro, état des builds, rappels
+
+### Phase 9 — Qualité et livraison (2 jours)
+- [ ] Tests : unitaires Rust par module, tests des services TS (objectif 80 %)
+- [ ] Revue sécurité (serveur local, fichiers de config modifiés)
+- [ ] Installeur Tauri (MSI/NSIS), puis paquet MSIX local si besoin des notifications
+- Critère : installation propre, démarrage auto, désinstallation qui retire les hooks.
+
+## Améliorations par rapport à l'original (repérées à l'analyse)
+
+| Original | ipsodynamic |
+|---|---|
+| Partage Wi-Fi en HTTP non chiffré | Pas de partage réseau au départ ; plus tard seulement chiffré |
+| Jeton écrit en clair dans les commandes de hooks des autres agents | Jeton lu depuis un fichier, jamais dans la ligne de commande |
+| Géolocalisation par IP (geojs.io) automatique | Ville réglée à la main, aucun appel par défaut |
+| Noms de sites envoyés à Google pour les icônes | Icônes locales |
+| Tout activé d'office | Chaque module désactivé tant que tu ne l'actives pas |
+
+## Ordre conseillé
+0 → 1 → 2 → 6 (agents, le gain le plus rapide pour toi) → 3 → 4 → 5 → 7 → 8 → 9

@@ -1,0 +1,111 @@
+:root {
+  --island-bg: #050507;
+  --island-fg: #f5f5f7;
+  --island-muted: rgba(245, 245, 247, 0.6);
+  --island-compact-w: 200px;
+  --island-compact-h: 34px;
+  --island-hover-w: 360px;
+  --island-hover-h: 64px;
+  --island-expanded-w: 480px;
+  --island-expanded-h: 150px;
+  --island-radius: 20px;
+  --island-radius-expanded: 28px;
+  --island-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --island-duration: 320ms;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.island {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--island-compact-w);
+  height: var(--island-compact-h);
+  border-radius: 0 0 var(--island-radius) var(--island-radius);
+  background: var(--island-bg);
+  color: var(--island-fg);
+  font: 600 13px/1 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  cursor: default;
+  overflow: hidden;
+  transition:
+    width var(--island-duration) var(--island-ease),
+    height var(--island-duration) var(--island-ease),
+    border-radius var(--island-duration) var(--island-ease);
+}
+
+.island--hover {
+  width: var(--island-hover-w);
+  height: var(--island-hover-h);
+}
+
+.island--expanded {
+  width: var(--island-expanded-w);
+  height: var(--island-expanded-h);
+  border-radius: 0 0 var(--island-radius-expanded) var(--island-radius-expanded);
+}
+
+.island__label,
+.island__panel {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.island--hover .island__label {
+  opacity: 0.85;
+  transition-delay: 120ms;
+}
+
+.island__panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 28px;
+  pointer-events: none;
+}
+
+.island--expanded .island__panel {
+  opacity: 1;
+  transition-delay: 140ms;
+}
+
+.island--expanded .island__label {
+  opacity: 0;
+}
+
+.island__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.island__hint {
+  margin: 0;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--island-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island,
+  .island__label,
+  .island__panel {
+    transition: none;
+  }
+}

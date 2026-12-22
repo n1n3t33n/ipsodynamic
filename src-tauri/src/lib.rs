@@ -1,0 +1,68 @@
+mod commands;
+mod core;
+mod modules;
+
+use crate::core::config::{self, AppConfig, CONFIG_FILE_NAME};
+use crate::core::{island_window, module, state::IslandState, tray, visibility};
+use std::path::PathBuf;
+use tauri::{App, Manager, RunEvent};
+use tauri_plugin_autostart::MacosLauncher;
+
+fn config_path(app: &App) -> Option<PathBuf> {
+    match app.path().app_config_dir() {
+        Ok(dir) => Some(dir.join(CONFIG_FILE_NAME)),
+        Err(e) => {
+            eprintln!("[config] no config directory ({e}); settings will not be saved");
+            None
+        }
+    }
+}
+
+fn load_config(path: Option<&PathBuf>) -> AppConfig {
+    let Some(path) = path else { return AppConfig::default() };
+    config::load(path).unwrap_or_else(|e| {
+        eprintln!("[config] {} unreadable ({e}); using defaults", path.display());
+        AppConfig::default()
+    })
+}
+
+fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    let path = config_path(app);
+    let config = load_config(path.as_ref());
+    app.manage(IslandState::new(config.clone(), path));
+
+    let handle = app.handle().clone();
+    let window = island_window::window(&handle)?;
+    island_window::place(&window, &config)?;
+    window.set_ignore_cursor_events(true)?;
+    visibility::refresh(&handle)?;
+    island_window::spawn_hit_test_loop(handle.clone());
+    visibility::spawn_fullscreen_watch(handle.clone());
+    tray::install(&handle)?;
+
+    let registry = modules::all();
+    for (id, error) in module::start_enabled(&registry, &config, &handle) {
+        eprintln!("[module:{id}] failed to start: {error}");
+    }
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .setup(setup)
+        .invoke_handler(tauri::generate_handler![
+            commands::island::get_config,
+            commands::island::set_island_rect,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building ipsodynamic")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                if let Some(state) = app.try_state::<IslandState>() {
+                    state.stop();
+                }
+            }
+        });
+}
