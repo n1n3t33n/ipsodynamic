@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batteryLabel, EMPTY_STATE, hasAnyStatus, setVolumeAction, wifiLabel } from "./status";
+import { batteryLabel, batteryLevel, EMPTY_STATE, hasAnyStatus, setVolumeAction, volumeLevel, wifiLabel, wifiLevel } from "./status";
 
 describe("system status", () => {
   it("knows when there is nothing to show", () => {
@@ -23,5 +23,23 @@ describe("system status", () => {
     expect(setVolumeAction(-3)).toEqual({ type: "setVolume", percent: 0 });
     expect(setVolumeAction(180)).toEqual({ type: "setVolume", percent: 100 });
     expect(setVolumeAction(Number.NaN)).toEqual({ type: "setVolume", percent: 0 });
+  });
+});
+
+describe("status levels", () => {
+  it("maps volume to a speaker glyph", () => {
+    expect(volumeLevel(50, true)).toBe("muted");
+    expect(volumeLevel(0, false)).toBe("muted");
+    expect(volumeLevel(10, false)).toBe("low");
+    expect(volumeLevel(50, false)).toBe("mid");
+    expect(volumeLevel(90, false)).toBe("high");
+  });
+
+  it("maps battery and Wi-Fi to their glyphs", () => {
+    expect(batteryLevel({ percent: 10, charging: true, plugged: true })).toBe("charging");
+    expect(batteryLevel({ percent: 15, charging: false, plugged: false })).toBe("low");
+    expect(batteryLevel({ percent: 50, charging: false, plugged: false })).toBe("mid");
+    expect(batteryLevel({ percent: 95, charging: false, plugged: true })).toBe("full");
+    expect([wifiLevel(10), wifiLevel(50), wifiLevel(90)]).toEqual(["weak", "fair", "strong"]);
   });
 });

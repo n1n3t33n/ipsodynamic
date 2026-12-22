@@ -1,11 +1,18 @@
 import type { DragEvent, MouseEvent } from "react";
+import { ArrowDownToLine, X } from "lucide-react";
+import { ICON_MD, ICON_STROKE } from "../../shell/icons";
 import { kindLabel, shelfTitle, tileTitle } from "./shelf";
 import type { ShelfItem } from "./types";
 import "./shelf.css";
 
 /** Compact badge while a file is dragged over the island. */
 export function ShelfDropBadge() {
-  return <span className="shelf-drop">⤓ Déposer sur l'étagère</span>;
+  return (
+    <span className="shelf-drop">
+      <ArrowDownToLine size={ICON_MD} strokeWidth={ICON_STROKE} aria-hidden />
+      Déposer sur l'étagère
+    </span>
+  );
 }
 
 export function ShelfDropHint() {
@@ -45,8 +52,8 @@ export function ShelfPanel({ items, onDragOut, onRemove, onClear }: PanelProps) 
           >
             <span className="shelf-tile__kind">{kindLabel(item)}</span>
             <span className="shelf-tile__name">{item.name}</span>
-            <button type="button" className="shelf-tile__remove" onClick={() => onRemove(item.id)} aria-label="Retirer de l'étagère">
-              ×
+            <button type="button" className="shelf-tile__remove" onClick={() => onRemove(item.id)} aria-label="Retirer de l'étagère" title="Retirer">
+              <X size={12} strokeWidth={2} aria-hidden />
             </button>
           </li>
         ))}

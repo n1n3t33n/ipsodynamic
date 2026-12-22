@@ -1,6 +1,9 @@
-import type { CSSProperties, Ref } from "react";
+import type { Ref } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { badgeContent, expandedHeight, type IslandContent } from "./contents";
+import { islandShape } from "./islandShape";
+import { morphTransition, panelVariants, swapVariants } from "./motion";
 import "./island.css";
 
 interface IslandProps {
@@ -9,35 +12,61 @@ interface IslandProps {
   onClick: () => void;
   /** Module contents, already ordered by priority. */
   contents: IslandContent[];
+  reducedMotion: boolean;
 }
 
-/** Display only: shape of the island; modules provide the content. */
-export function Island({ islandRef, mode, onClick, contents }: IslandProps) {
+const IDLE_LABEL = "ipsodynamic";
+
+/** Display only: shape and material of the island; modules provide the content. */
+export function Island({ islandRef, mode, onClick, contents, reducedMotion }: IslandProps) {
   const top = badgeContent(contents);
-  const style = { "--island-expanded-h": `${expandedHeight(contents)}px` } as CSSProperties;
+  const shape = islandShape(mode, Boolean(top), expandedHeight(contents));
+  const expanded = mode === "expanded";
+  const swap = swapVariants(reducedMotion);
+  const panel = panelVariants(reducedMotion);
+  // The idle pill stays empty: calm at rest; its name only shows while hovered.
+  const labelKey = expanded ? null : top ? top.id : mode === "hover" ? "idle" : null;
+
   return (
-    <div
+    <motion.div
       ref={islandRef}
-      className={`island island--${mode}${top ? " island--active" : ""}`}
+      className={`island island--${mode}`}
       data-mode={mode}
-      style={style}
+      initial={false}
+      // The island hangs from the top edge: only the bottom corners are rounded.
+      animate={{ width: shape.width, height: shape.height, borderBottomLeftRadius: shape.radius, borderBottomRightRadius: shape.radius }}
+      transition={morphTransition(reducedMotion)}
       onClick={onClick}
     >
-      <span className="island__label">{top ? top.badge : "ipsodynamic"}</span>
-      <div className="island__panel" aria-hidden={mode !== "expanded"}>
-        {contents.length > 0 ? (
-          contents.map((c) => (
-            <section key={c.id} className="island__section" style={{ height: c.panelHeight }}>
-              {c.panel}
-            </section>
-          ))
-        ) : (
-          <>
-            <p className="island__title">ipsodynamic</p>
-            <p className="island__hint">Aucune activité pour l'instant.</p>
-          </>
+      <span className="island__backdrop" aria-hidden />
+      <span className="island__sheen" aria-hidden />
+
+      <AnimatePresence mode="popLayout" initial={false}>
+        {labelKey && (
+          <motion.span key={labelKey} className="island__label" variants={swap} initial="initial" animate="animate" exit="exit">
+            {top ? top.badge : <span className="island__idle">{IDLE_LABEL}</span>}
+          </motion.span>
         )}
-      </div>
-    </div>
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div key="panel" className="island__panel" initial="hidden" animate="shown" exit="leaving">
+            {contents.length > 0 ? (
+              contents.map((c, index) => (
+                <motion.section key={c.id} className="island__section" style={{ height: c.panelHeight }} variants={panel} custom={index}>
+                  {c.panel}
+                </motion.section>
+              ))
+            ) : (
+              <motion.div className="island__empty" variants={panel} custom={0}>
+                <p className="island__title">{IDLE_LABEL}</p>
+                <p className="island__hint">Rien en cours. Activez des modules depuis l'icône de la barre des tâches.</p>
+              </motion.div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

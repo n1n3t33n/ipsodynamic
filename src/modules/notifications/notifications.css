@@ -4,7 +4,7 @@
   gap: 8px;
   min-width: 0;
   max-width: 300px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .notif-badge__dot {
@@ -12,7 +12,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #0a84ff;
+  background: var(--accent);
 }
 
 .notif-badge__text {
@@ -25,13 +25,13 @@
 .notif-panel {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .notif-header {
   height: 18px;
-  color: var(--island-muted);
-  font-weight: 600;
+  color: var(--fg-muted);
+  font-weight: var(--weight-bold);
 }
 
 .notif-list {
@@ -61,20 +61,20 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .notif-row__meta {
   flex: none;
-  color: var(--island-muted);
+  color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .notif-row__body {
   overflow: hidden;
-  color: var(--island-muted);
+  color: var(--fg-muted);
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -82,6 +82,6 @@
 
 .notif-hint {
   margin: 0;
-  color: var(--island-muted);
+  color: var(--fg-muted);
   line-height: 16px;
 }

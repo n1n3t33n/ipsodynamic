@@ -1,7 +1,7 @@
 .clip-panel {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .clip-header {
@@ -9,22 +9,22 @@
   justify-content: space-between;
   align-items: center;
   height: 18px;
-  color: var(--island-muted);
-  font-weight: 600;
+  color: var(--fg-muted);
+  font-weight: var(--weight-bold);
 }
 
 .clip-link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--island-muted);
+  color: var(--fg-muted);
   font: inherit;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   cursor: pointer;
 }
 
 .clip-link:hover {
-  color: var(--island-fg);
+  color: var(--fg);
 }
 
 .clip-list {
@@ -52,15 +52,15 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--island-fg);
+  color: var(--fg);
   font: inherit;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   text-align: left;
   cursor: pointer;
 }
 
 .clip-copy:hover {
-  background: rgba(245, 245, 247, 0.08);
+  background: var(--fill-1);
 }
 
 .clip-copy__text {
@@ -72,26 +72,20 @@
 }
 
 .clip-copy__meta {
+  display: inline-flex;
   flex: none;
-  color: var(--island-muted);
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.clip-remove {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--island-muted);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
+.clip-copy__meta--done {
+  color: var(--accent);
 }
 
-.clip-remove:hover {
-  background: rgba(245, 245, 247, 0.12);
-  color: var(--island-fg);
+.clip-remove {
+  width: 22px;
+  height: 22px;
+  color: var(--fg-muted);
 }

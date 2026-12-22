@@ -24,6 +24,10 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 
 - **Survol** : l'île s'agrandit ; **clic** : elle s'ouvre ; elle se referme 1,5 s après le départ de la souris.
 - **Icône de notification** : afficher/masquer, choix de l'écran, masquer en plein écran, démarrer avec Windows, quitter.
+- **Apparence** (menu de l'icône) : matière *Graphite* (défaut), *Encre* (noir OLED), *Porcelaine*
+  (claire) ou *Verre* (effet « liquid glass » simulé : la pochette en cours luit à travers la surface) ;
+  couleur d'accent Azur, Menthe, Ambre, Corail, Lilas ou *couleur de la pochette* ; animations complètes
+  ou réduites (la préférence Windows « effets d'animation » est aussi respectée). Détails : `DESIGN.md`.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
 - **Modules** (menu de l'icône) : tous désactivés par défaut.
   - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
@@ -34,7 +38,7 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     l'écran intégré, batterie, Wi-Fi (le nom du réseau n'apparaît que si Windows l'autorise).
     L'OSD natif de Windows s'affiche toujours en parallèle.
   - **Presse-papier** : l'île ouverte montre tes dernières copies de texte ; un clic en recopie une,
-    « × » en oublie une, « Tout effacer » vide tout. L'historique reste en mémoire uniquement
+    la croix en oublie une, « Tout effacer » vide tout. L'historique reste en mémoire uniquement
     (rien n'est écrit sur le disque) et disparaît quand on désactive le module ou qu'on quitte.
     Les copies marquées « à ne pas enregistrer » (gestionnaires de mots de passe) sont ignorées.
   - **Étagère** : glisse un fichier ou un dossier sur la pilule pour le garder sous la main, puis
@@ -69,8 +73,13 @@ src-tauri/src/
   commands/    pont Tauri : valide les entrées de l'interface et délègue
 src/
   core/        types, géométrie pure, client IPC typé
-  shell/       l'île : useIsland (contrôleur) + Island (affichage seul)
+  shell/       l'île : useIsland (contrôleur) + Island (affichage seul), thème (theme.css),
+               ressorts (motion.ts), apparence (useAppearance)
 ```
+
+Design : `PRODUCT.md` (pour qui, principes) et `DESIGN.md` (matières, couleurs, typo Inter, icônes
+Lucide, mouvement). Les modules n'écrivent jamais de couleur en dur : ils utilisent les jetons de
+`src/shell/theme.css`.
 
 Règles : chaque module est désactivé par défaut (`config.json` dans le dossier de config de
 l'appli) ; aucune logique métier dans les composants React.

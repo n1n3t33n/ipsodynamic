@@ -114,7 +114,13 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   projet l'ouvre dans VS Code ; dossier racine réglable dans `config.json` (`moduleSettings.shortcuts.roots`)
 - [ ] Minuteur Pomodoro
 - [ ] Rappels
-- [ ] Thème, couleurs, polices à ton goût
+- [x] Thème, couleurs, polices : 4 matières (dont verre simulé), 6 accents (dont couleur de la
+  pochette), police Inter, icônes Lucide à la place des emojis, morphose de l'île par ressorts
+  interruptibles, animations réduites (étape 1-2 de la refonte)
+- [ ] Refonte, étape 3 : île ouverte en onglets (Accueil / Média / Fichiers / Apps / Agents)
+- [ ] Refonte, étape 4 : paroles synchronisées (LRCLIB, à activer) + égaliseur sur le vrai niveau audio
+- [ ] Refonte, étapes 5-6 : fenêtre de réglages, position et styles au repos, gestes (molette, clic milieu, raccourci)
+- [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
 - [ ] Idées : état des builds
 
 ### Phase 9 — Qualité et livraison (2 jours)

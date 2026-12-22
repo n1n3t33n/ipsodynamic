@@ -1,6 +1,7 @@
 //! Core of the island: configuration, geometry, window behaviour, tray and the module
 //! contract. Feature code lives in `crate::modules`, never here.
 
+pub mod appearance;
 pub mod apps;
 pub mod clock;
 pub mod config;

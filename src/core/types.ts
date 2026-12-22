@@ -12,6 +12,9 @@ export interface AppConfig {
   topOffset: number;
   hideOnFullscreen: boolean;
   modules: Record<string, boolean>;
+  moduleSettings: Record<string, unknown>;
+  /** Validated by `shell/appearance.ts`. */
+  appearance: unknown;
 }
 
 export type IslandMode = "compact" | "hover" | "expanded";

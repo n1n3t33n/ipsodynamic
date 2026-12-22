@@ -29,6 +29,6 @@ describe("clipboard history view", () => {
     const now = 1_000_000;
     expect(entryMeta(entry(1, { copiedMs: now }), now, null)).toBe("à l'instant");
     expect(entryMeta(entry(1, { lines: 2, copiedMs: now - 120_000 }), now, null)).toBe("2 lignes · il y a 2 min");
-    expect(entryMeta(entry(1), now, 1)).toBe("Copié ✓");
+    expect(entryMeta(entry(1), now, 1)).toBe("Copié");
   });
 });

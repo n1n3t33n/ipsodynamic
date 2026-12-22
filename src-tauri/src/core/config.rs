@@ -1,6 +1,7 @@
 //! User configuration, stored as JSON in the app config directory.
 //! Every module is disabled until the user enables it.
 
+use super::appearance::{self, Appearance};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -23,6 +24,9 @@ pub struct AppConfig {
     pub modules: BTreeMap<String, bool>,
     /// Module id → that module's own settings; each module owns and validates its shape.
     pub module_settings: BTreeMap<String, serde_json::Value>,
+    /// Material, accent and motion level of the island.
+    #[serde(deserialize_with = "appearance::deserialize_lenient")]
+    pub appearance: Appearance,
 }
 
 impl Default for AppConfig {
@@ -33,6 +37,7 @@ impl Default for AppConfig {
             hide_on_fullscreen: true,
             modules: BTreeMap::new(),
             module_settings: BTreeMap::new(),
+            appearance: Appearance::default(),
         }
     }
 }
@@ -58,6 +63,10 @@ impl AppConfig {
         let mut module_settings = self.module_settings.clone();
         module_settings.insert(id.to_owned(), value);
         Self { module_settings, ..self.clone() }
+    }
+
+    pub fn with_appearance(&self, appearance: Appearance) -> Self {
+        Self { appearance, ..self.clone() }
     }
 
     /// Returns a new config targeting another monitor.
@@ -135,6 +144,15 @@ mod tests {
         let reloaded = parse(&serde_json::to_string(&updated).unwrap()).unwrap();
         assert_eq!(reloaded, updated, "module settings survive a save/load round trip");
         assert_eq!(parse("{}").unwrap().module_settings.len(), 0, "older files without the field still load");
+    }
+
+    #[test]
+    fn a_broken_appearance_keeps_the_rest_of_the_config() {
+        let config = parse(r#"{"monitorIndex":1,"appearance":{"material":"neon"}}"#).unwrap();
+        assert_eq!(config.monitor_index, 1);
+        assert_eq!(config.appearance, Appearance::default());
+        let glass = parse(r#"{"appearance":{"material":"glass"}}"#).unwrap();
+        assert_eq!(glass.appearance.material, appearance::Material::Glass);
     }
 
     #[test]

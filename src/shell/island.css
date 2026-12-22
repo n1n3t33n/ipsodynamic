@@ -1,19 +1,4 @@
-:root {
-  --island-bg: #050507;
-  --island-fg: #f5f5f7;
-  --island-muted: rgba(245, 245, 247, 0.6);
-  --island-compact-w: 200px;
-  --island-compact-h: 34px;
-  --island-active-w: 300px;
-  --island-hover-w: 360px;
-  --island-hover-h: 64px;
-  --island-expanded-w: 480px;
-  --island-expanded-h: 150px;
-  --island-radius: 20px;
-  --island-radius-expanded: 28px;
-  --island-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --island-duration: 320ms;
-}
+/* Island shell. Size and radius are animated by Motion (Island.tsx); colours come from theme.css. */
 
 html,
 body,
@@ -31,59 +16,78 @@ body,
   align-items: flex-start;
 }
 
+body {
+  font-family: var(--font-ui);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
 .island {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--island-compact-w);
-  height: var(--island-compact-h);
-  border-radius: 0 0 var(--island-radius) var(--island-radius);
-  background: var(--island-bg);
-  color: var(--island-fg);
-  font: 600 13px/1 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* Motion sets width, height and border-radius; these are the first-paint values. */
+  width: 196px;
+  height: 34px;
+  border-radius: 0 0 17px 17px;
+  background: var(--surface);
+  box-shadow: var(--island-rim), var(--island-shadow);
+  color: var(--fg);
+  font: var(--weight-medium) var(--text-md) / 1 var(--font-ui);
+  text-shadow: var(--text-shadow);
   cursor: default;
   overflow: hidden;
-  transition:
-    width var(--island-duration) var(--island-ease),
-    height var(--island-duration) var(--island-ease),
-    border-radius var(--island-duration) var(--island-ease);
 }
 
-.island--active.island--compact {
-  width: var(--island-active-w);
+/* Glass: the cover, heavily blurred, glows through the tinted surface. It is sized to the
+   window, not the island, so resizing the island never re-rasterises the blur. */
+.island__backdrop {
+  position: absolute;
+  z-index: -2;
+  top: -40px;
+  left: 50%;
+  width: 560px;
+  height: 520px;
+  translate: -50% 0;
+  background: var(--artwork-image, none) center / cover no-repeat;
+  filter: blur(42px) saturate(1.6);
+  opacity: var(--refraction-opacity);
+  pointer-events: none;
 }
 
-.island--active:not(.island--expanded) .island__label {
-  opacity: 1;
-  transition-delay: 0ms;
+.island__sheen {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--island-sheen);
+  pointer-events: none;
 }
 
-.island--hover {
-  width: var(--island-hover-w);
-  height: var(--island-hover-h);
-}
-
-.island--expanded {
-  width: var(--island-expanded-w);
-  height: var(--island-expanded-h);
-  border-radius: 0 0 var(--island-radius-expanded) var(--island-radius-expanded);
+/* Grain, so the glass reads as a material rather than a flat fill. */
+.island__sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
 }
 
 .island__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
-  font-size: 12px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
-.island__label,
-.island__panel {
-  opacity: 0;
-  transition: opacity 160ms ease-out;
-}
-
-.island--hover .island__label {
-  opacity: 0.85;
-  transition-delay: 120ms;
+.island__idle {
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.01em;
+  color: var(--fg-muted);
 }
 
 .island__panel {
@@ -95,8 +99,6 @@ body,
   gap: 14px;
   padding: 22px 28px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  pointer-events: none;
 }
 
 .island__section {
@@ -104,32 +106,67 @@ body,
   min-width: 0;
 }
 
-.island--expanded .island__panel {
-  pointer-events: auto;
-  opacity: 1;
-  transition-delay: 140ms;
-}
-
-.island--expanded .island__label {
-  opacity: 0;
+.island__empty {
+  display: grid;
+  gap: 6px;
 }
 
 .island__title {
-  margin: 0 0 8px;
-  font-size: 15px;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
 }
 
 .island__hint {
   margin: 0;
-  font-weight: 400;
-  font-size: 13px;
-  color: var(--island-muted);
+  max-width: 46ch;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  color: var(--fg-muted);
+}
+
+/* Shared controls for module panels. */
+.ui-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms ease;
+}
+
+.ui-icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ui-icon-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-icon-button:hover:not(:disabled) {
+    background: var(--fill-2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .island,
-  .island__label,
-  .island__panel {
-    transition: none;
+  .ui-icon-button {
+    transition: background-color 140ms ease, opacity 140ms ease;
   }
+
+  .ui-icon-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+:root[data-motion="reduced"] .ui-icon-button:active:not(:disabled) {
+  transform: none;
 }

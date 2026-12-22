@@ -13,8 +13,8 @@
 }
 
 .agents-badge__count {
-  color: var(--island-muted);
-  font-weight: 400;
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
 }
 
 .agents-dot {
@@ -22,19 +22,19 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #8e8e93;
+  background: var(--status-neutral);
 }
 
 .agents-dot--working {
-  background: #64d2ff;
+  background: var(--status-info);
 }
 
 .agents-dot--done {
-  background: #30d158;
+  background: var(--status-success);
 }
 
 .agents-dot--waiting {
-  background: #ff9f0a;
+  background: var(--status-warning);
   animation: agents-pulse 1.2s ease-in-out infinite;
 }
 
@@ -58,7 +58,7 @@
   align-items: center;
   gap: 10px;
   height: 16px;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 
 .agents-row__project {
@@ -68,8 +68,8 @@
 }
 
 .agents-row__status {
-  color: var(--island-muted);
-  font-weight: 400;
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
 }
 
 @media (prefers-reduced-motion: reduce) {

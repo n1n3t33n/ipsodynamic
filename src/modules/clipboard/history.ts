@@ -5,6 +5,7 @@ import type { ClipEntry } from "./types";
 export const CLIPBOARD_PRIORITY = 3;
 export const MAX_ROWS = 4;
 export const COPIED_FEEDBACK_MS = 1200;
+export const COPIED_LABEL = "Copié";
 const HEADER_PX = 18;
 const HEADER_GAP_PX = 6;
 const ROW_PX = 26;
@@ -25,6 +26,6 @@ export function sizeHint(entry: ClipEntry): string {
 
 /** Right-hand text of a row: feedback after a copy, else size hint and age. */
 export function entryMeta(entry: ClipEntry, nowMs: number, copiedId: number | null): string {
-  if (copiedId === entry.id) return "Copié ✓";
+  if (copiedId === entry.id) return COPIED_LABEL;
   return [sizeHint(entry), ago(entry.copiedMs, nowMs)].filter(Boolean).join(" · ");
 }
