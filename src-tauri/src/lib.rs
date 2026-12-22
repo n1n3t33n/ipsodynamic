@@ -71,6 +71,10 @@ pub fn run() {
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
             commands::notifications::get_notifications,
+            commands::shortcuts::get_shortcuts,
+            commands::shortcuts::shortcut_open_project,
+            commands::shortcuts::shortcut_open_editor,
+            commands::shortcuts::shortcut_open_terminal,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

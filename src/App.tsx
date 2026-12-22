@@ -3,6 +3,7 @@ import { useClipboardContent } from "./modules/clipboard/content";
 import { useMediaContent } from "./modules/media/content";
 import { useNotificationsContent } from "./modules/notifications/content";
 import { useShelfContent } from "./modules/shelf/content";
+import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
 import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
@@ -17,6 +18,7 @@ export default function App() {
     useNotificationsContent(),
     useClipboardContent(),
     useSystemContent(),
+    useShortcutsContent(),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   return <Island islandRef={ref} mode={mode} onClick={onClick} contents={contents} />;

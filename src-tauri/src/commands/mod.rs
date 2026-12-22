@@ -5,5 +5,6 @@ pub mod clipboard;
 pub mod media;
 pub mod notifications;
 pub mod shelf;
+pub mod shortcuts;
 pub mod system;
 pub mod island;

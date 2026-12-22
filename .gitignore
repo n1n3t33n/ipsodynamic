@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Captures de référence d'une application tierce : ne jamais publier
+exemple(obsidian island)/

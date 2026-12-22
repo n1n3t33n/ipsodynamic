@@ -6,6 +6,7 @@ pub mod clipboard;
 pub mod media;
 pub mod notifications;
 pub mod shelf;
+pub mod shortcuts;
 pub mod system;
 
 use crate::core::module::IslandModule;
@@ -18,5 +19,6 @@ pub fn all() -> Vec<Box<dyn IslandModule>> {
         Box::new(shelf::ShelfModule::default()),
         Box::new(notifications::NotificationsModule::default()),
         Box::new(agents::AgentsModule::default()),
+        Box::new(shortcuts::ShortcutsModule::default()),
     ]
 }

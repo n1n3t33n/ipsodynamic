@@ -110,9 +110,12 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   d'une app suivie : à vérifier quand les notifications Windows sont actives pour la session.
 
 ### Phase 8 — Tes adaptations (en continu)
-- [ ] Raccourcis vers tes outils (VS Code, terminal, projets dans `school\VS_CODE`)
+- [x] Raccourcis vers tes outils (VS Code, terminal, projets dans `school\VS_CODE`) : un clic sur un
+  projet l'ouvre dans VS Code ; dossier racine réglable dans `config.json` (`moduleSettings.shortcuts.roots`)
+- [ ] Minuteur Pomodoro
+- [ ] Rappels
 - [ ] Thème, couleurs, polices à ton goût
-- [ ] Idées : minuteur Pomodoro, état des builds, rappels
+- [ ] Idées : état des builds
 
 ### Phase 9 — Qualité et livraison (2 jours)
 - [ ] Tests : unitaires Rust par module, tests des services TS (objectif 80 %)
