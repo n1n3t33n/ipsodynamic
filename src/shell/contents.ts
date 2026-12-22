@@ -15,6 +15,8 @@ export interface IslandContent {
 export const PANEL_GAP_PX = 14;
 export const PANEL_PADDING_PX = 22;
 export const MIN_EXPANDED_HEIGHT_PX = 110;
+/** Must stay below the window height (tauri.conf.json); taller content scrolls. */
+export const MAX_EXPANDED_HEIGHT_PX = 440;
 
 /** Most important first; ties keep the given order. Returns a new array. */
 export function orderContents(contents: readonly IslandContent[]): IslandContent[] {
@@ -34,5 +36,6 @@ export function expandedHeight(contents: readonly IslandContent[]): number {
   if (contents.length === 0) return MIN_EXPANDED_HEIGHT_PX;
   const panels = contents.reduce((sum, c) => sum + c.panelHeight, 0);
   const gaps = PANEL_GAP_PX * (contents.length - 1);
-  return Math.max(MIN_EXPANDED_HEIGHT_PX, panels + gaps + PANEL_PADDING_PX * 2);
+  const natural = panels + gaps + PANEL_PADDING_PX * 2;
+  return Math.min(MAX_EXPANDED_HEIGHT_PX, Math.max(MIN_EXPANDED_HEIGHT_PX, natural));
 }

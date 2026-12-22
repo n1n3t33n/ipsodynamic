@@ -2,7 +2,9 @@
 //! gets its own sub-folder here and one line in `all()`.
 
 pub mod agents;
+pub mod clipboard;
 pub mod media;
+pub mod shelf;
 pub mod system;
 
 use crate::core::module::IslandModule;
@@ -11,6 +13,8 @@ pub fn all() -> Vec<Box<dyn IslandModule>> {
     vec![
         Box::new(media::MediaModule::default()),
         Box::new(system::SystemModule::default()),
+        Box::new(clipboard::ClipboardModule::default()),
+        Box::new(shelf::ShelfModule::default()),
         Box::new(agents::AgentsModule::default()),
     ]
 }

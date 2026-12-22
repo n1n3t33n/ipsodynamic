@@ -82,9 +82,9 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - Masquer l'OSD natif de Windows : **non prévu** — on ne touche pas aux fonctions natives de Windows sans demande explicite
 - Critère : changer le volume affiche l'île (en plus de l'OSD Windows, laissé intact).
 
-### Phase 5 — Presse-papier + Étagère (2 jours)
-- [ ] Historique presse-papier (local uniquement, désactivable, effaçable)
-- [ ] Étagère : déposer des fichiers sur l'île, les ressortir par glisser
+### Phase 5 — Presse-papier + Étagère (2 jours) ✅
+- [x] Historique presse-papier (local uniquement, en mémoire, désactivable, effaçable ; respecte les marqueurs « ne pas enregistrer » des gestionnaires de mots de passe)
+- [x] Étagère : déposer des fichiers sur l'île, les ressortir par glisser (toujours en copie)
 - Critère : copier 3 textes et les retrouver ; déposer un fichier et le ressortir.
 
 ### Phase 6 — Module Agents IA (2–3 jours) — le plus utile pour toi ✅

@@ -15,7 +15,7 @@
         "label": "island",
         "title": "ipsodynamic",
         "width": 520,
-        "height": 200,
+        "height": 460,
         "transparent": true,
         "decorations": false,
         "alwaysOnTop": true,
@@ -23,7 +23,7 @@
         "shadow": false,
         "resizable": false,
         "focus": false,
-        "visible": false
+        "visible": true
       }
     ],
     "security": {

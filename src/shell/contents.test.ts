@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { badgeContent, expandedHeight, MIN_EXPANDED_HEIGHT_PX, orderContents, type IslandContent } from "./contents";
+import {
+  badgeContent,
+  expandedHeight,
+  MAX_EXPANDED_HEIGHT_PX,
+  MIN_EXPANDED_HEIGHT_PX,
+  orderContents,
+  type IslandContent,
+} from "./contents";
 
 const content = (id: string, priority: number, panelHeight = 50): IslandContent => ({
   id,
@@ -25,6 +32,11 @@ describe("island contents", () => {
     const panelOnly = { ...content("system", 9), badge: null };
     expect(badgeContent([panelOnly, content("media", 5)])?.id).toBe("media");
     expect(badgeContent([panelOnly])).toBeUndefined();
+  });
+
+  it("caps the expanded island so it fits in the window", () => {
+    const tall = Array.from({ length: 8 }, (_, i) => ({ ...content(`m${i}`, i), panelHeight: 120 }));
+    expect(expandedHeight(tall)).toBe(MAX_EXPANDED_HEIGHT_PX);
   });
 
   it("sizes the expanded island from its panels", () => {

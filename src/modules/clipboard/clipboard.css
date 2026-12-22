@@ -1,0 +1,97 @@
+.clip-panel {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.clip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 18px;
+  color: var(--island-muted);
+  font-weight: 600;
+}
+
+.clip-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--island-muted);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.clip-link:hover {
+  color: var(--island-fg);
+}
+
+.clip-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clip-row {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  min-width: 0;
+}
+
+.clip-copy {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--island-fg);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clip-copy:hover {
+  background: rgba(245, 245, 247, 0.08);
+}
+
+.clip-copy__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clip-copy__meta {
+  flex: none;
+  color: var(--island-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.clip-remove {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--island-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clip-remove:hover {
+  background: rgba(245, 245, 247, 0.12);
+  color: var(--island-fg);
+}

@@ -1,0 +1,56 @@
+import type { DragEvent, MouseEvent } from "react";
+import { kindLabel, shelfTitle, tileTitle } from "./shelf";
+import type { ShelfItem } from "./types";
+import "./shelf.css";
+
+/** Compact badge while a file is dragged over the island. */
+export function ShelfDropBadge() {
+  return <span className="shelf-drop">⤓ Déposer sur l'étagère</span>;
+}
+
+export function ShelfDropHint() {
+  return <p className="shelf-hint">Relâche pour garder le fichier ici.</p>;
+}
+
+interface PanelProps {
+  items: ShelfItem[];
+  onDragOut: (id: number) => void;
+  onRemove: (id: number) => void;
+  onClear: () => void;
+}
+
+/** Files kept at hand: drag a tile out to copy the file elsewhere. */
+export function ShelfPanel({ items, onDragOut, onRemove, onClear }: PanelProps) {
+  const stop = (event: MouseEvent) => event.stopPropagation(); // must not collapse the island
+  const startDrag = (id: number) => (event: DragEvent) => {
+    event.preventDefault(); // the native drag (Rust) replaces the browser one
+    onDragOut(id);
+  };
+  return (
+    <div className="shelf-panel" onClick={stop}>
+      <div className="shelf-header">
+        <span>{shelfTitle(items.length)}</span>
+        <button type="button" className="shelf-link" onClick={onClear}>
+          Vider
+        </button>
+      </div>
+      <ul className="shelf-tiles">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className={`shelf-tile${item.missing ? " shelf-tile--missing" : ""}`}
+            draggable={!item.missing}
+            onDragStart={startDrag(item.id)}
+            title={tileTitle(item)}
+          >
+            <span className="shelf-tile__kind">{kindLabel(item)}</span>
+            <span className="shelf-tile__name">{item.name}</span>
+            <button type="button" className="shelf-tile__remove" onClick={() => onRemove(item.id)} aria-label="Retirer de l'étagère">
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

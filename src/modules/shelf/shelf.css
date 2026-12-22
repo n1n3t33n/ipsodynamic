@@ -1,0 +1,120 @@
+.shelf-drop {
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.shelf-hint {
+  margin: 0;
+  line-height: 40px;
+  text-align: center;
+  color: var(--island-muted);
+  font-size: 12px;
+  font-weight: 400;
+  border: 1px dashed rgba(245, 245, 247, 0.3);
+  border-radius: 12px;
+}
+
+.shelf-panel {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 18px;
+  color: var(--island-muted);
+  font-weight: 600;
+}
+
+.shelf-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--island-muted);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.shelf-link:hover {
+  color: var(--island-fg);
+}
+
+.shelf-tiles {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.shelf-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 72px;
+  height: 56px;
+  border-radius: 10px;
+  background: rgba(245, 245, 247, 0.06);
+  cursor: grab;
+}
+
+.shelf-tile:hover {
+  background: rgba(245, 245, 247, 0.12);
+}
+
+.shelf-tile--missing {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.shelf-tile__kind {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(245, 245, 247, 0.16);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.shelf-tile__name {
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.shelf-tile__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--island-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.shelf-tile:hover .shelf-tile__remove {
+  opacity: 1;
+}
+
+.shelf-tile__remove:hover {
+  background: rgba(245, 245, 247, 0.2);
+  color: var(--island-fg);
+}

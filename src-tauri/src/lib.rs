@@ -62,6 +62,14 @@ pub fn run() {
             commands::media::media_control,
             commands::system::get_system_state,
             commands::system::system_control,
+            commands::clipboard::get_clipboard_history,
+            commands::clipboard::clipboard_copy,
+            commands::clipboard::clipboard_remove,
+            commands::clipboard::clipboard_clear,
+            commands::shelf::get_shelf,
+            commands::shelf::shelf_drag_out,
+            commands::shelf::shelf_remove,
+            commands::shelf::shelf_clear,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

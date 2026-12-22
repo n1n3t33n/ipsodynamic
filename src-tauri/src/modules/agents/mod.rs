@@ -8,13 +8,14 @@ pub mod sessions;
 pub mod store;
 mod token;
 
+use crate::core::clock::now_ms;
 use crate::core::module::IslandModule;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 use store::SessionStore;
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -33,9 +34,6 @@ pub struct AgentsModule {
     store: Arc<SessionStore>,
 }
 
-fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
-}
 
 fn claude_settings_path(app: &AppHandle) -> Result<PathBuf, String> {
     let home = app.path().home_dir().map_err(|e| format!("no home directory: {e}"))?;
