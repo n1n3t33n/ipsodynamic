@@ -27,7 +27,8 @@ getrandom = "0.3"
 base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_UI_Shell", "Win32_System_WinRT", "Foundation", "Media_Control", "Storage_Streams"] }
+windows = { version = "0.62", features = ["Win32_UI_Shell", "Win32_System_WinRT", "Foundation", "Media_Control", "Storage_Streams", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Power", "Win32_NetworkManagement_WiFi"] }
+wmi = "0.18"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

@@ -76,10 +76,11 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Lecture/pause/suivant/précédent, position
 - Critère : contrôler Spotify/YouTube depuis l'île.
 
-### Phase 4 — Module Système (2 jours)
-- [ ] Volume (Core Audio), luminosité (API moniteur), batterie, Wi-Fi
-- [ ] Affichage maison (OSD) lors des changements de volume/luminosité
-- Critère : changer le volume affiche l'île au lieu de l'OSD Windows.
+### Phase 4 — Module Système (2 jours) ✅
+- [x] Volume (Core Audio), luminosité (WMI, écran intégré), batterie, Wi-Fi
+- [x] Affichage maison (OSD) lors des changements de volume/luminosité
+- Masquer l'OSD natif de Windows : **non prévu** — on ne touche pas aux fonctions natives de Windows sans demande explicite
+- Critère : changer le volume affiche l'île (en plus de l'OSD Windows, laissé intact).
 
 ### Phase 5 — Presse-papier + Étagère (2 jours)
 - [ ] Historique presse-papier (local uniquement, désactivable, effaçable)

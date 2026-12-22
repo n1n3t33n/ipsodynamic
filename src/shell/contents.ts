@@ -5,7 +5,8 @@ export interface IslandContent {
   id: string;
   /** Higher = shown first (badge in compact mode, first panel when expanded). */
   priority: number;
-  badge: ReactNode;
+  /** Short live content for the compact island; null = nothing to show there right now. */
+  badge: ReactNode | null;
   panel: ReactNode;
   /** Height of `panel` in px, so the island can animate to the right size. */
   panelHeight: number;
@@ -21,6 +22,11 @@ export function orderContents(contents: readonly IslandContent[]): IslandContent
     .map((content, index) => ({ content, index }))
     .sort((a, b) => b.content.priority - a.content.priority || a.index - b.index)
     .map(({ content }) => content);
+}
+
+/** The content whose badge the compact island shows: the most important one that has a badge. */
+export function badgeContent(ordered: readonly IslandContent[]): IslandContent | undefined {
+  return ordered.find((c) => c.badge !== null && c.badge !== undefined);
 }
 
 /** Expanded island height for the stacked panels. */

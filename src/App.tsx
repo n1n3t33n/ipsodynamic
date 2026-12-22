@@ -1,12 +1,13 @@
 import { useAgentsContent } from "./modules/agents/content";
 import { useMediaContent } from "./modules/media/content";
+import { useSystemContent } from "./modules/system/content";
 import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { useIsland } from "./shell/useIsland";
 
 export default function App() {
   const { ref, mode, onClick } = useIsland();
-  const modules = [useMediaContent(), useAgentsContent()];
+  const modules = [useMediaContent(), useAgentsContent(), useSystemContent()];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   return <Island islandRef={ref} mode={mode} onClick={onClick} contents={contents} />;
 }

@@ -1,6 +1,6 @@
 import type { CSSProperties, Ref } from "react";
 import type { IslandMode } from "../core/types";
-import { expandedHeight, type IslandContent } from "./contents";
+import { badgeContent, expandedHeight, type IslandContent } from "./contents";
 import "./island.css";
 
 interface IslandProps {
@@ -13,7 +13,7 @@ interface IslandProps {
 
 /** Display only: shape of the island; modules provide the content. */
 export function Island({ islandRef, mode, onClick, contents }: IslandProps) {
-  const [top] = contents;
+  const top = badgeContent(contents);
   const style = { "--island-expanded-h": `${expandedHeight(contents)}px` } as CSSProperties;
   return (
     <div

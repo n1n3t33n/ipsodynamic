@@ -60,6 +60,8 @@ pub fn run() {
             commands::agents::get_agent_sessions,
             commands::media::get_media_state,
             commands::media::media_control,
+            commands::system::get_system_state,
+            commands::system::system_control,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

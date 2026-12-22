@@ -29,6 +29,10 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
   - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
     actif (Spotify, navigateur, lecteur Windows…), avec lecture/pause, précédent, suivant. Rien n'est
     modifié en dehors du lecteur lui-même.
+  - **Système** : quand le volume ou la luminosité change, l'île affiche un indicateur pendant ~1,6 s.
+    Ouverte, elle montre une ligne d'état : volume réglable (curseur + couper le son), luminosité de
+    l'écran intégré, batterie, Wi-Fi (le nom du réseau n'apparaît que si Windows l'autorise).
+    L'OSD natif de Windows s'affiche toujours en parallèle.
   - Plusieurs modules actifs : l'île montre d'abord le plus important (Claude qui attend ton accord >
     musique en cours > Claude au travail > musique en pause), et les empile quand elle est ouverte.
   - **Suivi de Claude Code** : à l'activation, ajoute des hooks HTTP dans `~/.claude/settings.json`

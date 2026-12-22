@@ -1,0 +1,106 @@
+.system-osd {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  /* The compact label is an inline box: give the OSD its own width so the bar can grow. */
+  width: 240px;
+  max-width: 100%;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.system-osd__value {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.system-icon {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+
+.system-icon__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.system-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(245, 245, 247, 0.18);
+  overflow: hidden;
+}
+
+.system-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--island-fg);
+  transition: width 120ms ease-out;
+}
+
+.system-panel {
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.system-volume {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.system-volume__value {
+  text-align: right;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--island-muted);
+}
+
+.system-mute {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--island-fg);
+  cursor: pointer;
+}
+
+.system-mute:hover {
+  background: rgba(245, 245, 247, 0.12);
+}
+
+.system-slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--island-fg);
+  cursor: pointer;
+}
+
+.system-chips {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--island-muted);
+  white-space: nowrap;
+}
+
+.system-chips__wifi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-bar__fill {
+    transition: none;
+  }
+}

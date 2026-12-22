@@ -3,9 +3,14 @@
 
 pub mod agents;
 pub mod media;
+pub mod system;
 
 use crate::core::module::IslandModule;
 
 pub fn all() -> Vec<Box<dyn IslandModule>> {
-    vec![Box::new(media::MediaModule::default()), Box::new(agents::AgentsModule::default())]
+    vec![
+        Box::new(media::MediaModule::default()),
+        Box::new(system::SystemModule::default()),
+        Box::new(agents::AgentsModule::default()),
+    ]
 }
