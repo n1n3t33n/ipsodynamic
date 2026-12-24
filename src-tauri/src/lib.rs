@@ -4,10 +4,13 @@ mod modules;
 
 use crate::core::config::{self, AppConfig, CONFIG_FILE_NAME};
 use crate::core::module::{self, ModuleRegistry};
-use crate::core::{island_window, state::IslandState, tray, visibility};
+use crate::core::{island_window, settings_window, state::IslandState, tray, visibility};
 use std::path::PathBuf;
 use tauri::{App, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
+
+/// `ipsodynamic --settings` opens the settings window at startup.
+const SETTINGS_FLAG: &str = "--settings";
 
 fn config_path(app: &App) -> Option<PathBuf> {
     match app.path().app_config_dir() {
@@ -46,6 +49,9 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     }
     app.manage(registry);
     tray::install(&handle)?;
+    if std::env::args().any(|arg| arg == SETTINGS_FLAG) {
+        settings_window::open_later(&handle);
+    }
     Ok(())
 }
 
@@ -75,6 +81,11 @@ pub fn run() {
             commands::shortcuts::shortcut_open_project,
             commands::shortcuts::shortcut_open_editor,
             commands::shortcuts::shortcut_open_terminal,
+            commands::settings::get_settings_schema,
+            commands::settings::get_settings,
+            commands::settings::set_setting,
+            commands::settings::reset_settings,
+            commands::settings::open_settings,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ipsodynamic")

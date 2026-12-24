@@ -1,17 +1,15 @@
 import type { IslandEvent, IslandMode } from "./types";
 
-/** Delay before an open island closes once the pointer has left it. */
-export const COLLAPSE_DELAY_MS = 1500;
-
 /**
  * Island state machine.
  * compact —hover→ hover —click→ expanded —click→ hover; expanded closes after the
- * pointer has been away for COLLAPSE_DELAY_MS ("collapse").
+ * pointer has been away for the chosen delay ("collapse"). With `openOnHover`, hovering the
+ * pill opens it directly.
  */
-export function nextMode(mode: IslandMode, event: IslandEvent): IslandMode {
+export function nextMode(mode: IslandMode, event: IslandEvent, openOnHover = false): IslandMode {
   switch (mode) {
     case "compact":
-      if (event === "pointerEnter") return "hover";
+      if (event === "pointerEnter") return openOnHover ? "expanded" : "hover";
       if (event === "click") return "expanded";
       return mode;
     case "hover":

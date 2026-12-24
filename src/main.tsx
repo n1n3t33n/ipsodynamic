@@ -1,11 +1,17 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import "@fontsource-variable/inter";
-import App from "./App";
 import "./shell/theme.css";
+
+/** One bundle, two windows: the label chosen in Rust decides which view loads. */
+const SETTINGS_LABEL = "settings";
+const View = lazy(() => (getCurrentWindow().label === SETTINGS_LABEL ? import("./settings/SettingsApp") : import("./App")));
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    <Suspense fallback={null}>
+      <View />
+    </Suspense>
   </React.StrictMode>,
 );

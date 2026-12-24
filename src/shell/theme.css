@@ -1,15 +1,16 @@
 /* Design tokens of the island (see DESIGN.md). Modules use these, never raw colours.
-   Material: data-theme on <html>; accent: data-accent on <html>. */
+   <html> carries data-theme, data-accent, data-motion, data-shadow and the variables
+   --glass-tint, --glass-glow, --glass-grain, --custom-accent, --text-scale (settings window). */
 
 :root {
   color-scheme: dark;
 
   /* Type */
   --font-ui: "Inter Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-md: 13px;
-  --text-lg: 15px;
+  --text-xs: calc(11px * var(--text-scale, 1));
+  --text-sm: calc(12px * var(--text-scale, 1));
+  --text-md: calc(13px * var(--text-scale, 1));
+  --text-lg: calc(15px * var(--text-scale, 1));
   --weight-regular: 450;
   --weight-medium: 550;
   --weight-bold: 650;
@@ -62,7 +63,7 @@
 /* Liquid glass, simulated: the desktop behind cannot be blurred, so the tint stays dense
    enough for 4.5:1 text contrast; depth comes from the sheen, the lit rim and the grain. */
 :root[data-theme="glass"] {
-  --surface: rgb(20 20 26 / 0.9);
+  --surface: rgb(20 20 26 / var(--glass-tint, 0.9));
   --island-sheen:
     linear-gradient(180deg, rgb(255 255 255 / 0.13) 0%, rgb(255 255 255 / 0.035) 30%, transparent 58%),
     radial-gradient(130% 90% at 50% 125%, rgb(255 255 255 / 0.08), transparent 62%);
@@ -71,8 +72,8 @@
     inset 0 1px 0 rgb(255 255 255 / 0.3),
     inset 0 -10px 22px -14px rgb(0 0 0 / 0.55);
   --island-shadow: 0 18px 42px -14px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.22);
-  --grain-opacity: 0.07;
-  --refraction-opacity: 0.34;
+  --grain-opacity: var(--glass-grain, 0.07);
+  --refraction-opacity: var(--glass-glow, 0.34);
   --text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
@@ -81,6 +82,11 @@
 :root[data-accent="coral"] { --accent-raw: #ff7a66; }
 :root[data-accent="lilac"] { --accent-raw: #a98bff; }
 :root[data-accent="artwork"] { --accent-raw: var(--artwork-accent, #4ba3ff); }
+:root[data-accent="custom"] { --accent-raw: var(--custom-accent, #4ba3ff); }
+
+:root[data-shadow="off"] {
+  --island-shadow: none;
+}
 
 /* Derived tokens: computed from the material, so every module adapts on its own. */
 :root {

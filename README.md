@@ -24,10 +24,17 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 
 - **Survol** : l'île s'agrandit ; **clic** : elle s'ouvre ; elle se referme 1,5 s après le départ de la souris.
 - **Icône de notification** : afficher/masquer, choix de l'écran, masquer en plein écran, démarrer avec Windows, quitter.
-- **Apparence** (menu de l'icône) : matière *Graphite* (défaut), *Encre* (noir OLED), *Porcelaine*
-  (claire) ou *Verre* (effet « liquid glass » simulé : la pochette en cours luit à travers la surface) ;
-  couleur d'accent Azur, Menthe, Ambre, Corail, Lilas ou *couleur de la pochette* ; animations complètes
-  ou réduites (la préférence Windows « effets d'animation » est aussi respectée). Détails : `DESIGN.md`.
+- **Réglages** (menu de l'icône › Réglages…, ou `ipsodynamic --settings`) : une fenêtre avec recherche,
+  appliquée en direct à l'île :
+  - *Apparence* : matière Graphite, Encre (noir OLED), Porcelaine (claire) ou Verre (« liquid glass »
+    simulé, avec densité, lueur de la pochette et grain réglables) ; ombre ; accent Azur, Menthe, Ambre,
+    Corail, Lilas, couleur de la pochette ou couleur personnalisée ; police Inter ou Segoe UI ; taille du texte.
+  - *Forme* : largeur et hauteur au repos, avec activité, au survol et ouverte ; arrondi des coins.
+  - *Mouvement* : animations complètes, réduites ou aucune ; durée et rebond du ressort ; fondu avec
+    flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
+  - *Comportement* : ouvrir au survol ; délai de fermeture.
+  Chaque réglage a un bouton « valeur par défaut » ; chaque section et l'ensemble peuvent être rétablis.
+  Les valeurs sont vérifiées côté Rust ; une valeur abîmée dans `config.json` revient à sa valeur par défaut.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
 - **Modules** (menu de l'icône) : tous désactivés par défaut.
   - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
@@ -68,18 +75,23 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 
 ```
 src-tauri/src/
-  core/        config, géométrie, fenêtre de l'île, contrat de module, état partagé
+  core/        config, géométrie, fenêtre de l'île, contrat de module, état partagé,
+               preferences/ (schéma des réglages + catalogue), fenêtre de réglages
   modules/     une fonctionnalité = un dossier + une ligne dans all()
   commands/    pont Tauri : valide les entrées de l'interface et délègue
 src/
   core/        types, géométrie pure, client IPC typé
   shell/       l'île : useIsland (contrôleur) + Island (affichage seul), thème (theme.css),
-               ressorts (motion.ts), apparence (useAppearance)
+               ressorts (motion.ts), réglages lus et appliqués (shellSettings, useShellSettings)
+  settings/    fenêtre de réglages générique : dessine ce que décrit le schéma Rust
 ```
 
 Design : `PRODUCT.md` (pour qui, principes) et `DESIGN.md` (matières, couleurs, typo Inter, icônes
 Lucide, mouvement). Les modules n'écrivent jamais de couleur en dur : ils utilisent les jetons de
 `src/shell/theme.css`.
+
+Ajouter un réglage = une ligne dans `core/preferences/catalog.rs` (ou `settings_section()` d'un
+module) : la fenêtre de réglages l'affiche, Rust le valide et l'enregistre sous `moduleSettings.<section>`.
 
 Règles : chaque module est désactivé par défaut (`config.json` dans le dossier de config de
 l'appli) ; aucune logique métier dans les composants React.

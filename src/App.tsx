@@ -5,15 +5,16 @@ import { useNotificationsContent } from "./modules/notifications/content";
 import { useShelfContent } from "./modules/shelf/content";
 import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
-import { orderContents, type IslandContent } from "./shell/contents";
 import { MotionConfig } from "motion/react";
+import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
-import { useAppearance } from "./shell/useAppearance";
+import { motionPrefs } from "./shell/motion";
 import { useIsland } from "./shell/useIsland";
+import { useShellSettings } from "./shell/useShellSettings";
 
 export default function App() {
-  const { ref, mode, onClick } = useIsland();
-  const { reducedMotion } = useAppearance();
+  const { settings, motion } = useShellSettings();
+  const { ref, mode, onClick } = useIsland(settings.behavior);
   const modules = [
     useMediaContent(),
     useAgentsContent(),
@@ -25,8 +26,15 @@ export default function App() {
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
-      <Island islandRef={ref} mode={mode} onClick={onClick} contents={contents} reducedMotion={reducedMotion} />
+    <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
+      <Island
+        islandRef={ref}
+        mode={mode}
+        onClick={onClick}
+        contents={contents}
+        geometry={settings.island}
+        motionPrefs={motionPrefs(settings.motion, motion)}
+      />
     </MotionConfig>
   );
 }

@@ -1,10 +1,9 @@
-//! Notification-area icon: show/hide, monitor choice, full-screen hiding, autostart,
+//! Notification-area icon: settings window, show/hide, monitor choice, full-screen hiding, autostart,
 //! modules on/off, settings submenus contributed by modules, quit.
 
-use super::appearance::{self, AppearanceMenu};
 use super::module::{self, ModuleRegistry};
 use super::state::IslandState;
-use super::{island_window, settings, visibility};
+use super::{island_window, settings, settings_window, visibility};
 use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, Submenu, SubmenuBuilder};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
@@ -15,6 +14,7 @@ const ID_SHOW: &str = "show";
 const ID_HIDE_FULLSCREEN: &str = "hide-fullscreen";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
+const ID_SETTINGS: &str = "settings";
 const MONITOR_PREFIX: &str = "monitor:";
 const MODULE_PREFIX: &str = "module:";
 
@@ -25,7 +25,6 @@ struct TrayItems {
     autostart: CheckMenuItem<Wry>,
     monitors: Vec<CheckMenuItem<Wry>>,
     modules: Vec<(&'static str, CheckMenuItem<Wry>)>,
-    appearance: AppearanceMenu,
 }
 
 /// Parses a monitor menu id such as `monitor:1`.
@@ -90,14 +89,12 @@ fn monitor_items(app: &AppHandle, selected: usize) -> tauri::Result<Vec<CheckMen
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let state = app.state::<IslandState>();
     let config = state.config();
-    let (appearance_menu, appearance) = AppearanceMenu::build(app, &config.appearance)?;
     let items = TrayItems {
         show: check(app, ID_SHOW, "Afficher l'île", !state.is_user_hidden())?,
         hide_fullscreen: check(app, ID_HIDE_FULLSCREEN, "Masquer en plein écran", config.hide_on_fullscreen)?,
         autostart: check(app, ID_AUTOSTART, "Démarrer avec Windows", app.autolaunch().is_enabled().unwrap_or(false))?,
         monitors: monitor_items(app, config.monitor_index)?,
         modules: module_items(app)?,
-        appearance,
     };
 
     let mut screen = SubmenuBuilder::new(app, "Écran");
@@ -110,10 +107,11 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     }
     let module_menus = module_settings_menus(app)?;
     let mut menu = MenuBuilder::new(app)
+        .item(&MenuItemBuilder::with_id(ID_SETTINGS, "Réglages…").build(app)?)
+        .separator()
         .item(&items.show)
         .item(&items.hide_fullscreen)
         .item(&screen.build()?)
-        .item(&appearance_menu)
         .item(&items.autostart)
         .separator()
         .item(&features.build()?);
@@ -153,6 +151,10 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
             visibility::refresh(app)
         }
         ID_AUTOSTART => toggle_autostart(app, &items.autostart),
+        ID_SETTINGS => {
+            settings_window::open_later(app);
+            Ok(())
+        }
         ID_QUIT => {
             app.exit(0);
             Ok(())
@@ -160,9 +162,6 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
         other => {
             if let Some(index) = monitor_index_from_id(other) {
                 return select_monitor(app, index, &items.monitors);
-            }
-            if let Some(choice) = appearance::parse_menu_id(other) {
-                return items.appearance.select(app, choice);
             }
             if let Some(id) = module_id_from_menu_id(other) {
                 return toggle_module(app, id, &items.modules);

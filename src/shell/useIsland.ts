@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import type { IslandEvent, IslandMode } from "../core/types";
 import { toIslandRect } from "../core/geometry";
-import { COLLAPSE_DELAY_MS, needsCollapseTimer, nextMode } from "../core/islandMachine";
+import { needsCollapseTimer, nextMode } from "../core/islandMachine";
 import { onPointerChange, setIslandRect } from "../core/ipc";
 
+interface Behavior {
+  openOnHover: boolean;
+  /** Seconds before an open island closes once the pointer has left it. */
+  collapseDelay: number;
+}
+
+const MS_PER_S = 1000;
+
 /** Island controller: drives the state machine and reports the island bounds to Rust. */
-export function useIsland() {
+export function useIsland({ openOnHover, collapseDelay }: Behavior) {
   const ref = useRef<HTMLDivElement>(null);
-  const [mode, dispatch] = useReducer(nextMode, "compact");
+  const reducer = useCallback((mode: IslandMode, event: IslandEvent) => nextMode(mode, event, openOnHover), [openOnHover]);
+  const [mode, dispatch] = useReducer(reducer, "compact");
   const [pointerInside, setPointerInside] = useState(false);
 
   useEffect(() => {
@@ -21,9 +31,9 @@ export function useIsland() {
 
   useEffect(() => {
     if (!needsCollapseTimer(mode, pointerInside)) return;
-    const timer = window.setTimeout(() => dispatch("collapse"), COLLAPSE_DELAY_MS);
+    const timer = window.setTimeout(() => dispatch("collapse"), collapseDelay * MS_PER_S);
     return () => window.clearTimeout(timer);
-  }, [mode, pointerInside]);
+  }, [mode, pointerInside, collapseDelay]);
 
   useEffect(() => {
     const element = ref.current;

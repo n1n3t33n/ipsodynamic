@@ -1,0 +1,135 @@
+import type { SettingsValues } from "../core/settings/types";
+
+/**
+ * Typed view of the island's own settings (sections of `core::preferences::catalog`).
+ * Rust already validates; this layer only guards the UI against a missing or odd value.
+ */
+export type Material = "graphite" | "ink" | "porcelain" | "glass";
+export type Accent = "azure" | "mint" | "amber" | "coral" | "lilac" | "artwork" | "custom";
+export type MotionLevel = "full" | "reduced" | "off";
+
+export interface ShellSettings {
+  appearance: {
+    material: Material;
+    glassTint: number;
+    glassGlow: number;
+    grain: number;
+    shadow: boolean;
+    accent: Accent;
+    customAccent: string;
+    font: "inter" | "system";
+    textScale: number;
+  };
+  island: {
+    idleWidth: number;
+    activeWidth: number;
+    pillHeight: number;
+    hoverWidth: number;
+    hoverHeight: number;
+    showIdleName: boolean;
+    expandedWidth: number;
+    openRadius: number;
+  };
+  motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
+  behavior: { openOnHover: boolean; collapseDelay: number };
+}
+
+/** Same defaults as the Rust catalogue; used until the saved values arrive. */
+export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
+  appearance: {
+    material: "graphite",
+    glassTint: 90,
+    glassGlow: 34,
+    grain: 7,
+    shadow: true,
+    accent: "azure",
+    customAccent: "#4ba3ff",
+    font: "inter",
+    textScale: 100,
+  },
+  island: {
+    idleWidth: 196,
+    activeWidth: 300,
+    pillHeight: 34,
+    hoverWidth: 360,
+    hoverHeight: 62,
+    showIdleName: true,
+    expandedWidth: 480,
+    openRadius: 30,
+  },
+  motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
+  behavior: { openOnHover: false, collapseDelay: 1.5 },
+};
+
+type SectionOf<K extends keyof ShellSettings> = ShellSettings[K];
+
+/** Reads one section, keeping a default wherever the value has the wrong type. */
+function readSection<K extends keyof ShellSettings>(values: SettingsValues, id: K): SectionOf<K> {
+  const defaults = DEFAULT_SHELL_SETTINGS[id];
+  const raw = values[id] ?? {};
+  const entries = Object.entries(defaults).map(([key, fallback]) => {
+    const value = raw[key];
+    const sameType = typeof value === typeof fallback && (typeof value !== "number" || Number.isFinite(value));
+    return [key, sameType ? value : fallback];
+  });
+  return Object.fromEntries(entries) as SectionOf<K>;
+}
+
+const MATERIALS: readonly Material[] = ["graphite", "ink", "porcelain", "glass"];
+const ACCENTS: readonly Accent[] = ["azure", "mint", "amber", "coral", "lilac", "artwork", "custom"];
+const LEVELS: readonly MotionLevel[] = ["full", "reduced", "off"];
+const HEX = /^#[0-9a-f]{6}$/i;
+
+const oneOf = <T extends string>(list: readonly T[], value: string, fallback: T): T =>
+  list.includes(value as T) ? (value as T) : fallback;
+
+export function readShellSettings(values: SettingsValues): ShellSettings {
+  const appearance = readSection(values, "appearance");
+  const motion = readSection(values, "motion");
+  const d = DEFAULT_SHELL_SETTINGS;
+  return {
+    appearance: {
+      ...appearance,
+      material: oneOf(MATERIALS, appearance.material, d.appearance.material),
+      accent: oneOf(ACCENTS, appearance.accent, d.appearance.accent),
+      customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
+      font: appearance.font === "system" ? "system" : "inter",
+    },
+    island: readSection(values, "island"),
+    motion: { ...motion, level: oneOf(LEVELS, motion.level, d.motion.level) },
+    behavior: readSection(values, "behavior"),
+  };
+}
+
+/** The motion actually used: the Windows "reduce motion" preference caps "full" at "reduced". */
+export function effectiveMotion(level: MotionLevel, systemReduced: boolean): MotionLevel {
+  return level === "full" && systemReduced ? "reduced" : level;
+}
+
+const SYSTEM_FONT = '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif';
+
+/** Root attributes and CSS variables that theme.css reads. */
+export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLevel) {
+  const data: Record<string, string> = {
+    theme: s.material,
+    accent: s.accent,
+    motion,
+    shadow: s.shadow ? "on" : "off",
+  };
+  const vars: Record<string, string> = {
+    "--glass-tint": String(s.glassTint / 100),
+    "--glass-glow": String(s.glassGlow / 100),
+    "--glass-grain": String(s.grain / 100),
+    "--custom-accent": s.customAccent,
+    "--text-scale": String(s.textScale / 100),
+  };
+  if (s.font === "system") vars["--font-ui"] = SYSTEM_FONT;
+  return { data, vars };
+}
+
+/** Applies the attributes to an element (the document root, in practice). */
+export function applyTheme(root: HTMLElement, attributes: ReturnType<typeof themeAttributes>): void {
+  Object.entries(attributes.data).forEach(([key, value]) => (root.dataset[key] = value));
+  root.style.removeProperty("--font-ui");
+  Object.entries(attributes.vars).forEach(([name, value]) => root.style.setProperty(name, value));
+}

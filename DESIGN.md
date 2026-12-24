@@ -9,6 +9,10 @@ L'île est un objet, pas une fenêtre : une capsule sombre, dense, aux bords lé
 qui change de taille comme une goutte. Une seule couleur d'accent, utilisée avec parcimonie
 (progression, état actif, focus). Le reste est en niveaux du texte.
 
+## Réglables
+Presque tout ce qui suit se règle dans la fenêtre Réglages (`core/preferences/catalog.rs`) : les
+valeurs ci-dessous sont les valeurs par défaut. L'île et la fenêtre lisent les mêmes jetons.
+
 ## Matières (`data-theme` sur `<html>`)
 | Matière | Usage | Surface |
 |---|---|---|
@@ -25,7 +29,7 @@ Toutes les teintes secondaires dérivent du texte par `color-mix()` (`--fill-1` 
 fonctionne sans retouche des modules.
 
 ## Accent (`data-accent`)
-Azur (défaut), Menthe, Ambre, Corail, Lilas, ou **Pochette** : la couleur dominante de la
+Azur (défaut), Menthe, Ambre, Corail, Lilas, **Personnalisé** (sélecteur de couleur), ou **Pochette** : la couleur dominante de la
 pochette en cours, ramenée dans une plage de luminosité lisible. Couleurs d'état distinctes de
 l'accent : `--status-info/success/warning/neutral`.
 

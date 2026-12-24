@@ -1,0 +1,152 @@
+//! Settings of the island itself (look, shape, motion, behaviour). Modules add their own
+//! sections through `IslandModule::settings_section`. Values are read by `src/shell/shellSettings.ts`.
+
+use super::schema::build::{choice, field, range};
+use super::schema::{FieldKind, Section};
+use serde_json::json;
+
+/// The island window is 520 px wide (tauri.conf.json); the open island must fit inside.
+const MAX_ISLAND_WIDTH_PX: f64 = 500.0;
+
+pub fn shell_sections() -> Vec<Section> {
+    vec![appearance(), shape(), motion(), behaviour()]
+}
+
+fn appearance() -> Section {
+    Section {
+        id: "appearance".into(),
+        label: "Apparence".into(),
+        icon: "palette".into(),
+        fields: vec![
+            field(
+                "Matière",
+                "material",
+                "Matière",
+                choice(&[("graphite", "Graphite"), ("ink", "Encre"), ("porcelain", "Porcelaine"), ("glass", "Verre")]),
+                json!("graphite"),
+            )
+            .help("Encre : noir pur pour écrans OLED. Verre : effet « liquid glass » simulé."),
+            field("Matière", "glassTint", "Densité du verre", range(80.0, 98.0, 1.0, "%"), json!(90))
+                .help("Plus bas, le bureau transparaît davantage (sans flou).")
+                .when("material", json!("glass")),
+            field("Matière", "glassGlow", "Lueur de la pochette", range(0.0, 60.0, 2.0, "%"), json!(34)).when("material", json!("glass")),
+            field("Matière", "grain", "Grain", range(0.0, 12.0, 1.0, "%"), json!(7)).when("material", json!("glass")),
+            field("Matière", "shadow", "Ombre portée", FieldKind::Toggle, json!(true)),
+            field(
+                "Couleur",
+                "accent",
+                "Accent",
+                choice(&[
+                    ("azure", "Azur"),
+                    ("mint", "Menthe"),
+                    ("amber", "Ambre"),
+                    ("coral", "Corail"),
+                    ("lilac", "Lilas"),
+                    ("artwork", "Pochette"),
+                    ("custom", "Personnalisé"),
+                ]),
+                json!("azure"),
+            )
+            .help("« Pochette » reprend la couleur dominante de la musique en cours."),
+            field("Couleur", "customAccent", "Couleur personnalisée", FieldKind::Color, json!("#4ba3ff")).when("accent", json!("custom")),
+            field("Texte", "font", "Police", choice(&[("inter", "Inter"), ("system", "Segoe UI (système)")]), json!("inter")),
+            field("Texte", "textScale", "Taille du texte", range(90.0, 110.0, 5.0, "%"), json!(100))
+                .help("Les hauteurs des sections restent fixes : au-delà de 110 %, le texte serait coupé."),
+        ],
+    }
+}
+
+fn shape() -> Section {
+    Section {
+        id: "island".into(),
+        label: "Forme".into(),
+        icon: "rectangle-horizontal".into(),
+        fields: vec![
+            field("Au repos", "idleWidth", "Largeur au repos", range(120.0, 280.0, 4.0, "px"), json!(196)),
+            field("Au repos", "activeWidth", "Largeur avec activité", range(220.0, 420.0, 4.0, "px"), json!(300))
+                .help("Quand un module affiche quelque chose (musique, volume…)."),
+            field("Au repos", "pillHeight", "Hauteur", range(26.0, 42.0, 1.0, "px"), json!(34)),
+            field("Au survol", "hoverWidth", "Largeur au survol", range(280.0, MAX_ISLAND_WIDTH_PX, 4.0, "px"), json!(360)),
+            field("Au survol", "hoverHeight", "Hauteur au survol", range(40.0, 84.0, 2.0, "px"), json!(62)),
+            field("Au survol", "showIdleName", "Afficher le nom au survol", FieldKind::Toggle, json!(true))
+                .help("Quand aucun module n'a rien à montrer."),
+            field("Ouverte", "expandedWidth", "Largeur ouverte", range(380.0, MAX_ISLAND_WIDTH_PX, 4.0, "px"), json!(480)),
+            field("Ouverte", "openRadius", "Arrondi des coins", range(14.0, 40.0, 2.0, "px"), json!(30)),
+        ],
+    }
+}
+
+fn motion() -> Section {
+    Section {
+        id: "motion".into(),
+        label: "Mouvement".into(),
+        icon: "sparkles".into(),
+        fields: vec![
+            field(
+                "Animations",
+                "level",
+                "Animations",
+                choice(&[("full", "Complètes"), ("reduced", "Réduites"), ("off", "Aucune")]),
+                json!("full"),
+            )
+            .help("Le réglage Windows « Effets d'animation » désactivé force le mode réduit."),
+            field("Ressort", "springDuration", "Durée de la morphose", range(0.2, 0.8, 0.02, "s"), json!(0.42)).when("level", json!("full")),
+            field("Ressort", "bounce", "Rebond", range(0.0, 0.4, 0.02, ""), json!(0.18))
+                .help("0 : aucun dépassement ; 0,4 : très élastique.")
+                .when("level", json!("full")),
+            field("Contenu", "contentBlur", "Fondu avec flou", FieldKind::Toggle, json!(true))
+                .help("Le texte de la pilule apparaît en sortant d'un flou.")
+                .when("level", json!("full")),
+            field("Contenu", "stagger", "Décalage entre sections", range(0.0, 0.12, 0.01, "s"), json!(0.04)).when("level", json!("full")),
+        ],
+    }
+}
+
+fn behaviour() -> Section {
+    Section {
+        id: "behavior".into(),
+        label: "Comportement".into(),
+        icon: "mouse-pointer-click".into(),
+        fields: vec![
+            field("Ouverture", "openOnHover", "Ouvrir au survol", FieldKind::Toggle, json!(false))
+                .help("Sinon, le survol agrandit la pilule et un clic l'ouvre."),
+            field("Fermeture", "collapseDelay", "Fermer après", range(0.5, 6.0, 0.25, "s"), json!(1.5))
+                .help("Délai après le départ de la souris."),
+        ],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn ids_and_keys_are_unique() {
+        let sections = shell_sections();
+        let ids: HashSet<_> = sections.iter().map(|s| &s.id).collect();
+        assert_eq!(ids.len(), sections.len());
+        for section in &sections {
+            let keys: HashSet<_> = section.fields.iter().map(|f| &f.key).collect();
+            assert_eq!(keys.len(), section.fields.len(), "duplicate key in {}", section.id);
+        }
+    }
+
+    #[test]
+    fn every_default_is_valid() {
+        for section in shell_sections() {
+            for field in &section.fields {
+                assert_eq!(field.validate(&field.default).as_ref(), Ok(&field.default), "{}.{}", section.id, field.key);
+            }
+        }
+    }
+
+    #[test]
+    fn conditions_point_to_existing_fields() {
+        for section in shell_sections() {
+            for field in section.fields.iter().filter_map(|f| f.visible_when.as_ref()) {
+                assert!(section.fields.iter().any(|f| f.key == field.key), "{} → {}", section.id, field.key);
+            }
+        }
+    }
+}

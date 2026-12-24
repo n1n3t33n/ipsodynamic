@@ -2,8 +2,8 @@ import type { Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { badgeContent, expandedHeight, type IslandContent } from "./contents";
-import { islandShape } from "./islandShape";
-import { morphTransition, panelVariants, swapVariants } from "./motion";
+import { islandShape, type IslandGeometry } from "./islandShape";
+import { morphTransition, panelVariants, swapVariants, type MotionPrefs } from "./motion";
 import "./island.css";
 
 interface IslandProps {
@@ -12,20 +12,22 @@ interface IslandProps {
   onClick: () => void;
   /** Module contents, already ordered by priority. */
   contents: IslandContent[];
-  reducedMotion: boolean;
+  geometry: IslandGeometry;
+  motionPrefs: MotionPrefs;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
-export function Island({ islandRef, mode, onClick, contents, reducedMotion }: IslandProps) {
+export function Island({ islandRef, mode, onClick, contents, geometry, motionPrefs }: IslandProps) {
   const top = badgeContent(contents);
-  const shape = islandShape(mode, Boolean(top), expandedHeight(contents));
+  const shape = islandShape(mode, Boolean(top), expandedHeight(contents), geometry);
   const expanded = mode === "expanded";
-  const swap = swapVariants(reducedMotion);
-  const panel = panelVariants(reducedMotion);
-  // The idle pill stays empty: calm at rest; its name only shows while hovered.
-  const labelKey = expanded ? null : top ? top.id : mode === "hover" ? "idle" : null;
+  const swap = swapVariants(motionPrefs);
+  const panel = panelVariants(motionPrefs);
+  // The idle pill stays empty: calm at rest; its name only shows while hovered (if wanted).
+  const idleLabel = mode === "hover" && geometry.showIdleName ? "idle" : null;
+  const labelKey = expanded ? null : top ? top.id : idleLabel;
 
   return (
     <motion.div
@@ -35,7 +37,7 @@ export function Island({ islandRef, mode, onClick, contents, reducedMotion }: Is
       initial={false}
       // The island hangs from the top edge: only the bottom corners are rounded.
       animate={{ width: shape.width, height: shape.height, borderBottomLeftRadius: shape.radius, borderBottomRightRadius: shape.radius }}
-      transition={morphTransition(reducedMotion)}
+      transition={morphTransition(motionPrefs)}
       onClick={onClick}
     >
       <span className="island__backdrop" aria-hidden />

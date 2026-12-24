@@ -4,6 +4,7 @@ import { nextMode, needsCollapseTimer } from "./islandMachine";
 describe("nextMode", () => {
   it("peeks on hover and closes when the pointer leaves", () => {
     expect(nextMode("compact", "pointerEnter")).toBe("hover");
+    expect(nextMode("compact", "pointerEnter", true)).toBe("expanded");
     expect(nextMode("hover", "pointerLeave")).toBe("compact");
   });
 
