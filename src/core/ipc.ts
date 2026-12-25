@@ -17,3 +17,10 @@ export function setIslandRect(rect: IslandRect): Promise<void> {
 export function onPointerChange(handler: (inside: boolean) => void): Promise<UnlistenFn> {
   return listen<boolean>(POINTER_EVENT, (event) => handler(event.payload));
 }
+
+const MODULES_CHANGED_EVENT = "modules:changed";
+
+/** Fired with the map of enabled modules each time one is turned on or off. */
+export function onModulesChange(handler: (modules: Record<string, boolean>) => void): Promise<UnlistenFn> {
+  return listen<Record<string, boolean>>(MODULES_CHANGED_EVENT, (event) => handler(event.payload));
+}

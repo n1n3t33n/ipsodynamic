@@ -13,5 +13,6 @@ export function useAgentsContent(): IslandContent | null {
     badge: <AgentsBadge summary={summary} />,
     panel: <AgentsPanel sessions={sessions} />,
     panelHeight: agentsPanelHeight(sessions.length),
+    tab: "agents",
   };
 }

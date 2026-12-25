@@ -15,5 +15,6 @@ export function useClipboardContent(): IslandContent | null {
       <ClipboardPanel entries={entries} copiedId={copiedId} now={now} onCopy={copy} onRemove={remove} onClear={clear} />
     ),
     panelHeight: clipboardPanelHeight(entries.length),
+    tab: "drop",
   };
 }

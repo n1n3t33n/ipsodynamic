@@ -30,6 +30,12 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     simulé, avec densité, lueur de la pochette et grain réglables) ; ombre ; accent Azur, Menthe, Ambre,
     Corail, Lilas, couleur de la pochette ou couleur personnalisée ; police Inter ou Segoe UI ; taille du texte.
   - *Forme* : largeur et hauteur au repos, avec activité, au survol et ouverte ; arrondi des coins.
+  - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
+    Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Apps, Agents, et une
+    cloche pour la liste des notifications. Un onglet n'apparaît que si son module est activé.
+    Réglable : page unique, onglet à l'ouverture (dernier utilisé, premier, le plus important),
+    Média séparé ou à la place d'Aperçu, libellés, barre en haut ou en bas, flèches, retour au
+    début, molette ou balayage horizontal, choix des onglets affichés.
   - *Mouvement* : animations complètes, réduites ou aucune ; durée et rebond du ressort ; fondu avec
     flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
   - *Comportement* : ouvrir au survol ; délai de fermeture.

@@ -15,5 +15,6 @@ export function useMediaContent(): IslandContent | null {
     badge: <MediaBadge state={state} />,
     panel: <MediaPanel state={state} now={now} onControl={control} />,
     panelHeight: MEDIA_PANEL_HEIGHT,
+    tab: "media",
   };
 }

@@ -5,7 +5,10 @@ use super::config::AppConfig;
 use super::preferences::schema::Section;
 use super::settings;
 use tauri::menu::Submenu;
-use tauri::{AppHandle, Manager, Wry};
+use tauri::{AppHandle, Emitter, Manager, Wry};
+
+/// Emitted with the map of enabled modules whenever one is turned on or off.
+pub const MODULES_CHANGED_EVENT: &str = "modules:changed";
 
 pub trait IslandModule: Send + Sync {
     /// Stable identifier, also used as the key in `AppConfig::modules`.
@@ -76,7 +79,11 @@ pub fn set_enabled(app: &AppHandle, id: &str, enabled: bool) -> Result<(), Strin
         module.deactivate(app)
     };
     if result.is_ok() || !enabled {
-        settings::apply(app, |c| c.with_module(id, enabled));
+        let next = settings::apply(app, |c| c.with_module(id, enabled));
+        // The island shows a tab per enabled module: tell it right away.
+        if let Err(e) = app.emit(MODULES_CHANGED_EVENT, &next.modules) {
+            eprintln!("[modules] cannot notify the change: {e}");
+        }
     }
     result
 }

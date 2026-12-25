@@ -14,5 +14,6 @@ export function useShortcutsContent(): IslandContent | null {
     badge: null,
     panel: <ShortcutsPanel projects={state.projects} opened={opened} error={error} onOpen={open} />,
     panelHeight: shortcutsPanelHeight(state.projects.length),
+    tab: "apps",
   };
 }

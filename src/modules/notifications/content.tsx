@@ -15,5 +15,6 @@ export function useNotificationsContent(): IslandContent | null {
     badge: fresh ? <NotificationBadge view={fresh} /> : null,
     panel: hint ? <NotificationsHint /> : <NotificationsPanel items={state.items} now={now} />,
     panelHeight: hint ? HINT_PANEL_HEIGHT : listPanelHeight(state.items),
+    tab: "notifications",
   };
 }

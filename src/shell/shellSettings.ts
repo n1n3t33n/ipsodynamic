@@ -1,4 +1,5 @@
 import type { SettingsValues } from "../core/settings/types";
+import type { TabSettings } from "./tabs";
 
 /**
  * Typed view of the island's own settings (sections of `core::preferences::catalog`).
@@ -30,6 +31,7 @@ export interface ShellSettings {
     expandedWidth: number;
     openRadius: number;
   };
+  tabs: TabSettings;
   motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
   behavior: { openOnHover: boolean; collapseDelay: number };
 }
@@ -57,6 +59,21 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     expandedWidth: 480,
     openRadius: 30,
   },
+  tabs: {
+    enabled: true,
+    defaultTab: "last",
+    mediaSlot: "replace",
+    labels: "active",
+    position: "top",
+    arrows: true,
+    wrap: true,
+    wheelSwitch: true,
+    showSystem: true,
+    showDrop: true,
+    showApps: true,
+    showAgents: true,
+    showInbox: true,
+  },
   motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
   behavior: { openOnHover: false, collapseDelay: 1.5 },
 };
@@ -78,6 +95,10 @@ function readSection<K extends keyof ShellSettings>(values: SettingsValues, id: 
 const MATERIALS: readonly Material[] = ["graphite", "ink", "porcelain", "glass"];
 const ACCENTS: readonly Accent[] = ["azure", "mint", "amber", "coral", "lilac", "artwork", "custom"];
 const LEVELS: readonly MotionLevel[] = ["full", "reduced", "off"];
+const DEFAULT_TABS: readonly TabSettings["defaultTab"][] = ["last", "first", "auto"];
+const MEDIA_SLOTS: readonly TabSettings["mediaSlot"][] = ["replace", "separate"];
+const LABELS: readonly TabSettings["labels"][] = ["icons", "active", "all"];
+const POSITIONS: readonly TabSettings["position"][] = ["top", "bottom"];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const oneOf = <T extends string>(list: readonly T[], value: string, fallback: T): T =>
@@ -86,6 +107,7 @@ const oneOf = <T extends string>(list: readonly T[], value: string, fallback: T)
 export function readShellSettings(values: SettingsValues): ShellSettings {
   const appearance = readSection(values, "appearance");
   const motion = readSection(values, "motion");
+  const tabs = readSection(values, "tabs");
   const d = DEFAULT_SHELL_SETTINGS;
   return {
     appearance: {
@@ -96,6 +118,13 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       font: appearance.font === "system" ? "system" : "inter",
     },
     island: readSection(values, "island"),
+    tabs: {
+      ...tabs,
+      defaultTab: oneOf(DEFAULT_TABS, tabs.defaultTab, d.tabs.defaultTab),
+      mediaSlot: oneOf(MEDIA_SLOTS, tabs.mediaSlot, d.tabs.mediaSlot),
+      labels: oneOf(LABELS, tabs.labels, d.tabs.labels),
+      position: oneOf(POSITIONS, tabs.position, d.tabs.position),
+    },
     motion: { ...motion, level: oneOf(LEVELS, motion.level, d.motion.level) },
     behavior: readSection(values, "behavior"),
   };

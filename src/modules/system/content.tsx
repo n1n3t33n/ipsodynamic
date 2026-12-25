@@ -13,5 +13,6 @@ export function useSystemContent(): IslandContent | null {
     badge: osd ? <SystemOsd osd={osd} /> : null,
     panel: <SystemPanel state={state} onControl={control} />,
     panelHeight: SYSTEM_PANEL_HEIGHT,
+    tab: "system",
   };
 }

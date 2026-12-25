@@ -1,0 +1,174 @@
+/* Tab strip of the open island. Height 26 px + the panel's 14 px gap = TAB_BAR_PX (tabs.ts).
+   Layout: [‹] tabs spread over the width [›] [bell]. Inactive tabs are icons; the active one
+   is a pill that carries its label. */
+
+.island__tabs {
+  flex: none;
+}
+
+.tabbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+}
+
+.tabbar__tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  height: 26px;
+  padding: 2px;
+  border-radius: 13px;
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabbar__tab,
+.tabbar__arrow,
+.tabbar__bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tabbar__tab {
+  gap: 6px;
+  width: 26px;
+  height: 22px;
+  border-radius: 11px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.tabbar__tab--labelled {
+  width: auto;
+  padding: 0 10px;
+}
+
+.tabbar__tab--on {
+  color: var(--fg);
+}
+
+.tabbar__arrow,
+.tabbar__bell {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill-1);
+}
+
+.tabbar__bell--on {
+  background: var(--fill-3);
+  color: var(--fg);
+}
+
+.tabbar__tab:active,
+.tabbar__arrow:active,
+.tabbar__bell:active {
+  transform: scale(0.94);
+}
+
+.tabbar__tab:focus-visible,
+.tabbar__arrow:focus-visible,
+.tabbar__bell:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabbar__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: var(--fill-3);
+}
+
+.tabbar__icon,
+.tabbar__label {
+  position: relative;
+}
+
+.tabbar__tab--on .tabbar__icon {
+  color: var(--accent);
+}
+
+.tabbar__label {
+  white-space: nowrap;
+}
+
+/* Count on a tab: a small chip at the top right of the icon, or inline after a label. */
+.tabbar__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--accent);
+  /* Every accent is mid-light: dark ink reads on all of them. */
+  color: #101014;
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  line-height: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.tabbar__tab--labelled .tabbar__badge {
+  position: relative;
+  top: auto;
+  right: auto;
+}
+
+/* New notification behind the bell. */
+.tabbar__dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabbar__tab:hover:not(.tabbar__tab--on),
+  .tabbar__arrow:hover,
+  .tabbar__bell:hover {
+    color: var(--fg);
+  }
+
+  .tabbar__arrow:hover,
+  .tabbar__bell:hover:not(.tabbar__bell--on) {
+    background: var(--fill-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar__tab,
+  .tabbar__arrow,
+  .tabbar__bell {
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+
+  .tabbar__tab:active,
+  .tabbar__arrow:active,
+  .tabbar__bell:active {
+    transform: none;
+  }
+}

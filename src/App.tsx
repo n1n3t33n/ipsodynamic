@@ -1,4 +1,5 @@
 import { useAgentsContent } from "./modules/agents/content";
+import { useClockContent } from "./modules/clock/content";
 import { useClipboardContent } from "./modules/clipboard/content";
 import { useMediaContent } from "./modules/media/content";
 import { useNotificationsContent } from "./modules/notifications/content";
@@ -6,11 +7,13 @@ import { useShelfContent } from "./modules/shelf/content";
 import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
 import { MotionConfig } from "motion/react";
-import { orderContents, type IslandContent } from "./shell/contents";
+import { badgeContent, orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
 import { useIsland } from "./shell/useIsland";
+import { useEnabledModules } from "./shell/useEnabledModules";
 import { useShellSettings } from "./shell/useShellSettings";
+import { useTabs } from "./shell/useTabs";
 
 export default function App() {
   const { settings, motion } = useShellSettings();
@@ -23,8 +26,11 @@ export default function App() {
     useClipboardContent(),
     useSystemContent(),
     useShortcutsContent(),
+    useClockContent(),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
+  const enabledModules = useEnabledModules();
+  const tabs = useTabs(contents, enabledModules, settings.tabs, mode, badgeContent(contents));
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
       <Island
@@ -34,6 +40,8 @@ export default function App() {
         contents={contents}
         geometry={settings.island}
         motionPrefs={motionPrefs(settings.motion, motion)}
+        tabs={tabs}
+        tabSettings={settings.tabs}
       />
     </MotionConfig>
   );

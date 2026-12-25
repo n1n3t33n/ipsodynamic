@@ -1,10 +1,11 @@
-import { MousePointerClick, Palette, RectangleHorizontal, Settings2, Sparkles, type LucideIcon } from "lucide-react";
+import { MousePointerClick, Palette, PanelsTopLeft, RectangleHorizontal, Settings2, Sparkles, type LucideIcon } from "lucide-react";
 
 /** Lucide icon named by a settings section (Rust sends the name). Unknown names get a gear. */
 const ICONS: Record<string, LucideIcon> = {
   palette: Palette,
   "rectangle-horizontal": RectangleHorizontal,
   sparkles: Sparkles,
+  "panels-top-left": PanelsTopLeft,
   "mouse-pointer-click": MousePointerClick,
 };
 

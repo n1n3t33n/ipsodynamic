@@ -61,3 +61,27 @@ export function panelVariants(m: MotionPrefs): Variants {
     leaving: { opacity: 0, transition: { duration: 0.1 } },
   };
 }
+
+/** Distance a tab page travels when it slides in or out, in px. */
+const TAB_SLIDE_PX = 28;
+
+/**
+ * Switching tabs: the new page slides in from the side of the chosen tab, the old one
+ * leaves the other way. \`custom\` is the direction (+1 right, -1 left, 0 on opening).
+ * Labels match panelVariants so the page's sections still appear in turn.
+ */
+export function tabPageVariants(m: MotionPrefs): Variants {
+  if (m.level === "off") return { hidden: { opacity: 1 }, shown: { opacity: 1 }, leaving: { opacity: 0, transition: INSTANT } };
+  if (m.level === "reduced") {
+    return {
+      hidden: { opacity: 0 },
+      shown: { opacity: 1, transition: { duration: 0.12 } },
+      leaving: { opacity: 0, transition: { duration: 0.08 } },
+    };
+  }
+  return {
+    hidden: (dir: number) => ({ opacity: 0, x: dir * TAB_SLIDE_PX }),
+    shown: { opacity: 1, x: 0, transition: { type: "spring", visualDuration: Math.min(m.springDuration, 0.34), bounce: 0 } },
+    leaving: (dir: number) => ({ opacity: 0, x: -dir * TAB_SLIDE_PX, transition: { duration: 0.14, ease: EASE_OUT } }),
+  };
+}

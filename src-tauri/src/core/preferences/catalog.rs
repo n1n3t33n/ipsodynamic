@@ -9,7 +9,7 @@ use serde_json::json;
 const MAX_ISLAND_WIDTH_PX: f64 = 500.0;
 
 pub fn shell_sections() -> Vec<Section> {
-    vec![appearance(), shape(), motion(), behaviour()]
+    vec![appearance(), shape(), tabs(), motion(), behaviour()]
 }
 
 fn appearance() -> Section {
@@ -72,6 +72,60 @@ fn shape() -> Section {
                 .help("Quand aucun module n'a rien à montrer."),
             field("Ouverte", "expandedWidth", "Largeur ouverte", range(380.0, MAX_ISLAND_WIDTH_PX, 4.0, "px"), json!(480)),
             field("Ouverte", "openRadius", "Arrondi des coins", range(14.0, 40.0, 2.0, "px"), json!(30)),
+        ],
+    }
+}
+
+fn tabs() -> Section {
+    let on = || json!(true);
+    Section {
+        id: "tabs".into(),
+        label: "Onglets".into(),
+        icon: "panels-top-left".into(),
+        fields: vec![
+            field("Onglets", "enabled", "Île ouverte en onglets", FieldKind::Toggle, json!(true))
+                .help("Sinon, tous les modules sont empilés comme une seule page."),
+            field(
+                "Onglets",
+                "defaultTab",
+                "Onglet à l'ouverture",
+                choice(&[("last", "Le dernier utilisé"), ("first", "Le premier"), ("auto", "Le plus important")]),
+                json!("last"),
+            )
+            .help("« Le plus important » ouvre par exemple Agents quand un agent attend une réponse.")
+            .when("enabled", on()),
+            field(
+                "Onglets",
+                "mediaSlot",
+                "Onglet Média",
+                choice(&[("replace", "Remplace Aperçu pendant la lecture"), ("separate", "Onglet séparé")]),
+                json!("replace"),
+            )
+            .help("Par défaut, le premier onglet montre la musique en cours, sinon l'heure et la date.")
+            .when("enabled", on()),
+            field(
+                "Barre",
+                "labels",
+                "Libellés",
+                choice(&[("icons", "Icônes seules"), ("active", "Onglet actif"), ("all", "Tous")]),
+                json!("active"),
+            )
+            .when("enabled", on()),
+            field("Barre", "position", "Position de la barre", choice(&[("top", "En haut"), ("bottom", "En bas")]), json!("top"))
+                .when("enabled", on()),
+            field("Barre", "arrows", "Flèches précédent / suivant", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Barre", "wrap", "Revenir au début après le dernier onglet", FieldKind::Toggle, json!(true))
+                .when("enabled", on()),
+            field("Barre", "wheelSwitch", "Changer d'onglet à la molette", FieldKind::Toggle, json!(true))
+                .help("Molette sur la barre, ou balayage horizontal du pavé tactile sur l'île.")
+                .when("enabled", on()),
+            field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showApps", "Apps", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showInbox", "Bouton des notifications", FieldKind::Toggle, json!(true))
+                .help("Une cloche à droite de la barre ouvre la liste des notifications.")
+                .when("enabled", on()),
         ],
     }
 }

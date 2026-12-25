@@ -3,7 +3,11 @@ import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { badgeContent, expandedHeight, type IslandContent } from "./contents";
 import { islandShape, type IslandGeometry } from "./islandShape";
-import { morphTransition, panelVariants, swapVariants, type MotionPrefs } from "./motion";
+import { morphTransition, panelVariants, swapVariants, tabPageVariants, type MotionPrefs } from "./motion";
+import { EmptyPage } from "./EmptyPage";
+import { TabBar, tabPanelId } from "./TabBar";
+import { pageContents, TAB_BAR_PX, type TabSettings } from "./tabs";
+import type { TabsController } from "./useTabs";
 import "./island.css";
 
 interface IslandProps {
@@ -14,20 +18,25 @@ interface IslandProps {
   contents: IslandContent[];
   geometry: IslandGeometry;
   motionPrefs: MotionPrefs;
+  tabs: TabsController;
+  tabSettings: TabSettings;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
-export function Island({ islandRef, mode, onClick, contents, geometry, motionPrefs }: IslandProps) {
+export function Island({ islandRef, mode, onClick, contents, geometry, motionPrefs, tabs, tabSettings }: IslandProps) {
   const top = badgeContent(contents);
-  const shape = islandShape(mode, Boolean(top), expandedHeight(contents), geometry);
+  const shown = pageContents(contents, tabs.current, tabSettings);
+  const shape = islandShape(mode, Boolean(top), expandedHeight(shown, tabs.showBar ? TAB_BAR_PX : 0), geometry);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
+  const page = tabPageVariants(motionPrefs);
   // The idle pill stays empty: calm at rest; its name only shows while hovered (if wanted).
   const idleLabel = mode === "hover" && geometry.showIdleName ? "idle" : null;
   const labelKey = expanded ? null : top ? top.id : idleLabel;
+  const barAtBottom = tabSettings.position === "bottom";
 
   return (
     <motion.div
@@ -53,19 +62,60 @@ export function Island({ islandRef, mode, onClick, contents, geometry, motionPre
 
       <AnimatePresence initial={false}>
         {expanded && (
-          <motion.div key="panel" className="island__panel" initial="hidden" animate="shown" exit="leaving">
-            {contents.length > 0 ? (
-              contents.map((c, index) => (
-                <motion.section key={c.id} className="island__section" style={{ height: c.panelHeight }} variants={panel} custom={index}>
-                  {c.panel}
-                </motion.section>
-              ))
-            ) : (
-              <motion.div className="island__empty" variants={panel} custom={0}>
-                <p className="island__title">{IDLE_LABEL}</p>
-                <p className="island__hint">Rien en cours. Activez des modules depuis l'icône de la barre des tâches.</p>
+          <motion.div
+            key="panel"
+            className={`island__panel${barAtBottom ? " island__panel--bar-bottom" : ""}`}
+            initial="hidden"
+            animate="shown"
+            exit="leaving"
+          >
+            {tabs.showBar && (
+              <motion.div className="island__tabs" variants={panel} custom={0}>
+                <TabBar
+                  tabs={tabs.available}
+                  current={tabs.current}
+                  counts={tabs.counts}
+                  labels={tabSettings.labels}
+                  arrows={tabSettings.arrows}
+                  inbox={tabs.inbox}
+                  inboxAlert={tabs.inboxAlert}
+                  onSelect={tabs.select}
+                  onStep={tabs.step}
+                  onToggleInbox={tabs.toggleInbox}
+                  onWheel={tabs.onBarWheel}
+                  instant={motionPrefs.level !== "full"}
+                />
               </motion.div>
             )}
+            <div className="island__pages" onWheel={tabs.onPanelWheel}>
+              <AnimatePresence mode="popLayout" custom={tabs.slide}>
+                <motion.div
+                  key={tabs.current}
+                  id={tabPanelId(tabs.current)}
+                  role={!tabs.showBar ? undefined : tabs.current === "notifications" ? "region" : "tabpanel"}
+                  aria-label={tabs.current === "notifications" ? "Notifications" : undefined}
+                  className="island__page"
+                  variants={page}
+                  custom={tabs.slide}
+                  initial="hidden"
+                  animate="shown"
+                  exit="leaving"
+                >
+                  {shown.length > 0 ? (
+                    shown.map((c, index) => (
+                      <motion.section key={c.id} className="island__section" style={{ height: c.panelHeight }} variants={panel} custom={index}>
+                        {c.panel}
+                      </motion.section>
+                    ))
+                  ) : (
+                    <motion.div className="island__empty" variants={panel} custom={0}>
+                      {!tabSettings.enabled && <p className="island__title">{IDLE_LABEL}</p>}
+                      <EmptyPage page={tabs.current} single={!tabSettings.enabled} />
+                    </motion.div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

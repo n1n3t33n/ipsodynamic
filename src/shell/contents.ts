@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
 
+/**
+ * Tabs of the open island. "overview" (clock) and "media" share the first slot by default:
+ * the music takes the overview's place while it plays.
+ */
+export type TabId = "overview" | "media" | "system" | "drop" | "apps" | "agents";
+
+/** Where a content lives: a tab, or the notifications list opened from the bar's bell. */
+export type Placement = TabId | "notifications";
+
 /** What a module contributes to the island. Modules never touch the shell directly. */
 export interface IslandContent {
   id: string;
@@ -10,6 +19,10 @@ export interface IslandContent {
   panel: ReactNode;
   /** Height of `panel` in px, so the island can animate to the right size. */
   panelHeight: number;
+  /** The tab (or the notifications list) that shows this content. */
+  tab: Placement;
+  /** Number shown as a badge on its tab (e.g. files on the shelf); omitted = no badge. */
+  count?: number;
 }
 
 export const PANEL_GAP_PX = 14;
@@ -31,11 +44,11 @@ export function badgeContent(ordered: readonly IslandContent[]): IslandContent |
   return ordered.find((c) => c.badge !== null && c.badge !== undefined);
 }
 
-/** Expanded island height for the stacked panels. */
-export function expandedHeight(contents: readonly IslandContent[]): number {
-  if (contents.length === 0) return MIN_EXPANDED_HEIGHT_PX;
+/** Expanded island height for the stacked panels, plus `chromePx` (e.g. the tab bar). */
+export function expandedHeight(contents: readonly IslandContent[], chromePx = 0): number {
+  if (contents.length === 0) return Math.min(MAX_EXPANDED_HEIGHT_PX, MIN_EXPANDED_HEIGHT_PX + chromePx);
   const panels = contents.reduce((sum, c) => sum + c.panelHeight, 0);
   const gaps = PANEL_GAP_PX * (contents.length - 1);
-  const natural = panels + gaps + PANEL_PADDING_PX * 2;
+  const natural = panels + gaps + PANEL_PADDING_PX * 2 + chromePx;
   return Math.min(MAX_EXPANDED_HEIGHT_PX, Math.max(MIN_EXPANDED_HEIGHT_PX, natural));
 }

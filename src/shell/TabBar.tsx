@@ -1,0 +1,118 @@
+import type { MouseEvent, WheelEvent } from "react";
+import {
+  Bell,
+  Bot,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  FolderDown,
+  LayoutGrid,
+  Music2,
+  SlidersHorizontal,
+  type LucideIcon,
+} from "lucide-react";
+import { motion } from "motion/react";
+import type { Placement, TabId } from "./contents";
+import { ICON_MD, ICON_SM, ICON_STROKE } from "./icons";
+import type { TabSettings } from "./tabs";
+import "./tabbar.css";
+
+export const TAB_META: Record<TabId, { label: string; icon: LucideIcon }> = {
+  overview: { label: "Aperçu", icon: Clock3 },
+  media: { label: "Média", icon: Music2 },
+  system: { label: "Système", icon: SlidersHorizontal },
+  drop: { label: "Dépôt", icon: FolderDown },
+  apps: { label: "Apps", icon: LayoutGrid },
+  agents: { label: "Agents", icon: Bot },
+};
+
+/** Badges stay short: past 9, the exact number no longer helps at a glance. */
+const badgeText = (count: number) => (count > 9 ? "9+" : String(count));
+
+export const tabPanelId = (page: Placement) => `island-tab-${page}`;
+
+interface TabBarProps {
+  tabs: readonly TabId[];
+  current: Placement;
+  counts: Partial<Record<TabId, number>>;
+  labels: TabSettings["labels"];
+  arrows: boolean;
+  /** The bell is shown; `inboxAlert` adds its dot. */
+  inbox: boolean;
+  inboxAlert: boolean;
+  onSelect: (tab: TabId) => void;
+  onStep: (delta: number) => void;
+  onToggleInbox: () => void;
+  onWheel: (event: WheelEvent) => void;
+  instant: boolean;
+}
+
+/** Display only: the tab strip of the open island. */
+export function TabBar(props: TabBarProps) {
+  const { tabs, current, counts, labels, arrows, inbox, inboxAlert, onSelect, onStep, onToggleInbox, onWheel, instant } = props;
+  const stop = (event: MouseEvent) => event.stopPropagation(); // a click in the bar must not close the island
+  const pill = instant ? { duration: 0 } : { type: "spring" as const, visualDuration: 0.28, bounce: 0.15 };
+  const inboxOpen = current === "notifications";
+
+  return (
+    <div className="tabbar" onClick={stop} onWheel={onWheel}>
+      {arrows && (
+        <button type="button" className="tabbar__arrow" aria-label="Onglet précédent" onClick={() => onStep(-1)}>
+          <ChevronLeft size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+        </button>
+      )}
+
+      <div className="tabbar__tabs" role="tablist" aria-label="Sections de l'île">
+        {tabs.map((id) => {
+          const { label, icon: Icon } = TAB_META[id];
+          const selected = id === current;
+          const showLabel = labels === "all" || (labels === "active" && selected);
+          const count = counts[id] ?? 0;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={tabPanelId(id)}
+              aria-label={showLabel ? undefined : count > 0 ? `${label}, ${count}` : label}
+              title={label}
+              className={`tabbar__tab${selected ? " tabbar__tab--on" : ""}${showLabel ? " tabbar__tab--labelled" : ""}`}
+              onClick={() => onSelect(id)}
+            >
+              {selected && <motion.span layoutId="island-tab-pill" className="tabbar__pill" transition={pill} />}
+              <Icon className="tabbar__icon" size={ICON_MD} strokeWidth={ICON_STROKE} aria-hidden />
+              {showLabel && <span className="tabbar__label">{label}</span>}
+              {count > 0 && (
+                <span className="tabbar__badge" aria-hidden={!showLabel}>
+                  {badgeText(count)}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {arrows && (
+        <button type="button" className="tabbar__arrow" aria-label="Onglet suivant" onClick={() => onStep(1)}>
+          <ChevronRight size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+        </button>
+      )}
+
+      {inbox && (
+        <button
+          type="button"
+          className={`tabbar__bell${inboxOpen ? " tabbar__bell--on" : ""}`}
+          aria-pressed={inboxOpen}
+          aria-controls={tabPanelId("notifications")}
+          aria-label={inboxAlert ? "Notifications, nouvelle notification" : "Notifications"}
+          title="Notifications"
+          onClick={onToggleInbox}
+        >
+          <Bell size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+          {inboxAlert && <span className="tabbar__dot" aria-hidden />}
+        </button>
+      )}
+    </div>
+  );
+}

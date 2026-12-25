@@ -15,5 +15,7 @@ export function useShelfContent(): IslandContent | null {
     badge: hovering ? <ShelfDropBadge /> : null,
     panel,
     panelHeight: items.length > 0 ? SHELF_PANEL_HEIGHT : DROP_HINT_HEIGHT,
+    tab: "drop",
+    count: items.length > 0 ? items.length : undefined,
   };
 }

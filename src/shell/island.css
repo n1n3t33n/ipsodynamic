@@ -95,9 +95,27 @@ body {
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
   gap: 14px;
   padding: 22px 28px;
+}
+
+.island__panel--bar-bottom .island__tabs {
+  order: 2;
+}
+
+/* Pages of the tabs: the leaving page is popped out of the flow while the new one slides in. */
+.island__pages {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.island__page {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  height: 100%;
   overflow-y: auto;
 }
 
@@ -108,7 +126,13 @@ body {
 
 .island__empty {
   display: grid;
+  justify-items: center;
   gap: 6px;
+  text-align: center;
+}
+
+.island__empty-icon {
+  color: var(--fg-faint);
 }
 
 .island__title {

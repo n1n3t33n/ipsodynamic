@@ -14,6 +14,7 @@ const content = (id: string, priority: number, panelHeight = 50): IslandContent 
   badge: id,
   panel: id,
   panelHeight,
+  tab: "overview",
 });
 
 describe("island contents", () => {
