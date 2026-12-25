@@ -2,7 +2,7 @@ import { RotateCcw } from "lucide-react";
 import type { Field, Section, SettingValue } from "../core/settings/types";
 import { ICON_SM, ICON_STROKE } from "../shell/icons";
 import { ConfirmButton } from "./ConfirmButton";
-import { ChoiceControl, ColorControl, RangeControl, ToggleControl } from "./FieldControls";
+import { ChoiceControl, ColorControl, OrderControl, RangeControl, ToggleControl } from "./FieldControls";
 import { conditionText, displayValue, groupFields, isDefault, isVisible, type SectionValues } from "./model";
 
 interface SectionProps {
@@ -29,6 +29,8 @@ function Control({ section, field, value, onChange }: { section: Section; field:
       return <RangeControl {...common} value={Number(value)} onChange={set} kind={field.kind} />;
     case "color":
       return <ColorControl {...common} value={String(value)} onChange={set} />;
+    case "order":
+      return <OrderControl {...common} value={Array.isArray(value) ? value : []} onChange={set} options={field.kind.options} />;
   }
 }
 
@@ -37,8 +39,8 @@ function FieldRow({ section, field, values, searching, onChange }: Omit<SectionP
   if (!visible && !searching) return null;
   const value = displayValue(field, values);
   const condition = visible ? null : conditionText(section, field);
-  // Three options or more do not fit beside the label: the control goes below it.
-  const wide = field.kind.type === "choice" && field.kind.options.length >= WIDE_CHOICE_MIN;
+  // Three options or more (or a list to reorder) do not fit beside the label: the control goes below it.
+  const wide = field.kind.type === "order" || (field.kind.type === "choice" && field.kind.options.length >= WIDE_CHOICE_MIN);
   return (
     <div className={`st-row${wide ? " st-row--wide" : ""}${visible ? "" : " st-row--inactive"}`}>
       <div className="st-row__text">

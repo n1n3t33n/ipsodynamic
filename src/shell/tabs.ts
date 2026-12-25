@@ -23,6 +23,8 @@ export interface TabSettings {
   showApps: boolean;
   showAgents: boolean;
   showInbox: boolean;
+  /** Bar order; "lead" is the first slot (overview / media). */
+  order: OrderItem[];
 }
 
 /** Modules behind each tab: a tab exists only while one of them is enabled. */
@@ -36,13 +38,25 @@ const TAB_MODULES: Record<TabId, readonly string[]> = {
 };
 const INBOX_MODULE = "notifications";
 
-/** Tabs after the first slot, in bar order, with the setting that can hide each. */
-const OPTIONAL_TABS: readonly (readonly [TabId, keyof TabSettings])[] = [
-  ["system", "showSystem"],
-  ["drop", "showDrop"],
-  ["apps", "showApps"],
-  ["agents", "showAgents"],
-];
+/** Tabs besides the first slot, with the setting that can hide each. */
+const OPTIONAL_TABS = {
+  system: "showSystem",
+  drop: "showDrop",
+  apps: "showApps",
+  agents: "showAgents",
+} as const satisfies Partial<Record<TabId, keyof TabSettings>>;
+
+/** Items the user can reorder: the first slot ("lead") and the optional tabs. */
+export const DEFAULT_TAB_ORDER = ["lead", "system", "drop", "apps", "agents"] as const;
+export type OrderItem = (typeof DEFAULT_TAB_ORDER)[number];
+
+const isOrderItem = (v: unknown): v is OrderItem => (DEFAULT_TAB_ORDER as readonly unknown[]).includes(v);
+
+/** Saved order completed like in Rust: known items once, the missing ones appended. */
+export function normalizeTabOrder(value: unknown): OrderItem[] {
+  const given = [...new Set(Array.isArray(value) ? value.filter(isOrderItem) : [])];
+  return [...given, ...DEFAULT_TAB_ORDER.filter((item) => !given.includes(item))];
+}
 
 const hasModule = (tab: TabId, modules: EnabledModules) => TAB_MODULES[tab].some((id) => modules[id] === true);
 
@@ -56,8 +70,10 @@ function leadingTabs(contents: readonly IslandContent[], modules: EnabledModules
 export function availableTabs(contents: readonly IslandContent[], modules: EnabledModules, settings: TabSettings): TabId[] {
   const leading = leadingTabs(contents, modules, settings);
   if (!settings.enabled) return leading.slice(0, 1);
-  const optional = OPTIONAL_TABS.filter(([tab, key]) => settings[key] === true && hasModule(tab, modules)).map(([tab]) => tab);
-  return [...leading, ...optional];
+  return normalizeTabOrder(settings.order).flatMap((item): TabId[] => {
+    if (item === "lead") return leading;
+    return settings[OPTIONAL_TABS[item]] === true && hasModule(item, modules) ? [item] : [];
+  });
 }
 
 /** The bell of the bar: shown while the notifications module is on and the user keeps it. */

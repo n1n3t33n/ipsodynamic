@@ -1,6 +1,6 @@
 import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
-import type { TabSettings } from "./tabs";
+import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
 
 /**
  * Typed view of the island's own settings (sections of `core::preferences::catalog`).
@@ -82,6 +82,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showApps: true,
     showAgents: true,
     showInbox: true,
+    order: [...DEFAULT_TAB_ORDER],
   },
   motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
   behavior: { openOnHover: false, settingsButton: true, collapseDelay: 1.5 },
@@ -134,6 +135,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       ...tabs,
       defaultTab: oneOf(DEFAULT_TABS, tabs.defaultTab, d.tabs.defaultTab),
       mediaSlot: oneOf(MEDIA_SLOTS, tabs.mediaSlot, d.tabs.mediaSlot),
+      order: normalizeTabOrder(tabs.order),
       labels: oneOf(LABELS, tabs.labels, d.tabs.labels),
       position: oneOf(POSITIONS, tabs.position, d.tabs.position),
     },

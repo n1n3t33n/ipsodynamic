@@ -37,7 +37,7 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     cloche pour la liste des notifications. Un onglet n'apparaît que si son module est activé.
     Réglable : page unique, onglet à l'ouverture (dernier utilisé, premier, le plus important),
     Média séparé ou à la place d'Aperçu, libellés, barre en haut ou en bas, flèches, retour au
-    début, molette ou balayage horizontal, choix des onglets affichés.
+    début, molette ou balayage horizontal, ordre et choix des onglets affichés.
   - *Mouvement* : animations complètes, réduites ou aucune ; durée et rebond du ressort ; fondu avec
     flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
   - *Comportement* : ouvrir au survol ; bouton Réglages (roue crantée) dans l'île ouverte ; délai de fermeture.

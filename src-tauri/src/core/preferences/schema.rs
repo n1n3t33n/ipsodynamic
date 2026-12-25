@@ -18,6 +18,8 @@ pub enum FieldKind {
     Range { min: f64, max: f64, step: f64, unit: String },
     /// `#rrggbb`.
     Color,
+    /// Every option once, in the order the user chose.
+    Order { options: Vec<ChoiceOption> },
 }
 
 /// Show a field only while another field of the same section has a given value.
@@ -75,6 +77,10 @@ impl Field {
                 .filter(|v| is_hex_color(v))
                 .map(|v| Value::String(v.to_ascii_lowercase()))
                 .ok_or_else(|| self.error("a #rrggbb colour")),
+            FieldKind::Order { options } => {
+                let list = value.as_array().ok_or_else(|| self.error("a list of options"))?;
+                Ok(Value::from(complete_order(list, options)))
+            }
         }
     }
 
@@ -106,6 +112,23 @@ fn number_value(n: f64) -> Value {
     }
 }
 
+/// Known options in the given order, each once; options left out are appended in their
+/// catalogue order, so a new tab added in an update still shows up.
+fn complete_order(list: &[Value], options: &[ChoiceOption]) -> Vec<String> {
+    let mut order: Vec<String> = Vec::with_capacity(options.len());
+    for value in list.iter().filter_map(Value::as_str) {
+        if options.iter().any(|o| o.value == value) && !order.iter().any(|v| v == value) {
+            order.push(value.to_owned());
+        }
+    }
+    for option in options {
+        if !order.contains(&option.value) {
+            order.push(option.value.clone());
+        }
+    }
+    order
+}
+
 fn is_hex_color(value: &str) -> bool {
     value.len() == 7 && value.starts_with('#') && value[1..].chars().all(|c| c.is_ascii_hexdigit())
 }
@@ -114,10 +137,16 @@ fn is_hex_color(value: &str) -> bool {
 pub mod build {
     use super::*;
 
+    fn option_list(options: &[(&str, &str)]) -> Vec<ChoiceOption> {
+        options.iter().map(|(v, l)| ChoiceOption { value: (*v).into(), label: (*l).into() }).collect()
+    }
+
     pub fn choice(options: &[(&str, &str)]) -> FieldKind {
-        FieldKind::Choice {
-            options: options.iter().map(|(v, l)| ChoiceOption { value: (*v).into(), label: (*l).into() }).collect(),
-        }
+        FieldKind::Choice { options: option_list(options) }
+    }
+
+    pub fn order(options: &[(&str, &str)]) -> FieldKind {
+        FieldKind::Order { options: option_list(options) }
     }
 
     pub fn range(min: f64, max: f64, step: f64, unit: &str) -> FieldKind {
@@ -143,6 +172,13 @@ pub mod build {
 mod tests {
     use super::build::*;
     use serde_json::json;
+
+    #[test]
+    fn orders_keep_known_options_once_and_append_the_missing_ones() {
+        let f = field("g", "order", "Ordre", order(&[("a", "A"), ("b", "B"), ("c", "C")]), json!(["a", "b", "c"]));
+        assert_eq!(f.validate(&json!(["c", "a", "c", "zzz"])), Ok(json!(["c", "a", "b"])));
+        assert!(f.validate(&json!("a")).is_err());
+    }
 
     #[test]
     fn toggles_accept_only_booleans() {

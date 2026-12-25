@@ -1,7 +1,9 @@
 import type { ChangeEvent, CSSProperties } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { motion } from "motion/react";
 import type { ChoiceOption, FieldKind, SettingValue } from "../core/settings/types";
-import { formatRange } from "./model";
+import { ICON_SM, ICON_STROKE } from "../shell/icons";
+import { formatRange, moveItem } from "./model";
 
 /** Display only: one control per kind of setting. Saving is the controller's job. */
 interface ControlProps<T extends SettingValue> {
@@ -79,5 +81,40 @@ export function ColorControl({ id, label, value, onChange }: ControlProps<string
       <input id={id} type="color" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
       <span className="st-color__hex">{value.toUpperCase()}</span>
     </label>
+  );
+}
+
+/** An ordered list: each row moves up or down with its buttons (keyboard and mouse alike). */
+export function OrderControl({ id, label, value, onChange, options }: ControlProps<string[]> & { options: ChoiceOption[] }) {
+  const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? v;
+  return (
+    <ol id={id} className="st-order" aria-label={label}>
+      {value.map((item, index) => (
+        <motion.li key={item} layout="position" className="st-order__item" transition={{ type: "spring", visualDuration: 0.25, bounce: 0.1 }}>
+          <span className="st-order__rank" aria-hidden>
+            {index + 1}
+          </span>
+          <span className="st-order__label">{labelOf(item)}</span>
+          <button
+            type="button"
+            className="st-order__move"
+            aria-label={`Monter « ${labelOf(item)} »`}
+            disabled={index === 0}
+            onClick={() => onChange(moveItem(value, index, -1))}
+          >
+            <ChevronUp size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+          </button>
+          <button
+            type="button"
+            className="st-order__move"
+            aria-label={`Descendre « ${labelOf(item)} »`}
+            disabled={index === value.length - 1}
+            onClick={() => onChange(moveItem(value, index, 1))}
+          >
+            <ChevronDown size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+          </button>
+        </motion.li>
+      ))}
+    </ol>
   );
 }

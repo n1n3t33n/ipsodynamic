@@ -4,6 +4,7 @@ import {
   availableTabs,
   direction,
   hasInbox,
+  normalizeTabOrder,
   openingPage,
   pageContents,
   resolvePage,
@@ -27,6 +28,7 @@ const SETTINGS: TabSettings = {
   showApps: true,
   showAgents: true,
   showInbox: true,
+  order: ["lead", "system", "drop", "apps", "agents"],
 };
 
 const ALL_MODULES = { media: true, system: true, shelf: true, clipboard: true, shortcuts: true, agents: true, notifications: true };
@@ -57,6 +59,16 @@ describe("availableTabs", () => {
 
   it("hides the tabs of disabled modules and of tabs the user turned off", () => {
     expect(availableTabs([], { shelf: true, agents: true }, { ...SETTINGS, showAgents: false })).toEqual(["overview", "drop"]);
+  });
+
+  it("follows the order chosen by the user", () => {
+    const order: TabSettings["order"] = ["agents", "lead", "drop", "system", "apps"];
+    expect(availableTabs([], ALL_MODULES, { ...SETTINGS, order })).toEqual(["agents", "overview", "drop", "system", "apps"]);
+  });
+
+  it("completes a partial or odd saved order", () => {
+    expect(normalizeTabOrder(["apps", "nope", "apps"])).toEqual(["apps", "lead", "system", "drop", "agents"]);
+    expect(normalizeTabOrder(null)).toEqual(["lead", "system", "drop", "apps", "agents"]);
   });
 
   it("keeps a single page without tabs", () => {

@@ -1,4 +1,4 @@
-import type { Field, Section, SettingValue } from "../core/settings/types";
+import type { ChoiceOption, Field, Section, SettingValue } from "../core/settings/types";
 
 /** Pure helpers of the settings window (no React, no IPC). */
 
@@ -62,12 +62,37 @@ export function formatRange(value: number, step: number, unit: string): string {
   return unit ? `${number} ${unit}` : number;
 }
 
+const sameList = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+
 export function isDefault(field: Field, value: unknown): boolean {
+  if (Array.isArray(value) && Array.isArray(field.default)) return sameList(value, field.default);
   return value === field.default;
+}
+
+/**
+ * Known options in the given order, each once, then the missing ones in catalogue order
+ * (same rule as Rust, so the list always shows every option).
+ */
+export function completeOrder(value: unknown, options: readonly ChoiceOption[]): string[] {
+  const known = new Set(options.map((o) => o.value));
+  const given = Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && known.has(v)) : [];
+  const unique = [...new Set(given)];
+  return [...unique, ...options.map((o) => o.value).filter((v) => !unique.includes(v))];
+}
+
+/** A copy of the list with the item at `index` moved by `delta` places (stays in bounds). */
+export function moveItem<T>(list: readonly T[], index: number, delta: number): T[] {
+  const target = Math.min(list.length - 1, Math.max(0, index + delta));
+  if (target === index || index < 0 || index >= list.length) return [...list];
+  const next = [...list];
+  const [item] = next.splice(index, 1);
+  next.splice(target, 0, item);
+  return next;
 }
 
 /** The value to display: the stored one if it has the field's type, else the default. */
 export function displayValue(field: Field, values: SectionValues): SettingValue {
   const value = values[field.key];
+  if (field.kind.type === "order") return completeOrder(value ?? field.default, field.kind.options);
   return typeof value === typeof field.default ? (value as SettingValue) : field.default;
 }

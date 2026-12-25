@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Field, Section } from "../core/settings/types";
-import { conditionText, displayValue, filterSections, formatRange, groupFields, isVisible, normalize } from "./model";
+import {
+  completeOrder,
+  conditionText,
+  displayValue,
+  filterSections,
+  formatRange,
+  groupFields,
+  isDefault,
+  isVisible,
+  moveItem,
+  normalize,
+} from "./model";
 
 const material: Field = {
   key: "material",
@@ -56,5 +67,35 @@ describe("settings model", () => {
   it("falls back to the default when a value has the wrong type", () => {
     expect(displayValue(tint, { glassTint: "x" })).toBe(90);
     expect(displayValue(tint, { glassTint: 85 })).toBe(85);
+  });
+});
+
+describe("ordered lists", () => {
+  const options = [
+    { value: "a", label: "A" },
+    { value: "b", label: "B" },
+    { value: "c", label: "C" },
+  ];
+  const order: Field = { key: "order", label: "Ordre", group: "Ordre", kind: { type: "order", options }, default: ["a", "b", "c"] };
+
+  it("keeps known options once and appends the missing ones", () => {
+    expect(completeOrder(["c", "a", "c", "zzz"], options)).toEqual(["c", "a", "b"]);
+    expect(completeOrder("oops", options)).toEqual(["a", "b", "c"]);
+  });
+
+  it("moves an item within bounds and returns a copy", () => {
+    const list = ["a", "b", "c"];
+    expect(moveItem(list, 2, -1)).toEqual(["a", "c", "b"]);
+    expect(moveItem(list, 0, -1)).toEqual(["a", "b", "c"]);
+    expect(list).toEqual(["a", "b", "c"]);
+  });
+
+  it("compares lists by content for the reset button", () => {
+    expect(isDefault(order, ["a", "b", "c"])).toBe(true);
+    expect(isDefault(order, ["b", "a", "c"])).toBe(false);
+  });
+
+  it("displays a complete order even from a partial saved value", () => {
+    expect(displayValue(order, { order: ["b"] })).toEqual(["b", "a", "c"]);
   });
 });

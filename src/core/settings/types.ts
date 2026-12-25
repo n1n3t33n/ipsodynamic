@@ -8,9 +8,10 @@ export type FieldKind =
   | { type: "toggle" }
   | { type: "choice"; options: ChoiceOption[] }
   | { type: "range"; min: number; max: number; step: number; unit: string }
-  | { type: "color" };
+  | { type: "color" }
+  | { type: "order"; options: ChoiceOption[] };
 
-export type SettingValue = boolean | number | string;
+export type SettingValue = boolean | number | string | string[];
 
 export interface Field {
   key: string;

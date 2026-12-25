@@ -1,7 +1,7 @@
 //! Settings of the island itself (look, shape, motion, behaviour). Modules add their own
 //! sections through `IslandModule::settings_section`. Values are read by `src/shell/shellSettings.ts`.
 
-use super::schema::build::{choice, field, range};
+use super::schema::build::{choice, field, order, range};
 use super::schema::{FieldKind, Section};
 use serde_json::json;
 
@@ -148,6 +148,15 @@ fn tabs() -> Section {
             field("Barre", "wheelSwitch", "Changer d'onglet à la molette", FieldKind::Toggle, json!(true))
                 .help("Molette sur la barre, ou balayage horizontal du pavé tactile sur l'île.")
                 .when("enabled", on()),
+            field(
+                "Ordre",
+                "order",
+                "Ordre des onglets",
+                order(&[("lead", "Aperçu / Média"), ("system", "Système"), ("drop", "Dépôt"), ("apps", "Apps"), ("agents", "Agents")]),
+                json!(["lead", "system", "drop", "apps", "agents"]),
+            )
+            .help("De gauche à droite dans la barre.")
+            .when("enabled", on()),
             field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showApps", "Apps", FieldKind::Toggle, json!(true)).when("enabled", on()),
