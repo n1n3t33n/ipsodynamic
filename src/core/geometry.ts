@@ -15,3 +15,11 @@ export function toIslandRect(box: BoxLike): IslandRect | null {
   }
   return { x: box.left, y: box.top, width: box.width, height: box.height };
 }
+
+/**
+ * Extends the hit area up to the top of the window, so a floating island still reacts when
+ * the mouse is pushed against the screen edge (the easiest place to reach).
+ */
+export function reachTopEdge(rect: IslandRect): IslandRect {
+  return { ...rect, y: 0, height: rect.height + Math.max(0, rect.y) };
+}

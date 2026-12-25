@@ -8,6 +8,8 @@ import type { TabSettings } from "./tabs";
 export type Material = "graphite" | "ink" | "porcelain" | "glass";
 export type Accent = "azure" | "mint" | "amber" | "coral" | "lilac" | "artwork" | "custom";
 export type MotionLevel = "full" | "reduced" | "off";
+/** "capsule": floats below the screen edge, every corner rounded; "notch": hangs from the edge. */
+export type IslandStyle = "capsule" | "notch";
 
 export interface ShellSettings {
   appearance: {
@@ -22,6 +24,8 @@ export interface ShellSettings {
     textScale: number;
   };
   island: {
+    style: IslandStyle;
+    topGap: number;
     idleWidth: number;
     activeWidth: number;
     pillHeight: number;
@@ -33,7 +37,7 @@ export interface ShellSettings {
   };
   tabs: TabSettings;
   motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
-  behavior: { openOnHover: boolean; collapseDelay: number };
+  behavior: { openOnHover: boolean; settingsButton: boolean; collapseDelay: number };
 }
 
 /** Same defaults as the Rust catalogue; used until the saved values arrive. */
@@ -50,6 +54,8 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     textScale: 100,
   },
   island: {
+    style: "capsule",
+    topGap: 8,
     idleWidth: 196,
     activeWidth: 300,
     pillHeight: 34,
@@ -75,7 +81,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showInbox: true,
   },
   motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
-  behavior: { openOnHover: false, collapseDelay: 1.5 },
+  behavior: { openOnHover: false, settingsButton: true, collapseDelay: 1.5 },
 };
 
 type SectionOf<K extends keyof ShellSettings> = ShellSettings[K];
@@ -108,6 +114,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
   const appearance = readSection(values, "appearance");
   const motion = readSection(values, "motion");
   const tabs = readSection(values, "tabs");
+  const island = readSection(values, "island");
   const d = DEFAULT_SHELL_SETTINGS;
   return {
     appearance: {
@@ -117,7 +124,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
       font: appearance.font === "system" ? "system" : "inter",
     },
-    island: readSection(values, "island"),
+    island: { ...island, style: island.style === "notch" ? "notch" : "capsule" },
     tabs: {
       ...tabs,
       defaultTab: oneOf(DEFAULT_TABS, tabs.defaultTab, d.tabs.defaultTab),

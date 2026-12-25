@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { IslandEvent, IslandMode } from "../core/types";
-import { toIslandRect } from "../core/geometry";
+import { reachTopEdge, toIslandRect } from "../core/geometry";
 import { needsCollapseTimer, nextMode } from "../core/islandMachine";
 import { onPointerChange, setIslandRect } from "../core/ipc";
 
@@ -42,7 +42,7 @@ export function useIsland({ openOnHover, collapseDelay }: Behavior) {
     const report = () => {
       const rect = toIslandRect(element.getBoundingClientRect());
       if (!rect) return;
-      setIslandRect(rect).catch((e) => console.error("[island] cannot report bounds", e));
+      setIslandRect(reachTopEdge(rect)).catch((e) => console.error("[island] cannot report bounds", e));
     };
 
     const observer = new ResizeObserver(report);

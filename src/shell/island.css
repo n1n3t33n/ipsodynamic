@@ -31,7 +31,7 @@ body {
   /* Motion sets width, height and border-radius; these are the first-paint values. */
   width: 196px;
   height: 34px;
-  border-radius: 0 0 17px 17px;
+  border-radius: 17px;
   background: var(--surface);
   box-shadow: var(--island-rim), var(--island-shadow);
   color: var(--fg);

@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { badgeContent, expandedHeight, type IslandContent } from "./contents";
-import { islandShape, type IslandGeometry } from "./islandShape";
+import { islandGap, islandShape, topRadius, type IslandGeometry } from "./islandShape";
 import { morphTransition, panelVariants, swapVariants, tabPageVariants, type MotionPrefs } from "./motion";
 import { EmptyPage } from "./EmptyPage";
 import { TabBar, tabPanelId } from "./TabBar";
@@ -20,15 +20,19 @@ interface IslandProps {
   motionPrefs: MotionPrefs;
   tabs: TabsController;
   tabSettings: TabSettings;
+  /** Given = the bar shows a gear that opens the settings window. */
+  onOpenSettings?: () => void;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
-export function Island({ islandRef, mode, onClick, contents, geometry, motionPrefs, tabs, tabSettings }: IslandProps) {
+export function Island(props: IslandProps) {
+  const { islandRef, mode, onClick, contents, geometry, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
   const top = badgeContent(contents);
   const shown = pageContents(contents, tabs.current, tabSettings);
-  const shape = islandShape(mode, Boolean(top), expandedHeight(shown, tabs.showBar ? TAB_BAR_PX : 0), geometry);
+  const barShown = tabs.showBar || onOpenSettings !== undefined;
+  const shape = islandShape(mode, Boolean(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
@@ -44,8 +48,16 @@ export function Island({ islandRef, mode, onClick, contents, geometry, motionPre
       className={`island island--${mode}`}
       data-mode={mode}
       initial={false}
-      // The island hangs from the top edge: only the bottom corners are rounded.
-      animate={{ width: shape.width, height: shape.height, borderBottomLeftRadius: shape.radius, borderBottomRightRadius: shape.radius }}
+      style={{ marginTop: islandGap(geometry) }}
+      // A capsule rounds all four corners; a notch hangs from the edge with square top corners.
+      animate={{
+        width: shape.width,
+        height: shape.height,
+        borderTopLeftRadius: topRadius(shape, geometry),
+        borderTopRightRadius: topRadius(shape, geometry),
+        borderBottomLeftRadius: shape.radius,
+        borderBottomRightRadius: shape.radius,
+      }}
       transition={morphTransition(motionPrefs)}
       onClick={onClick}
     >
@@ -69,7 +81,7 @@ export function Island({ islandRef, mode, onClick, contents, geometry, motionPre
             animate="shown"
             exit="leaving"
           >
-            {tabs.showBar && (
+            {barShown && (
               <motion.div className="island__tabs" variants={panel} custom={0}>
                 <TabBar
                   tabs={tabs.available}
@@ -83,6 +95,7 @@ export function Island({ islandRef, mode, onClick, contents, geometry, motionPre
                   onStep={tabs.step}
                   onToggleInbox={tabs.toggleInbox}
                   onWheel={tabs.onBarWheel}
+                  onOpenSettings={onOpenSettings}
                   instant={motionPrefs.level !== "full"}
                 />
               </motion.div>

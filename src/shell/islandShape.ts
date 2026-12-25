@@ -28,3 +28,13 @@ export function islandShape(mode: IslandMode, active: boolean, expandedHeight: n
       return { width: g.expandedWidth, height: expandedHeight, radius: Math.min(g.openRadius, expandedHeight / 2) };
   }
 }
+
+/** Top corners: a capsule rounds them like the bottom ones; a notch meets the screen edge square. */
+export function topRadius(shape: IslandShape, g: IslandGeometry): number {
+  return g.style === "capsule" ? shape.radius : 0;
+}
+
+/** Space between the screen edge and the island: only a capsule floats. */
+export function islandGap(g: IslandGeometry): number {
+  return g.style === "capsule" ? g.topGap : 0;
+}

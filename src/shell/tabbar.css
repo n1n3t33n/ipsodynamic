@@ -31,7 +31,7 @@
 
 .tabbar__tab,
 .tabbar__arrow,
-.tabbar__bell {
+.tabbar__round {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -64,27 +64,27 @@
 }
 
 .tabbar__arrow,
-.tabbar__bell {
+.tabbar__round {
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: var(--fill-1);
 }
 
-.tabbar__bell--on {
+.tabbar__round--on {
   background: var(--fill-3);
   color: var(--fg);
 }
 
 .tabbar__tab:active,
 .tabbar__arrow:active,
-.tabbar__bell:active {
+.tabbar__round:active {
   transform: scale(0.94);
 }
 
 .tabbar__tab:focus-visible,
 .tabbar__arrow:focus-visible,
-.tabbar__bell:focus-visible {
+.tabbar__round:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -149,12 +149,12 @@
 @media (hover: hover) and (pointer: fine) {
   .tabbar__tab:hover:not(.tabbar__tab--on),
   .tabbar__arrow:hover,
-  .tabbar__bell:hover {
+  .tabbar__round:hover {
     color: var(--fg);
   }
 
   .tabbar__arrow:hover,
-  .tabbar__bell:hover:not(.tabbar__bell--on) {
+  .tabbar__round:hover:not(.tabbar__round--on) {
     background: var(--fill-2);
   }
 }
@@ -162,13 +162,17 @@
 @media (prefers-reduced-motion: reduce) {
   .tabbar__tab,
   .tabbar__arrow,
-  .tabbar__bell {
+  .tabbar__round {
     transition: color 140ms ease, background-color 140ms ease;
   }
 
   .tabbar__tab:active,
   .tabbar__arrow:active,
-  .tabbar__bell:active {
+  .tabbar__round:active {
     transform: none;
   }
+}
+
+.tabbar__spacer {
+  flex: 1;
 }

@@ -7,6 +7,7 @@ import { useShelfContent } from "./modules/shelf/content";
 import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
 import { MotionConfig } from "motion/react";
+import { openSettings } from "./core/settings/ipc";
 import { badgeContent, orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
@@ -14,6 +15,11 @@ import { useIsland } from "./shell/useIsland";
 import { useEnabledModules } from "./shell/useEnabledModules";
 import { useShellSettings } from "./shell/useShellSettings";
 import { useTabs } from "./shell/useTabs";
+
+/** Opens the settings window; a failure is logged, the island keeps working. */
+const openSettingsWindow = () => {
+  openSettings().catch((e) => console.error("[settings] cannot open the window", e));
+};
 
 export default function App() {
   const { settings, motion } = useShellSettings();
@@ -42,6 +48,7 @@ export default function App() {
         motionPrefs={motionPrefs(settings.motion, motion)}
         tabs={tabs}
         tabSettings={settings.tabs}
+        onOpenSettings={settings.behavior.settingsButton ? openSettingsWindow : undefined}
       />
     </MotionConfig>
   );

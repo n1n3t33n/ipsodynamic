@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toIslandRect } from "./geometry";
+import { reachTopEdge, toIslandRect } from "./geometry";
 
 describe("toIslandRect", () => {
   it("maps a DOM box to an island rect", () => {
@@ -17,3 +17,12 @@ describe("toIslandRect", () => {
   });
 });
 
+describe("reachTopEdge", () => {
+  it("stretches a floating island's hit area up to the screen edge", () => {
+    expect(reachTopEdge({ x: 160, y: 8, width: 200, height: 34 })).toEqual({ x: 160, y: 0, width: 200, height: 42 });
+  });
+
+  it("leaves an island already at the edge unchanged", () => {
+    expect(reachTopEdge({ x: 160, y: 0, width: 200, height: 34 })).toEqual({ x: 160, y: 0, width: 200, height: 34 });
+  });
+});

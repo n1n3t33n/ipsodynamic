@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { islandShape } from "./islandShape";
+import { islandGap, islandShape, topRadius } from "./islandShape";
 import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 
 const g = DEFAULT_SHELL_SETTINGS.island;
@@ -27,5 +27,13 @@ describe("islandShape", () => {
   it("uses the content height and the chosen radius when expanded", () => {
     expect(islandShape("expanded", true, 236, g)).toEqual({ width: g.expandedWidth, height: 236, radius: g.openRadius });
     expect(islandShape("expanded", true, 40, { ...g, openRadius: 40 }).radius).toBe(20);
+  });
+
+  it("rounds the top corners and floats only as a capsule", () => {
+    const shape = islandShape("compact", false, 200, g);
+    expect(topRadius(shape, { ...g, style: "capsule" })).toBe(shape.radius);
+    expect(topRadius(shape, { ...g, style: "notch" })).toBe(0);
+    expect(islandGap({ ...g, style: "capsule", topGap: 10 })).toBe(10);
+    expect(islandGap({ ...g, style: "notch", topGap: 10 })).toBe(0);
   });
 });

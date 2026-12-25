@@ -62,6 +62,16 @@ fn shape() -> Section {
         label: "Forme".into(),
         icon: "rectangle-horizontal".into(),
         fields: vec![
+            field(
+                "Style",
+                "style",
+                "Style de l'île",
+                choice(&[("capsule", "Capsule flottante"), ("notch", "Encoche collée au bord")]),
+                json!("capsule"),
+            )
+            .help("La capsule a ses quatre coins arrondis, comme sur iPhone ; l'encoche descend du bord de l'écran."),
+            field("Style", "topGap", "Écart avec le haut de l'écran", range(0.0, 16.0, 1.0, "px"), json!(8))
+                .when("style", json!("capsule")),
             field("Au repos", "idleWidth", "Largeur au repos", range(120.0, 280.0, 4.0, "px"), json!(196)),
             field("Au repos", "activeWidth", "Largeur avec activité", range(220.0, 420.0, 4.0, "px"), json!(300))
                 .help("Quand un module affiche quelque chose (musique, volume…)."),
@@ -164,6 +174,8 @@ fn behaviour() -> Section {
         fields: vec![
             field("Ouverture", "openOnHover", "Ouvrir au survol", FieldKind::Toggle, json!(false))
                 .help("Sinon, le survol agrandit la pilule et un clic l'ouvre."),
+            field("Île ouverte", "settingsButton", "Bouton Réglages dans l'île", FieldKind::Toggle, json!(true))
+                .help("Une roue crantée à droite de la barre ouvre cette fenêtre."),
             field("Fermeture", "collapseDelay", "Fermer après", range(0.5, 6.0, 0.25, "s"), json!(1.5))
                 .help("Délai après le départ de la souris."),
         ],
