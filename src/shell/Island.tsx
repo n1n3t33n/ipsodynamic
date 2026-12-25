@@ -2,7 +2,8 @@ import type { Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { badgeContent, expandedHeight, type IslandContent } from "./contents";
-import { islandGap, islandShape, topRadius, type IslandGeometry } from "./islandShape";
+import type { DockEdge } from "../core/geometry";
+import { cornerRadii, islandGap, islandShape, type IslandGeometry } from "./islandShape";
 import { morphTransition, panelVariants, swapVariants, tabPageVariants, type MotionPrefs } from "./motion";
 import { EmptyPage } from "./EmptyPage";
 import { TabBar, tabPanelId } from "./TabBar";
@@ -17,6 +18,8 @@ interface IslandProps {
   /** Module contents, already ordered by priority. */
   contents: IslandContent[];
   geometry: IslandGeometry;
+  /** Screen edge the island hangs from: it grows away from it. */
+  edge: DockEdge;
   motionPrefs: MotionPrefs;
   tabs: TabsController;
   tabSettings: TabSettings;
@@ -28,7 +31,7 @@ const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, onClick, contents, geometry, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
+  const { islandRef, mode, onClick, contents, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
   const top = badgeContent(contents);
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
@@ -41,6 +44,10 @@ export function Island(props: IslandProps) {
   const idleLabel = mode === "hover" && geometry.showIdleName ? "idle" : null;
   const labelKey = expanded ? null : top ? top.id : idleLabel;
   const barAtBottom = tabSettings.position === "bottom";
+  const corners = cornerRadii(shape, geometry, edge);
+  const gap = islandGap(geometry);
+  // The window spans the edge: a bottom island sits at its foot and grows upward.
+  const placement = edge === "top" ? { marginTop: gap } : { marginBottom: gap, alignSelf: "flex-end" as const };
 
   return (
     <motion.div
@@ -48,15 +55,15 @@ export function Island(props: IslandProps) {
       className={`island island--${mode}`}
       data-mode={mode}
       initial={false}
-      style={{ marginTop: islandGap(geometry) }}
-      // A capsule rounds all four corners; a notch hangs from the edge with square top corners.
+      style={placement}
+      // A capsule rounds all four corners; a notch meets its screen edge with square corners.
       animate={{
         width: shape.width,
         height: shape.height,
-        borderTopLeftRadius: topRadius(shape, geometry),
-        borderTopRightRadius: topRadius(shape, geometry),
-        borderBottomLeftRadius: shape.radius,
-        borderBottomRightRadius: shape.radius,
+        borderTopLeftRadius: corners.top,
+        borderTopRightRadius: corners.top,
+        borderBottomLeftRadius: corners.bottom,
+        borderBottomRightRadius: corners.bottom,
       }}
       transition={morphTransition(motionPrefs)}
       onClick={onClick}

@@ -9,7 +9,7 @@ use serde_json::json;
 const MAX_ISLAND_WIDTH_PX: f64 = 500.0;
 
 pub fn shell_sections() -> Vec<Section> {
-    vec![appearance(), shape(), tabs(), motion(), behaviour()]
+    vec![appearance(), shape(), position(), tabs(), motion(), behaviour()]
 }
 
 fn appearance() -> Section {
@@ -82,6 +82,25 @@ fn shape() -> Section {
                 .help("Quand aucun module n'a rien à montrer."),
             field("Ouverte", "expandedWidth", "Largeur ouverte", range(380.0, MAX_ISLAND_WIDTH_PX, 4.0, "px"), json!(480)),
             field("Ouverte", "openRadius", "Arrondi des coins", range(14.0, 40.0, 2.0, "px"), json!(30)),
+        ],
+    }
+}
+
+fn position() -> Section {
+    Section {
+        id: "position".into(),
+        label: "Position".into(),
+        icon: "move".into(),
+        fields: vec![
+            field(
+                "Emplacement",
+                "edge",
+                "Bord de l'écran",
+                choice(&[("top", "En haut"), ("bottom", "En bas, au-dessus de la barre des tâches")]),
+                json!("top"),
+            ),
+            field("Emplacement", "horizontalOffset", "Décalage horizontal", range(-400.0, 400.0, 4.0, "px"), json!(0))
+                .help("Vers la gauche en négatif, vers la droite en positif. L'île reste toujours sur l'écran."),
         ],
     }
 }

@@ -16,10 +16,14 @@ export function toIslandRect(box: BoxLike): IslandRect | null {
   return { x: box.left, y: box.top, width: box.width, height: box.height };
 }
 
+/** Screen edge the island hangs from. */
+export type DockEdge = "top" | "bottom";
+
 /**
- * Extends the hit area up to the top of the window, so a floating island still reacts when
- * the mouse is pushed against the screen edge (the easiest place to reach).
+ * Extends the hit area to the window edge on the island's side, so a floating island still
+ * reacts when the mouse is pushed against the screen edge (the easiest place to reach).
  */
-export function reachTopEdge(rect: IslandRect): IslandRect {
-  return { ...rect, y: 0, height: rect.height + Math.max(0, rect.y) };
+export function reachEdge(rect: IslandRect, edge: DockEdge, windowHeight: number): IslandRect {
+  if (edge === "top") return { ...rect, y: 0, height: rect.height + Math.max(0, rect.y) };
+  return { ...rect, height: Math.max(rect.height, windowHeight - rect.y) };
 }

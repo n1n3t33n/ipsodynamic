@@ -2,7 +2,8 @@
 //! everywhere except over the island itself.
 
 use super::config::AppConfig;
-use super::geometry::{cursor_over_island, top_center, MonitorArea};
+use super::dock::DockSettings;
+use super::geometry::{cursor_over_island, dock_position, MonitorArea};
 use super::state::IslandState;
 use std::thread;
 use std::time::Duration;
@@ -17,7 +18,8 @@ pub fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
         .ok_or_else(|| format!("window '{ISLAND_WINDOW_LABEL}' is missing from tauri.conf.json"))
 }
 
-/// Moves the window to the top center of the configured monitor (primary as fallback).
+/// Moves the window to the chosen edge of the configured monitor (primary as fallback),
+/// inside its usable area so a bottom island stays above the taskbar.
 pub fn place(window: &WebviewWindow, config: &AppConfig) -> Result<(), String> {
     let monitors = window.available_monitors().map_err(|e| e.to_string())?;
     let monitor = match monitors.get(config.monitor_index) {
@@ -27,13 +29,17 @@ pub fn place(window: &WebviewWindow, config: &AppConfig) -> Result<(), String> {
             .map_err(|e| e.to_string())?
             .ok_or("no monitor detected")?,
     };
+    let work = monitor.work_area();
     let area = MonitorArea {
-        x: monitor.position().x,
-        y: monitor.position().y,
-        width: monitor.size().width,
+        x: work.position.x,
+        y: work.position.y,
+        width: work.size.width,
+        height: work.size.height,
     };
-    let width = window.outer_size().map_err(|e| e.to_string())?.width;
-    let (x, y) = top_center(area, width, config.top_offset);
+    let size = window.outer_size().map_err(|e| e.to_string())?;
+    let dock = DockSettings::from_config(config);
+    let offset_x = (dock.horizontal_offset * monitor.scale_factor()).round() as i32;
+    let (x, y) = dock_position(area, (size.width, size.height), dock.edge, offset_x, config.top_offset);
     window.set_position(PhysicalPosition::new(x, y)).map_err(|e| e.to_string())
 }
 

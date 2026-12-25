@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { IslandEvent, IslandMode } from "../core/types";
-import { reachTopEdge, toIslandRect } from "../core/geometry";
+import { reachEdge, toIslandRect, type DockEdge } from "../core/geometry";
 import { needsCollapseTimer, nextMode } from "../core/islandMachine";
 import { onPointerChange, setIslandRect } from "../core/ipc";
 
@@ -13,7 +13,7 @@ interface Behavior {
 const MS_PER_S = 1000;
 
 /** Island controller: drives the state machine and reports the island bounds to Rust. */
-export function useIsland({ openOnHover, collapseDelay }: Behavior) {
+export function useIsland({ openOnHover, collapseDelay }: Behavior, edge: DockEdge) {
   const ref = useRef<HTMLDivElement>(null);
   const reducer = useCallback((mode: IslandMode, event: IslandEvent) => nextMode(mode, event, openOnHover), [openOnHover]);
   const [mode, dispatch] = useReducer(reducer, "compact");
@@ -42,7 +42,7 @@ export function useIsland({ openOnHover, collapseDelay }: Behavior) {
     const report = () => {
       const rect = toIslandRect(element.getBoundingClientRect());
       if (!rect) return;
-      setIslandRect(reachTopEdge(rect)).catch((e) => console.error("[island] cannot report bounds", e));
+      setIslandRect(reachEdge(rect, edge, window.innerHeight)).catch((e) => console.error("[island] cannot report bounds", e));
     };
 
     const observer = new ResizeObserver(report);
@@ -53,7 +53,7 @@ export function useIsland({ openOnHover, collapseDelay }: Behavior) {
       observer.disconnect();
       element.removeEventListener("transitionend", report);
     };
-  }, []);
+  }, [edge]);
 
   const onClick = useCallback(() => dispatch("click"), []);
 

@@ -23,7 +23,7 @@ const openSettingsWindow = () => {
 
 export default function App() {
   const { settings, motion } = useShellSettings();
-  const { ref, mode, onClick } = useIsland(settings.behavior);
+  const { ref, mode, onClick } = useIsland(settings.behavior, settings.position.edge);
   const modules = [
     useMediaContent(),
     useAgentsContent(),
@@ -45,6 +45,7 @@ export default function App() {
         onClick={onClick}
         contents={contents}
         geometry={settings.island}
+        edge={settings.position.edge}
         motionPrefs={motionPrefs(settings.motion, motion)}
         tabs={tabs}
         tabSettings={settings.tabs}

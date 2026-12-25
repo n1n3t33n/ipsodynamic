@@ -1,3 +1,4 @@
+import type { DockEdge } from "../core/geometry";
 import type { IslandMode } from "../core/types";
 import type { ShellSettings } from "./shellSettings";
 
@@ -29,9 +30,10 @@ export function islandShape(mode: IslandMode, active: boolean, expandedHeight: n
   }
 }
 
-/** Top corners: a capsule rounds them like the bottom ones; a notch meets the screen edge square. */
-export function topRadius(shape: IslandShape, g: IslandGeometry): number {
-  return g.style === "capsule" ? shape.radius : 0;
+/** Corner radii: a capsule rounds all four; a notch meets its screen edge with square corners. */
+export function cornerRadii(shape: IslandShape, g: IslandGeometry, edge: DockEdge): { top: number; bottom: number } {
+  if (g.style === "capsule") return { top: shape.radius, bottom: shape.radius };
+  return edge === "top" ? { top: 0, bottom: shape.radius } : { top: shape.radius, bottom: 0 };
 }
 
 /** Space between the screen edge and the island: only a capsule floats. */

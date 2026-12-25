@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { islandGap, islandShape, topRadius } from "./islandShape";
+import { cornerRadii, islandGap, islandShape } from "./islandShape";
 import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 
 const g = DEFAULT_SHELL_SETTINGS.island;
@@ -31,8 +31,10 @@ describe("islandShape", () => {
 
   it("rounds the top corners and floats only as a capsule", () => {
     const shape = islandShape("compact", false, 200, g);
-    expect(topRadius(shape, { ...g, style: "capsule" })).toBe(shape.radius);
-    expect(topRadius(shape, { ...g, style: "notch" })).toBe(0);
+    const r = shape.radius;
+    expect(cornerRadii(shape, { ...g, style: "capsule" }, "top")).toEqual({ top: r, bottom: r });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "top")).toEqual({ top: 0, bottom: r });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "bottom")).toEqual({ top: r, bottom: 0 });
     expect(islandGap({ ...g, style: "capsule", topGap: 10 })).toBe(10);
     expect(islandGap({ ...g, style: "notch", topGap: 10 })).toBe(0);
   });

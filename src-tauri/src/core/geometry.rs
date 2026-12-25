@@ -39,19 +39,32 @@ impl Rect {
     }
 }
 
-/// Monitor area in physical pixels.
+/// Usable area of a monitor (without the taskbar), in physical pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MonitorArea {
     pub x: i32,
     pub y: i32,
     pub width: u32,
+    pub height: u32,
 }
 
-/// Top-left position (physical px) that centers a window horizontally at the top of a monitor.
-pub fn top_center(monitor: MonitorArea, window_width: u32, top_offset: i32) -> (i32, i32) {
-    let free_space = i64::from(monitor.width) - i64::from(window_width);
-    let x = i64::from(monitor.x) + free_space / 2;
-    (x as i32, monitor.y + top_offset)
+/// Screen edge the island hangs from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DockEdge {
+    Top,
+    Bottom,
+}
+
+/// Top-left position (physical px) of the island window: centered on the edge, moved by
+/// `offset_x` (physical px, kept on the monitor), `edge_offset` px away from the edge.
+pub fn dock_position(area: MonitorArea, window: (u32, u32), edge: DockEdge, offset_x: i32, edge_offset: i32) -> (i32, i32) {
+    let free_x = (i64::from(area.width) - i64::from(window.0)).max(0);
+    let x = (free_x / 2 + i64::from(offset_x)).clamp(0, free_x) + i64::from(area.x);
+    let y = match edge {
+        DockEdge::Top => i64::from(area.y) + i64::from(edge_offset),
+        DockEdge::Bottom => i64::from(area.y) + i64::from(area.height) - i64::from(window.1) - i64::from(edge_offset),
+    };
+    (x as i32, y as i32)
 }
 
 /// Whether the cursor (desktop physical px) is over the island.
@@ -103,15 +116,29 @@ mod tests {
     }
 
     #[test]
-    fn top_center_centers_on_monitor() {
-        let monitor = MonitorArea { x: 0, y: 0, width: 1920 };
-        assert_eq!(top_center(monitor, 520, 0), (700, 0));
+    fn dock_position_centers_on_the_top_edge() {
+        let monitor = MonitorArea { x: 0, y: 0, width: 1920, height: 1040 };
+        assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, 0, 0), (700, 0));
     }
 
     #[test]
-    fn top_center_handles_secondary_monitor_offset() {
-        let monitor = MonitorArea { x: -1280, y: 100, width: 1280 };
-        assert_eq!(top_center(monitor, 480, 8), (-880, 108));
+    fn dock_position_handles_secondary_monitor_offset() {
+        let monitor = MonitorArea { x: -1280, y: 100, width: 1280, height: 1000 };
+        assert_eq!(dock_position(monitor, (480, 460), DockEdge::Top, 0, 8), (-880, 108));
+    }
+
+    #[test]
+    fn dock_position_sits_above_the_taskbar_at_the_bottom() {
+        let monitor = MonitorArea { x: 0, y: 0, width: 1920, height: 1032 };
+        assert_eq!(dock_position(monitor, (520, 460), DockEdge::Bottom, 0, 0), (700, 572));
+    }
+
+    #[test]
+    fn dock_position_moves_sideways_but_stays_on_the_monitor() {
+        let monitor = MonitorArea { x: 0, y: 0, width: 1920, height: 1040 };
+        assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, 300, 0), (1000, 0));
+        assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, -5000, 0), (0, 0));
+        assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, 5000, 0), (1400, 0));
     }
 
     #[test]

@@ -120,6 +120,10 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Fenêtre de réglages générique (schéma décrit en Rust, validé en Rust, appliqué en direct) :
   apparence, forme, mouvement, comportement ; recherche ; retour aux valeurs par défaut
 - [x] Refonte, étape 3 : île ouverte en onglets comme Obsidian Island (Aperçu/Média, Système, Dépôt, Apps, Agents, cloche des notifications), réglables
+- [x] Capsule flottante (quatre coins arrondis) ou encoche ; bouton Réglages dans l'île
+- [x] Position : bord haut ou bas (au-dessus de la barre des tâches), décalage horizontal
+- [ ] Réorganiser : ordre des onglets réglable
+- [ ] Plus tard : faire glisser l'île à la souris ; bords gauche et droit (île verticale)
 - [ ] Refonte, étape 4 : paroles synchronisées (LRCLIB, à activer) + égaliseur sur le vrai niveau audio
 - [ ] Refonte, étapes 5-6 : écran/position/décalage dans les réglages, styles au repos, gestes
   (molette, clic milieu, raccourci), réglages propres à chaque module

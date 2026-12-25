@@ -1,3 +1,4 @@
+import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
 import type { TabSettings } from "./tabs";
 
@@ -35,6 +36,7 @@ export interface ShellSettings {
     expandedWidth: number;
     openRadius: number;
   };
+  position: { edge: DockEdge; horizontalOffset: number };
   tabs: TabSettings;
   motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
   behavior: { openOnHover: boolean; settingsButton: boolean; collapseDelay: number };
@@ -65,6 +67,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     expandedWidth: 480,
     openRadius: 30,
   },
+  position: { edge: "top", horizontalOffset: 0 },
   tabs: {
     enabled: true,
     defaultTab: "last",
@@ -115,6 +118,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
   const motion = readSection(values, "motion");
   const tabs = readSection(values, "tabs");
   const island = readSection(values, "island");
+  const position = readSection(values, "position");
   const d = DEFAULT_SHELL_SETTINGS;
   return {
     appearance: {
@@ -125,6 +129,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       font: appearance.font === "system" ? "system" : "inter",
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule" },
+    position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
     tabs: {
       ...tabs,
       defaultTab: oneOf(DEFAULT_TABS, tabs.defaultTab, d.tabs.defaultTab),
