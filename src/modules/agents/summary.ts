@@ -35,3 +35,13 @@ const ISLAND_PRIORITY: Record<AgentStatus, number> = { waiting: 100, working: 60
 export function agentsPriority(summary: AgentsSummary): number {
   return ISLAND_PRIORITY[summary.tone];
 }
+
+/** For a few seconds after an agent finishes, the closed island shows it like a waiting one. */
+export const FINISHED_POPUP_MS = 6000;
+export const FINISHED_PRIORITY = ISLAND_PRIORITY.waiting;
+
+/** Whether a session has just turned "done" (one that was already done, or new, does not count). */
+export function justFinished(previous: readonly AgentSession[], next: readonly AgentSession[]): boolean {
+  const before = new Map(previous.map((s) => [s.id, s.status]));
+  return next.some((s) => s.status === "done" && before.has(s.id) && before.get(s.id) !== "done");
+}

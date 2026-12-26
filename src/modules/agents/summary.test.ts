@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankSessions, statusLabel, summarize } from "./summary";
+import { justFinished, rankSessions, statusLabel, summarize } from "./summary";
 import type { AgentSession } from "./types";
 
 const session = (over: Partial<AgentSession>): AgentSession => ({
@@ -53,5 +53,16 @@ describe("agents priority", () => {
     expect(p("waiting")).toBeGreaterThan(p("working"));
     expect(p("working")).toBeGreaterThan(p("done"));
     expect(p("done")).toBeGreaterThan(p("idle"));
+  });
+});
+
+describe("justFinished", () => {
+  it("is true when a working session turns done", () => {
+    expect(justFinished([session({ status: "working" })], [session({ status: "done" })])).toBe(true);
+  });
+
+  it("ignores sessions already done or seen for the first time", () => {
+    expect(justFinished([session({ status: "done" })], [session({ status: "done" })])).toBe(false);
+    expect(justFinished([], [session({ status: "done" })])).toBe(false);
   });
 });

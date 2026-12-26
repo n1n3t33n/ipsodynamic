@@ -25,6 +25,8 @@ export interface ShellSettings {
     grain: number;
     shadow: boolean;
     highContrast: boolean;
+    /** Closed island: no blurred cover reflection nor background motion. */
+    gpuSaver: boolean;
     accent: Accent;
     customAccent: string;
     font: FontId;
@@ -56,6 +58,8 @@ export interface ShellSettings {
     escapeCloses: boolean;
     hudPopups: boolean;
     doNotDisturb: boolean;
+    /** A code agent that finishes pops out in the closed island for a moment. */
+    agentPopup: boolean;
     swipeAction: SwipeAction;
   } & GestureSettings;
 }
@@ -69,6 +73,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     grain: 7,
     shadow: true,
     highContrast: false,
+    gpuSaver: false,
     accent: "azure",
     customAccent: "#4ba3ff",
     font: "inter",
@@ -128,6 +133,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     escapeCloses: true,
     hudPopups: true,
     doNotDisturb: false,
+    agentPopup: true,
     swipeAction: "tabs",
   },
 };
@@ -229,6 +235,7 @@ export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLe
     motion,
     shadow: s.shadow ? "on" : "off",
     contrast: s.highContrast ? "high" : "normal",
+    gpu: s.gpuSaver ? "saver" : "normal",
   };
   const vars: Record<string, string> = {
     "--glass-tint": String(s.glassTint / 100),

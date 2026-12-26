@@ -74,7 +74,7 @@ impl AppsSettings {
 }
 
 /// Ready-made tiles offered by the "Ajouter" view: label and target.
-pub const PRESETS: [(&str, &str); 10] = [
+pub const PRESETS: [(&str, &str); 16] = [
     ("VS Code", TOOL_EDITOR),
     ("Terminal", TOOL_TERMINAL),
     ("Paramètres", "ms-settings:"),
@@ -85,6 +85,13 @@ pub const PRESETS: [(&str, &str); 10] = [
     ("GitHub", "https://github.com"),
     ("Gmail", "https://mail.google.com"),
     ("Météo", "msnweather:"),
+    // Web assistants (opened in the browser, HTTPS only).
+    ("Claude", "https://claude.ai"),
+    ("ChatGPT", "https://chatgpt.com"),
+    ("Gemini", "https://gemini.google.com"),
+    ("Mistral", "https://chat.mistral.ai"),
+    ("Perplexity", "https://www.perplexity.ai"),
+    ("Copilot", "https://copilot.microsoft.com"),
 ];
 
 /// The first presets, pinned until the user edits the list.

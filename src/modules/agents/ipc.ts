@@ -9,6 +9,11 @@ export function getAgentSessions(): Promise<AgentSession[]> {
   return invoke<AgentSession[]>("get_agent_sessions");
 }
 
+/** A fake session that finishes at once, to preview the pop-out; it goes away by itself. */
+export function sendAgentTestNotice(): Promise<void> {
+  return invoke("agents_test_notice");
+}
+
 export function onAgentSessions(handler: (sessions: AgentSession[]) => void): Promise<UnlistenFn> {
   return listen<AgentSession[]>(SESSIONS_EVENT, (event) => handler(event.payload));
 }

@@ -39,6 +39,14 @@ impl Rect {
     }
 }
 
+/// Index of the monitor whose whole area holds the point (physical px), if any.
+pub fn monitor_at(point: (f64, f64), monitors: &[MonitorArea]) -> Option<usize> {
+    monitors.iter().position(|m| {
+        let (x, y) = point;
+        x >= f64::from(m.x) && x < f64::from(m.x) + f64::from(m.width) && y >= f64::from(m.y) && y < f64::from(m.y) + f64::from(m.height)
+    })
+}
+
 /// Usable area of a monitor (without the taskbar), in physical pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MonitorArea {
@@ -88,6 +96,15 @@ pub fn cursor_over_island(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn monitor_at_finds_the_screen_under_the_point() {
+        let left = MonitorArea { x: 0, y: 0, width: 1920, height: 1080 };
+        let right = MonitorArea { x: 1920, y: 0, width: 2560, height: 1440 };
+        assert_eq!(monitor_at((100.0, 100.0), &[left, right]), Some(0));
+        assert_eq!(monitor_at((1920.0, 50.0), &[left, right]), Some(1));
+        assert_eq!(monitor_at((-5.0, 50.0), &[left, right]), None);
+    }
 
     #[test]
     fn contains_includes_edges_and_excludes_outside() {

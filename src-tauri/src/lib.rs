@@ -44,6 +44,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     visibility::refresh(&handle)?;
     island_window::apply_capture_privacy(&handle);
     island_window::spawn_hit_test_loop(handle.clone());
+    island_window::spawn_follow_cursor_loop(handle.clone());
     visibility::spawn_fullscreen_watch(handle.clone());
 
     let registry = ModuleRegistry::new(modules::all());
@@ -89,6 +90,7 @@ pub fn run() {
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
             commands::shelf::shelf_paste,
+            commands::agents::agents_test_notice,
             commands::shelf::shelf_bundle,
             commands::notifications::get_notifications,
             commands::notes::get_note,

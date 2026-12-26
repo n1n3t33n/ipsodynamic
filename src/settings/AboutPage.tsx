@@ -1,9 +1,17 @@
+import { useState } from "react";
 import type { SettingsValues } from "../core/settings/types";
 import { shortcutGuide, statusLines } from "./about";
 import { ConfirmButton } from "./ConfirmButton";
-import { useAbout, type ClearStatus } from "./useAbout";
+import { clampStep, TOUR_STEPS } from "./tour";
+import { useAbout, type ActionStatus } from "./useAbout";
 
-const CLEAR_MESSAGE: Record<ClearStatus, string | null> = {
+const TEST_MESSAGE: Record<ActionStatus, string | null> = {
+  idle: null,
+  done: "Envoyée : regardez l’île.",
+  failed: "Impossible : le module Agents de code est peut-être arrêté.",
+};
+
+const CLEAR_MESSAGE: Record<ActionStatus, string | null> = {
   idle: null,
   done: "Historique effacé.",
   failed: "Impossible d'effacer : le module Presse-papiers est peut-être arrêté.",
@@ -13,6 +21,9 @@ const CLEAR_MESSAGE: Record<ClearStatus, string | null> = {
 export function AboutPage({ values }: { values: SettingsValues }) {
   const about = useAbout();
   const message = CLEAR_MESSAGE[about.clearStatus];
+  const testMessage = TEST_MESSAGE[about.testStatus];
+  const [step, setStep] = useState(0);
+  const current = TOUR_STEPS[step];
   return (
     <section className="st-section" aria-labelledby="title-about">
       <header className="st-section__header">
@@ -33,6 +44,28 @@ export function AboutPage({ values }: { values: SettingsValues }) {
       </div>
 
       <div className="st-group">
+        <h3 className="st-group__title">
+          Visite guidée · {step + 1} / {TOUR_STEPS.length}
+        </h3>
+        <div className="st-group__rows">
+          <div className="st-row">
+            <div className="st-row__text" aria-live="polite">
+              <span className="st-row__label">{current.title}</span>
+              <p className="st-row__help">{current.body}</p>
+            </div>
+            <div className="st-row__control st-tour">
+              <button type="button" className="st-link" disabled={step === 0} onClick={() => setStep((s) => clampStep(s - 1))}>
+                Précédent
+              </button>
+              <button type="button" className="st-link" disabled={step === TOUR_STEPS.length - 1} onClick={() => setStep((s) => clampStep(s + 1))}>
+                Suivant
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="st-group">
         <h3 className="st-group__title">Raccourcis et gestes</h3>
         <dl className="st-group__rows st-shortcuts">
           {shortcutGuide(values).map((line) => (
@@ -42,6 +75,25 @@ export function AboutPage({ values }: { values: SettingsValues }) {
             </div>
           ))}
         </dl>
+      </div>
+
+      <div className="st-group">
+        <h3 className="st-group__title">Agents de code</h3>
+        <div className="st-group__rows">
+          <div className="st-row">
+            <div className="st-row__text">
+              <span className="st-row__label">Notification de test</span>
+              <p className="st-row__help" aria-live="polite">
+                {testMessage ?? "Montre ce que fait l’île quand un agent termine."}
+              </p>
+            </div>
+            <div className="st-row__control">
+              <button type="button" className="st-link" onClick={about.sendTestNotice}>
+                Envoyer
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="st-group">

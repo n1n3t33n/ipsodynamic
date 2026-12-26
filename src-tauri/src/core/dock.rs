@@ -16,6 +16,8 @@ pub struct DockSettings {
     pub horizontal_offset: f64,
     /// Index in the OS screen list (the primary screen is used when it is gone).
     pub monitor_index: usize,
+    /// The island moves to the screen the mouse is on.
+    pub follow_cursor: bool,
 }
 
 impl DockSettings {
@@ -37,7 +39,8 @@ impl DockSettings {
             .and_then(Value::as_str)
             .and_then(|v| v.parse().ok())
             .unwrap_or(config.monitor_index);
-        Self { edge, horizontal_offset, monitor_index }
+        let follow_cursor = section.and_then(|s| s.get("followCursor")).and_then(Value::as_bool).unwrap_or(false);
+        Self { edge, horizontal_offset, monitor_index, follow_cursor }
     }
 }
 
@@ -49,7 +52,7 @@ mod tests {
     #[test]
     fn defaults_to_the_top_center() {
         let dock = DockSettings::from_config(&AppConfig::default());
-        assert_eq!(dock, DockSettings { edge: DockEdge::Top, horizontal_offset: 0.0, monitor_index: 0 });
+        assert_eq!(dock, DockSettings { edge: DockEdge::Top, horizontal_offset: 0.0, monitor_index: 0, follow_cursor: false });
     }
 
     #[test]
@@ -57,7 +60,7 @@ mod tests {
         let config = AppConfig::default().with_module_setting(POSITION_SECTION, json!({ "edge": "bottom", "horizontalOffset": -120 }));
         assert_eq!(
             DockSettings::from_config(&config),
-            DockSettings { edge: DockEdge::Bottom, horizontal_offset: -120.0, monitor_index: 0 }
+            DockSettings { edge: DockEdge::Bottom, horizontal_offset: -120.0, monitor_index: 0, follow_cursor: false }
         );
     }
 

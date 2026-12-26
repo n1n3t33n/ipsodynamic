@@ -70,6 +70,8 @@ fn appearance() -> Section {
             field("Matière", "shadow", "Ombre portée", FieldKind::Toggle, json!(true)),
             field("Matière", "highContrast", "Contraste élevé", FieldKind::Toggle, json!(false))
                 .help("Textes secondaires plus marqués."),
+            field("Matière", "gpuSaver", "Économie GPU au repos", FieldKind::Toggle, json!(false))
+                .help("Île fermée : plus de reflet flou de la pochette ni d'animation de fond."),
             field(
                 "Couleur",
                 "accent",
@@ -151,6 +153,8 @@ fn position(screens: &[Screen], legacy_monitor: usize) -> Section {
         icon: "move".into(),
         fields: vec![
             monitor_field(screens, legacy_monitor),
+            field("Emplacement", "followCursor", "Suivre la souris d'un écran à l'autre", FieldKind::Toggle, json!(false))
+                .help("L'île passe sur l'écran où se trouve la souris ; « Écran » sert alors au démarrage."),
             field(
                 "Emplacement",
                 "edge",
@@ -372,6 +376,8 @@ fn behaviour() -> Section {
             .help("Deux doigts sur le pavé tactile, ou molette inclinée. L'île revient par « Afficher l'île » dans la zone de notification."),
             field("Alertes", "hudPopups", "Alertes rapides dans la pilule", FieldKind::Toggle, json!(true))
                 .help("Volume, luminosité, Verr. Maj, chargeur et nouvelles notifications s'affichent un instant."),
+            field("Alertes", "agentPopup", "Signaler la fin d'un agent de code", FieldKind::Toggle, json!(true))
+                .help("L'île fermée montre quelques secondes l'agent qui vient de terminer."),
             field("Alertes", "doNotDisturb", "Ne pas déranger", FieldKind::Toggle, json!(false))
                 .help("Plus aucune alerte ni notification dans la pilule ; minuteurs et musique restent visibles."),
             field("Confidentialité", "hideFromCapture", "Masquer l'île des captures d'écran", FieldKind::Toggle, json!(false))

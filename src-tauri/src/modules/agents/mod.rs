@@ -54,6 +54,25 @@ fn on_hook(app: &AppHandle, store: &SessionStore, json: &Value) {
     }
 }
 
+const TEST_SESSION: &str = "ipsodynamic-test";
+/// Long enough for the "agent finished" pop-out to show before the test session goes away.
+const TEST_SESSION_LIFETIME: Duration = Duration::from_secs(10);
+
+/// Plays a short fake session (starts working, then finishes) through the same path as a real
+/// hook, so the user can check what a finished agent looks like. It disappears by itself.
+pub fn send_test_notice(app: &AppHandle) -> Result<(), String> {
+    let store = app.try_state::<Arc<SessionStore>>().ok_or("the agents module is off")?.inner().clone();
+    let event = |name: &str| serde_json::json!({ "session_id": TEST_SESSION, "hook_event_name": name, "cwd": "Test" });
+    on_hook(app, &store, &event("UserPromptSubmit"));
+    on_hook(app, &store, &event("Stop"));
+    let app = app.clone();
+    thread::spawn(move || {
+        thread::sleep(TEST_SESSION_LIFETIME);
+        on_hook(&app, &store, &event("SessionEnd"));
+    });
+    Ok(())
+}
+
 fn spawn_pruner(app: AppHandle, store: Arc<SessionStore>, stop: Arc<AtomicBool>) {
     thread::spawn(move || {
         let mut ticks = 0u32;

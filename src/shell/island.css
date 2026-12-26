@@ -57,6 +57,11 @@ body {
   pointer-events: none;
 }
 
+/* GPU saver: the closed island drops its blurred layers (nothing to see through them). */
+:root[data-gpu="saver"] .island--compact .island__backdrop {
+  display: none;
+}
+
 /* The cover, blurred, behind the open island: it tints every material, not only glass.
    It drifts slowly while motion is full, like light moving across a sleeve. */
 .island__cover {

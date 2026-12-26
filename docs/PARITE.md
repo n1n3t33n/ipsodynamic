@@ -17,7 +17,7 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 
 ## Écrans
 - ✅ Masquer pendant les applications plein écran
-- ⬜ Suivre le curseur d'un écran à l'autre
+- ✅ Suivre le curseur d'un écran à l'autre
 - ⬜ Agrandir automatiquement sur les écrans à forte mise à l'échelle (> 150 %)
 - ✅ Masquer l'île des captures et enregistrements d'écran
 - 🟡 Liste des écrans détectés (définition, mise à l'échelle) avec bouton « actualiser »
@@ -44,27 +44,28 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ⬜ Fonds animés (shaders WebGL) avec intensité réglable et éditeur personnalisé
 - ✅ Couleur d'accent, y compris d'après la pochette
 - ✅ Style de la barre de progression : lueur, vague, barres d'égaliseur, segments
-- ✅ Lueur de la pochette · ⬜ force de la lueur et richesse des couleurs · ⬜ économie GPU au repos
+- ✅ Lueur de la pochette · ✅ force de la lueur et richesse des couleurs (Musique) · ✅ économie GPU au repos
   · ✅ contraste élevé
 - ✅ Paroles synchronisées automatiques
 
 ## Widgets et applications
 - ✅ Météo (vue d'ensemble) · ✅ météo aussi dans la pilule fermée
 - ⬜ Nom et force du Wi-Fi (option, Windows peut demander l'accès à la position)
-- ✅ Applications épinglées · ⬜ ajout par nom + lien, propositions toutes prêtes
+- ✅ Applications épinglées · ✅ ajout par nom + lien, propositions toutes prêtes
 - ⬜ Petits widgets scriptables (JavaScript isolé, lecture seule)
 
 ## Assistants IA et hooks
-- ⬜ Onglet d'assistants web (liste modifiable, HTTPS uniquement, valeurs par défaut)
-- ✅ Suivi des agents de code · ⬜ bandeau quand un agent a fini · ⬜ connecteurs supplémentaires
-  · ⬜ notification de test
+- 🟡 Assistants web : proposés dans les applis épinglées (HTTPS, ouverts dans le navigateur) · ⬜ onglet
+  dédié qui les ouvre en tiroir dans l'île
+- ✅ Suivi des agents de code · ✅ alerte quand un agent a fini · ⬜ connecteurs supplémentaires
+  · ✅ notification de test (Réglages › À propos)
 
 ## Presse-papier
 - ✅ Historique activable · ✅ bouton « tout effacer » dans les réglages (À propos)
 
 ## À propos
 - ✅ Surcouche de diagnostic (Ctrl+Maj+D sur l'île : images/s, mémoire, mise à l'échelle, IPC)
-- ⬜ Visite guidée des fonctions
+- ✅ Visite guidée des fonctions (Réglages › À propos, sept étapes)
 - ✅ Récapitulatif : raccourcis actifs, ne pas déranger, alertes, version
 
 ## Fonctions vues dans l'île elle-même
