@@ -22,6 +22,8 @@ pub enum MediaAction {
     TogglePlayPause,
     Next,
     Previous,
+    /// Jump to this position, in ms from the start of the track (`{"seek": 61000}`).
+    Seek(u64),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -35,6 +37,8 @@ pub struct MediaState {
     pub can_toggle: bool,
     pub can_next: bool,
     pub can_previous: bool,
+    /// The player accepts a new position (a draggable progress bar).
+    pub can_seek: bool,
     /// Position reported by the player at `position_at_ms` (the UI extrapolates while playing).
     pub position_ms: u64,
     pub duration_ms: u64,
@@ -105,6 +109,8 @@ mod tests {
         let parse = |s: &str| serde_json::from_str::<MediaAction>(s);
         assert_eq!(parse("\"togglePlayPause\"").unwrap(), MediaAction::TogglePlayPause);
         assert_eq!(parse("\"next\"").unwrap(), MediaAction::Next);
+        assert_eq!(parse("{\"seek\":61000}").unwrap(), MediaAction::Seek(61000));
         assert!(parse("\"stop\"").is_err());
+        assert!(parse("{\"seek\":-1}").is_err());
     }
 }

@@ -12,6 +12,11 @@ pub fn now_ms() -> u64 {
 }
 
 /// `TimeSpan` (100-ns ticks) → milliseconds; negative values become 0.
+/// Milliseconds → 100-ns ticks, saturating instead of overflowing.
+pub fn ms_to_ticks(ms: u64) -> i64 {
+    i64::try_from(ms).unwrap_or(i64::MAX).saturating_mul(TICKS_PER_MS)
+}
+
 pub fn ticks_to_ms(ticks: i64) -> u64 {
     u64::try_from(ticks / TICKS_PER_MS).unwrap_or(0)
 }

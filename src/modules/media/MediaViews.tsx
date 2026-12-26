@@ -1,7 +1,9 @@
-import type { CSSProperties, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { Music2, Pause, Play, SkipBack, SkipForward, type LucideIcon } from "lucide-react";
 import { ICON_LG, ICON_STROKE } from "../../shell/icons";
-import { currentPositionMs, formatTime, headline, progressRatio } from "./progress";
+import { currentPositionMs, headline } from "./progress";
+import { SeekBar } from "./SeekBar";
+import type { BarStyle } from "./settings";
 import type { MediaAction, MediaState } from "./types";
 import "./media.css";
 
@@ -72,12 +74,13 @@ interface PanelProps {
   state: MediaState;
   now: number;
   onControl: (action: MediaAction) => void;
+  onSeek: (positionMs: number) => void;
+  barStyle: BarStyle;
 }
 
-export function MediaPanel({ state, now, onControl }: PanelProps) {
+export function MediaPanel({ state, now, onControl, onSeek, barStyle }: PanelProps) {
   const position = currentPositionMs(state, now);
   const playing = state.status === "playing";
-  const progress = { "--ratio": progressRatio(position, state.durationMs) } as CSSProperties;
   return (
     <div className="media-panel">
       <Artwork src={state.artwork} size="large" />
@@ -85,13 +88,14 @@ export function MediaPanel({ state, now, onControl }: PanelProps) {
         <p className="media-panel__title">{state.title}</p>
         <p className="media-panel__meta">{[state.artist, state.app].filter(Boolean).join(" · ")}</p>
         {state.durationMs > 0 && (
-          <div className="media-progress">
-            <span>{formatTime(position)}</span>
-            <span className="media-progress__track" style={progress}>
-              <span className={`media-progress__fill${playing ? " media-progress__fill--running" : ""}`} />
-            </span>
-            <span>{formatTime(state.durationMs)}</span>
-          </div>
+          <SeekBar
+            positionMs={position}
+            durationMs={state.durationMs}
+            playing={playing}
+            canSeek={state.canSeek}
+            style={barStyle}
+            onSeek={onSeek}
+          />
         )}
       </div>
       <div className="media-controls">

@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { controlMedia, getMediaState, onMediaState } from "./ipc";
+import { SEEK_HOLD_MS, withPendingSeek } from "./seek";
+import { setPendingSeek, usePendingSeek } from "./seekStore";
 import type { MediaAction, MediaState } from "./types";
 
 const TICK_MS = 1000;
 
-/** Controller: mirrors the Rust media state, keeps a clock while playing, sends actions. */
+const describe = (action: MediaAction) => (typeof action === "string" ? action : "seek");
+
+/**
+ * Controller: mirrors the Rust media state, keeps a clock while playing, sends actions.
+ * A position asked from the bar shows at once, until the player reports it.
+ */
 export function useMedia() {
-  const [state, setState] = useState<MediaState | null>(null);
+  const [reported, setState] = useState<MediaState | null>(null);
+  const pending = usePendingSeek();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -21,6 +29,14 @@ export function useMedia() {
     };
   }, []);
 
+  // When the hold ends, read the player's position again (even while paused).
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), SEEK_HOLD_MS + 20);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+
+  const state = useMemo(() => (reported ? withPendingSeek(reported, pending, now) : null), [reported, pending, now]);
   const playing = state?.status === "playing";
   useEffect(() => {
     if (!playing) return;
@@ -29,8 +45,18 @@ export function useMedia() {
   }, [playing]);
 
   const control = useCallback((action: MediaAction) => {
-    controlMedia(action).catch((e) => console.error(`[media] ${action} failed`, e));
+    controlMedia(action).catch((e) => console.error(`[media] ${describe(action)} failed`, e));
   }, []);
 
-  return { state, now, control };
+  const seek = useCallback(
+    (positionMs: number) => {
+      const atMs = Date.now();
+      setPendingSeek({ positionMs, atMs });
+      setNow(atMs);
+      control({ seek: positionMs });
+    },
+    [control],
+  );
+
+  return { state, now, control, seek };
 }

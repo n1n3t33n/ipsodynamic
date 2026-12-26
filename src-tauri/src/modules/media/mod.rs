@@ -159,8 +159,22 @@ impl IslandModule for MediaModule {
             label: "Musique".into(),
             icon: "music".into(),
             fields: vec![
+                field(
+                    "Lecteur",
+                    "barStyle",
+                    "Barre de progression",
+                    choice(&[("glow", "Lueur"), ("wave", "Vague"), ("bars", "Barres"), ("segments", "Segments")]),
+                    json!("glow"),
+                )
+                .help("Cliquez ou faites glisser la barre pour avancer ou reculer dans le morceau, si le lecteur le permet."),
+                field("Lecteur", "backdrop", "Fond pochette", FieldKind::Toggle, json!(true))
+                    .help("La pochette, floutée, teinte le fond de l'île ouverte pendant la lecture."),
+                field("Lecteur", "backdropIntensity", "Intensité du fond", range(5.0, 70.0, 1.0, "%"), json!(30))
+                    .when("backdrop", on()),
+                field("Lecteur", "backdropSaturation", "Saturation du fond", range(50.0, 220.0, 5.0, "%"), json!(140))
+                    .when("backdrop", on()),
                 field("Paroles", LYRICS_KEY, "Paroles synchronisées", FieldKind::Toggle, json!(LYRICS_DEFAULT)).help(
-                    "Cherchées sur LRCLIB (lrclib.net) : le titre, l'artiste et la durée du morceau y sont envoyés.                      Les paroles trouvées restent sur ce PC.",
+                    "Cherchées sur LRCLIB (lrclib.net) : le titre, l'artiste et la durée du morceau y sont envoyés. Les paroles trouvées restent sur ce PC.",
                 ),
                 field(
                     "Paroles",
@@ -168,6 +182,14 @@ impl IslandModule for MediaModule {
                     "Affichage",
                     choice(&[("three", "Ligne en cours, précédente et suivante"), ("one", "Ligne en cours seule")]),
                     json!("three"),
+                )
+                .when(LYRICS_KEY, on()),
+                field(
+                    "Paroles",
+                    "lyricsMotion",
+                    "Changement de ligne",
+                    choice(&[("scroll", "Défilement continu"), ("fade", "Fondu")]),
+                    json!("scroll"),
                 )
                 .when(LYRICS_KEY, on()),
                 field("Paroles", "lyricsOffset", "Décalage", range(-3000.0, 3000.0, 100.0, "ms"), json!(0))

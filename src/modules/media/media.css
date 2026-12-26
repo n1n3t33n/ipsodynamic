@@ -102,38 +102,6 @@
   color: var(--fg-muted);
 }
 
-.media-progress {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
-  color: var(--fg-muted);
-}
-
-.media-progress__track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--fill-3);
-  overflow: hidden;
-}
-
-/* scaleX, not width: the bar advances without re-layout. Linear while playing so the
-   1 s ticks join into one continuous motion. */
-.media-progress__fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(var(--ratio, 0));
-  transform-origin: left center;
-}
-
-.media-progress__fill--running {
-  transition: transform 1s linear;
-}
-
 .media-controls {
   display: flex;
   align-items: center;
@@ -145,8 +113,3 @@
   height: 38px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .media-progress__fill--running {
-    transition: none;
-  }
-}

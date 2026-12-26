@@ -11,6 +11,7 @@ const state = (over: Partial<MediaState>): MediaState => ({
   canToggle: true,
   canNext: true,
   canPrevious: true,
+  canSeek: true,
   positionMs: 10_000,
   durationMs: 200_000,
   positionAtMs: 1_000_000,

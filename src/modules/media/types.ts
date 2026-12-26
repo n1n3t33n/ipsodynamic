@@ -10,6 +10,8 @@ export interface MediaState {
   canToggle: boolean;
   canNext: boolean;
   canPrevious: boolean;
+  /** The player accepts a new position. */
+  canSeek: boolean;
   positionMs: number;
   durationMs: number;
   positionAtMs: number;
@@ -17,4 +19,4 @@ export interface MediaState {
 }
 
 /** Mirrors `modules::media::model::MediaAction`. */
-export type MediaAction = "togglePlayPause" | "next" | "previous";
+export type MediaAction = "togglePlayPause" | "next" | "previous" | { seek: number };

@@ -3,7 +3,7 @@
 
 use super::model::{self, MediaAction, MediaState};
 use crate::core::apps::app_label;
-use crate::core::clock::{filetime_to_unix_ms, ticks_to_ms};
+use crate::core::clock::{filetime_to_unix_ms, ms_to_ticks, ticks_to_ms};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession as Session,
     GlobalSystemMediaTransportControlsSessionManager as SessionManager,
@@ -84,6 +84,7 @@ impl Media {
             can_toggle: controls.IsPlayPauseToggleEnabled().unwrap_or(false),
             can_next: controls.IsNextEnabled().unwrap_or(false),
             can_previous: controls.IsPreviousEnabled().unwrap_or(false),
+            can_seek: controls.IsPlaybackPositionEnabled().unwrap_or(false) && duration > 0,
             position_ms: ticks_to_ms(timeline.Position().map(|t| t.Duration).unwrap_or(0)),
             duration_ms: ticks_to_ms(duration),
             position_at_ms: filetime_to_unix_ms(timeline.LastUpdatedTime().map(|t| t.UniversalTime).unwrap_or(0)),
@@ -97,6 +98,11 @@ impl Media {
             MediaAction::TogglePlayPause => session.TryTogglePlayPauseAsync(),
             MediaAction::Next => session.TrySkipNextAsync(),
             MediaAction::Previous => session.TrySkipPreviousAsync(),
+            MediaAction::Seek(ms) => {
+                // Positions are on the player's timeline, which may not start at zero.
+                let start = session.GetTimelineProperties().and_then(|t| t.StartTime()).map(|t| t.Duration).unwrap_or(0);
+                session.TryChangePlaybackPositionAsync(start.saturating_add(ms_to_ticks(ms)))
+            }
         };
         match operation.map_err(err)?.join().map_err(err)? {
             true => Ok(()),
