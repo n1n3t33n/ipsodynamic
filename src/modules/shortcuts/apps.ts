@@ -3,7 +3,12 @@ import type { AppsState } from "./types";
 /** Always last in the expanded island: a toolbox, not news. */
 export const APPS_PRIORITY = 0;
 export const EMPTY_APPS: AppsState = { active: false, apps: [], presets: [] };
-export const COLUMNS = 6;
+/** How the grid is laid out (the "Apps" section of the settings). */
+export interface AppsLayout {
+  columns: number;
+  showLabels: boolean;
+}
+export const DEFAULT_LAYOUT: AppsLayout = { columns: 6, showLabels: true };
 /** Beyond this, the grid scrolls inside the page. */
 const MAX_VISIBLE_ROWS = 3;
 export const LAUNCH_FEEDBACK_MS = 900;
@@ -12,17 +17,23 @@ export const ERROR_VISIBLE_MS = 3500;
 const HEADER_PX = 22;
 const HEADER_GAP_PX = 8;
 const TILE_ROW_PX = 62;
+const BARE_TILE_ROW_PX = 48;
 const ROW_GAP_PX = 4;
 const EMPTY_PX = 56;
 const ADD_VIEW_PX = 132;
 
 export type AppsView = "grid" | "add";
 
-export function appsPanelHeight(count: number, view: AppsView): number {
+export function appsPanelHeight(count: number, view: AppsView, layout: AppsLayout = DEFAULT_LAYOUT): number {
   if (view === "add") return HEADER_PX + HEADER_GAP_PX + ADD_VIEW_PX;
   if (count === 0) return HEADER_PX + HEADER_GAP_PX + EMPTY_PX;
-  const rows = Math.min(MAX_VISIBLE_ROWS, Math.ceil(count / COLUMNS));
-  return HEADER_PX + HEADER_GAP_PX + rows * TILE_ROW_PX + (rows - 1) * ROW_GAP_PX;
+  const rows = Math.min(MAX_VISIBLE_ROWS, Math.ceil(count / layout.columns));
+  return HEADER_PX + HEADER_GAP_PX + rows * tileRowPx(layout) + (rows - 1) * ROW_GAP_PX;
+}
+
+/** Height of one row of tiles: shorter without the names. */
+export function tileRowPx(layout: AppsLayout): number {
+  return layout.showLabels ? TILE_ROW_PX : BARE_TILE_ROW_PX;
 }
 
 /** The ids with `id` moved to `index` (clamped); a new array, the input is untouched. */
@@ -54,7 +65,7 @@ export function nearestSlot(centers: readonly Point[], x: number, y: number): nu
 }
 
 /** Alt + arrows move the focused tile: ±1 sideways, ±one row up or down. */
-export function keyboardShift(key: string, altKey: boolean): number | null {
+export function keyboardShift(key: string, altKey: boolean, columns: number = DEFAULT_LAYOUT.columns): number | null {
   if (!altKey) return null;
   switch (key) {
     case "ArrowLeft":
@@ -62,9 +73,9 @@ export function keyboardShift(key: string, altKey: boolean): number | null {
     case "ArrowRight":
       return 1;
     case "ArrowUp":
-      return -COLUMNS;
+      return -columns;
     case "ArrowDown":
-      return COLUMNS;
+      return columns;
     default:
       return null;
   }

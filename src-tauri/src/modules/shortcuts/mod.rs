@@ -3,18 +3,25 @@
 //! The UI sends ids; targets are checked by `model::classify` when pinned and again when
 //! opened. No folder is listed or opened: only files the user pinned themselves.
 
+mod icon_image;
+mod icons;
 pub mod model;
 
 use crate::core::drop_target::{self, DropTarget};
 use crate::core::island_window;
 use crate::core::module::IslandModule;
+use crate::core::preferences::schema::build::{field, range};
+use crate::core::preferences::schema::{FieldKind, Section};
 use crate::core::settings;
 use crate::core::state::IslandState;
-use model::{AppsSettings, AppsState, PinnedApp, TargetKind};
+use crate::core::sync::lock;
+use model::{AppView, AppsSettings, AppsState, PinnedApp, TargetKind};
+use serde_json::json;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use std::{env, fs};
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, WindowEvent};
@@ -29,13 +36,25 @@ const MAX_URL_FILE_BYTES: u64 = 16 * 1024;
 /// Files taken from one drop.
 const MAX_DROPPED: usize = 6;
 
+fn settings_of(app: &AppHandle) -> AppsSettings {
+    AppsSettings::from_value(app.state::<IslandState>().config().module_setting(MODULE_ID))
+}
+
 fn saved(app: &AppHandle) -> Vec<PinnedApp> {
-    AppsSettings::from_value(app.state::<IslandState>().config().module_setting(MODULE_ID)).effective()
+    settings_of(app).effective()
+}
+
+/// The file whose icon a tile shows with "real icons": the pinned program, or VS Code.
+fn icon_source(view: &AppView) -> Option<PathBuf> {
+    match view.kind {
+        TargetKind::File => Some(PathBuf::from(&view.target)).filter(|p| p.is_file()),
+        TargetKind::Tool if view.target == model::TOOL_EDITOR => find_editor(),
+        _ => None,
+    }
 }
 
 fn save(app: &AppHandle, apps: Vec<PinnedApp>) {
-    let value = serde_json::to_value(AppsSettings { apps: Some(apps) }).unwrap_or_default();
-    settings::apply(app, |c| c.with_module_setting(MODULE_ID, value));
+    settings::apply(app, |c| c.with_module_setting(MODULE_ID, model::with_apps(c.module_setting(MODULE_ID), &apps)));
 }
 
 fn find_editor() -> Option<PathBuf> {
@@ -98,6 +117,8 @@ fn pin_from_drop(path: &Path) -> Option<(String, String)> {
 pub struct AppsStore {
     enabled: AtomicBool,
     next_id: AtomicU64,
+    /// Icons already read from Windows, by file (None = Windows had none).
+    icons: Mutex<HashMap<PathBuf, Option<String>>>,
 }
 
 impl AppsStore {
@@ -112,7 +133,34 @@ impl AppsStore {
     }
 
     pub fn state(&self, app: &AppHandle) -> AppsState {
-        if self.enabled.load(Ordering::Relaxed) { model::state(&saved(app)) } else { AppsState::default() }
+        if !self.enabled.load(Ordering::Relaxed) {
+            return AppsState::default();
+        }
+        let settings = settings_of(app);
+        let state = model::state(&settings.effective());
+        if settings.real_icons { self.with_icons(state) } else { state }
+    }
+
+    /// Adds the programs' own icons, reading from Windows only those not seen yet.
+    fn with_icons(&self, state: AppsState) -> AppsState {
+        let sources: Vec<Option<PathBuf>> = state.apps.iter().map(icon_source).collect();
+        let missing: Vec<PathBuf> = {
+            let cache = lock(&self.icons);
+            let mut wanted: Vec<PathBuf> = sources.iter().flatten().filter(|p| !cache.contains_key(*p)).cloned().collect();
+            wanted.sort();
+            wanted.dedup();
+            wanted
+        };
+        let read = icons::file_icons(missing);
+        let mut cache = lock(&self.icons);
+        cache.extend(read);
+        let apps = state
+            .apps
+            .into_iter()
+            .zip(sources)
+            .map(|(view, source)| AppView { icon: source.and_then(|p| cache.get(&p).cloned().flatten()), ..view })
+            .collect();
+        AppsState { apps, ..state }
     }
 
     fn publish(&self, app: &AppHandle) -> AppsState {
@@ -227,6 +275,29 @@ impl IslandModule for ShortcutsModule {
 
     fn stop(&self) {
         self.store.enabled.store(false, Ordering::Relaxed);
+    }
+
+    fn settings_section(&self) -> Option<Section> {
+        Some(Section {
+            id: MODULE_ID.into(),
+            label: "Apps".into(),
+            icon: "layout-grid".into(),
+            fields: vec![
+                field("Grille", "columns", "Tuiles par ligne", range(4.0, 8.0, 1.0, ""), json!(6)),
+                field("Grille", "showLabels", "Noms sous les tuiles", FieldKind::Toggle, json!(true)),
+                field("Grille", model::REAL_ICONS_KEY, "Utiliser les vraies icônes", FieldKind::Toggle, json!(false)).help(
+                    "Montre l'icône Windows des programmes et raccourcis épinglés, et celle de VS Code. Les sites et les liens d'apps gardent leur pastille.",
+                ),
+            ],
+        })
+    }
+
+    /// "Real icons" switched: read them again, so a changed program icon shows up too.
+    fn settings_changed(&self, app: &AppHandle) {
+        lock(&self.store.icons).clear();
+        if self.store.enabled.load(Ordering::Relaxed) {
+            self.store.publish(app);
+        }
     }
 
     fn deactivate(&self, app: &AppHandle) -> Result<(), String> {

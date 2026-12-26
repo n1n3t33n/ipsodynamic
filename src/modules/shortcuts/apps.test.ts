@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { appsPanelHeight, COLUMNS, errorMessage, keyboardShift, monogram, moveId, nearestSlot, tileHue } from "./apps";
+import { appsPanelHeight, DEFAULT_LAYOUT, errorMessage, keyboardShift, monogram, moveId, nearestSlot, tileHue } from "./apps";
 
 describe("apps panel height", () => {
   it("grows one row per group of six tiles, up to three rows", () => {
-    expect(appsPanelHeight(1, "grid")).toBe(appsPanelHeight(COLUMNS, "grid"));
-    expect(appsPanelHeight(COLUMNS + 1, "grid")).toBeGreaterThan(appsPanelHeight(COLUMNS, "grid"));
-    expect(appsPanelHeight(COLUMNS * 5, "grid")).toBe(appsPanelHeight(COLUMNS * 3, "grid"));
+    expect(appsPanelHeight(1, "grid")).toBe(appsPanelHeight(DEFAULT_LAYOUT.columns, "grid"));
+    expect(appsPanelHeight(DEFAULT_LAYOUT.columns + 1, "grid")).toBeGreaterThan(appsPanelHeight(DEFAULT_LAYOUT.columns, "grid"));
+    expect(appsPanelHeight(DEFAULT_LAYOUT.columns * 5, "grid")).toBe(appsPanelHeight(DEFAULT_LAYOUT.columns * 3, "grid"));
   });
 
   it("keeps room for the empty state and the add view", () => {
@@ -42,8 +42,8 @@ describe("nearestSlot", () => {
 describe("keyboardShift", () => {
   it("moves sideways or by a row with Alt + arrows only", () => {
     expect(keyboardShift("ArrowLeft", true)).toBe(-1);
-    expect(keyboardShift("ArrowDown", true)).toBe(COLUMNS);
-    expect(keyboardShift("ArrowUp", true)).toBe(-COLUMNS);
+    expect(keyboardShift("ArrowDown", true)).toBe(DEFAULT_LAYOUT.columns);
+    expect(keyboardShift("ArrowUp", true)).toBe(-DEFAULT_LAYOUT.columns);
     expect(keyboardShift("ArrowLeft", false)).toBeNull();
     expect(keyboardShift("Enter", true)).toBeNull();
   });
@@ -71,5 +71,14 @@ describe("errorMessage", () => {
     expect(errorMessage("fichier introuvable")).toBe("Impossible d'ouvrir : fichier introuvable");
     expect(errorMessage(new Error("x"), "Pas épinglé")).toBe("Pas épinglé : x");
     expect(errorMessage(42)).toBe("Impossible d'ouvrir");
+  });
+});
+
+describe("grid layout", () => {
+  it("is shorter without the names and follows the column count", () => {
+    const bare = { columns: 6, showLabels: false };
+    expect(appsPanelHeight(6, "grid", bare)).toBeLessThan(appsPanelHeight(6, "grid", DEFAULT_LAYOUT));
+    expect(appsPanelHeight(8, "grid", { columns: 8, showLabels: true })).toBe(appsPanelHeight(6, "grid", DEFAULT_LAYOUT));
+    expect(keyboardShift("ArrowDown", true, 8)).toBe(8);
   });
 });

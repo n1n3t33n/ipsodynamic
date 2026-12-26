@@ -81,7 +81,9 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     les outils intégrés (VS Code, terminal). « Ajouter » propose des suggestions et un champ nom + cible ;
     déposer un `.exe`, `.lnk` ou `.url` sur l'île pendant que l'onglet Apps est ouvert l'épingle (sinon
     le fichier va sur l'Étagère). Glisser une tuile la range (ou Alt + flèches), la croix la retire,
-    « Rétablir » remet les tuiles de départ. Aucun dossier n'est listé ni ouvert ; les cibles dangereuses
+    « Rétablir » remet les tuiles de départ. Réglages › Apps : nombre de tuiles par ligne (4 à 8), noms
+    sous les tuiles, et « Utiliser les vraies icônes » (désactivé par défaut) qui demande à Windows l'icône
+    des programmes et raccourcis épinglés et de VS Code ; elle reste en mémoire, rien n'est enregistré. Aucun dossier n'est listé ni ouvert ; les cibles dangereuses
     (`file:`, `javascript:`, `shell:`…) sont refusées.
   - Plusieurs modules actifs : l'île montre d'abord le plus important (Claude qui attend ton accord >
     musique en cours > Claude au travail > musique en pause), et les empile quand elle est ouverte.

@@ -95,3 +95,31 @@ fn looks_for_vs_code_in_the_usual_places() {
     assert_eq!(found[1], PathBuf::from("D:/Tools/VSCode").join("Code.exe"));
     assert_eq!(found.len(), 2);
 }
+
+#[test]
+fn options_are_read_apart_from_the_list() {
+    let saved = json!({ "realIcons": true, "apps": "not a list" });
+    let settings = AppsSettings::from_value(Some(&saved));
+    assert!(settings.real_icons, "a broken list does not hide the option");
+    assert_eq!(settings.effective(), default_apps());
+    assert!(!AppsSettings::from_value(Some(&json!({ "realIcons": "yes" }))).real_icons);
+}
+
+#[test]
+fn saving_the_list_keeps_the_other_settings() {
+    let stored = json!({ "realIcons": true, "columns": 7, "apps": [] });
+    let apps = default_apps();
+    let next = with_apps(Some(&stored), &apps);
+    assert_eq!(next["realIcons"], json!(true));
+    assert_eq!(next["columns"], json!(7));
+    assert_eq!(AppsSettings::from_value(Some(&next)).effective(), apps);
+    assert!(with_apps(Some(&json!("garbage")), &[])["apps"].as_array().is_some_and(Vec::is_empty));
+}
+
+#[test]
+fn tiles_carry_no_icon_until_one_is_read() {
+    let views = state(&default_apps()).apps;
+    assert!(views.iter().all(|v| v.icon.is_none()));
+    let json = serde_json::to_value(&views[0]).unwrap();
+    assert!(json.get("icon").is_none(), "absent, not null");
+}

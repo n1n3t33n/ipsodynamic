@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ICON_SM, ICON_STROKE } from "../../shell/icons";
-import { keyboardShift, monogram, moveId, tileHue } from "./apps";
+import { keyboardShift, monogram, moveId, tileHue, tileRowPx, type AppsLayout } from "./apps";
 import { useAddForm, useTileDrag, type AppsController } from "./useApps";
 import type { AppPreset, PinnedApp, TargetKind } from "./types";
 import "./apps.css";
@@ -41,7 +41,23 @@ const iconProps = { size: ICON_SM, strokeWidth: ICON_STROKE, "aria-hidden": true
 
 const stop = (event: MouseEvent) => event.stopPropagation(); // clicks must not close the island
 
-function Glyph({ target, label, kind, small = false }: { target: string; label: string; kind: TargetKind; small?: boolean }) {
+interface GlyphProps {
+  target: string;
+  label: string;
+  kind: TargetKind;
+  /** The program's own icon, when "real icons" is on. */
+  icon?: string;
+  small?: boolean;
+}
+
+function Glyph({ target, label, kind, icon, small = false }: GlyphProps) {
+  if (icon) {
+    return (
+      <span className="apps-glyph apps-glyph--real" aria-hidden>
+        <img src={icon} alt="" draggable={false} />
+      </span>
+    );
+  }
   const Icon = GLYPHS[target.toLowerCase()];
   const Badge = Icon ? undefined : KIND_BADGE[kind];
   return (
@@ -57,7 +73,7 @@ function Glyph({ target, label, kind, small = false }: { target: string; label: 
 }
 
 /** The Apps page: a grid of pinned tiles, or the "Ajouter" view. */
-export function AppsPanel({ apps }: { apps: AppsController }) {
+export function AppsPanel({ apps, layout }: { apps: AppsController; layout: AppsLayout }) {
   const adding = apps.view === "add";
   const hint = apps.error ?? (adding ? "Ajouter une app" : "Glissez pour ranger · déposez un fichier pour l'épingler");
   return (
@@ -90,7 +106,7 @@ export function AppsPanel({ apps }: { apps: AppsController }) {
           exit={{ opacity: 0, y: -6 }}
           transition={VIEW_SWAP}
         >
-          {adding ? <AddView apps={apps} /> : <Grid apps={apps} />}
+          {adding ? <AddView apps={apps} /> : <Grid apps={apps} layout={layout} />}
         </motion.div>
       </AnimatePresence>
       <AnimatePresence>
@@ -105,7 +121,7 @@ export function AppsPanel({ apps }: { apps: AppsController }) {
   );
 }
 
-function Grid({ apps }: { apps: AppsController }) {
+function Grid({ apps, layout }: { apps: AppsController; layout: AppsLayout }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const ids = apps.state.apps.map((a) => a.id);
   const drag = useTileDrag(ids, apps.reorder);
@@ -124,7 +140,7 @@ function Grid({ apps }: { apps: AppsController }) {
   }
 
   const shift = (app: PinnedApp, event: KeyboardEvent) => {
-    const by = keyboardShift(event.key, event.altKey);
+    const by = keyboardShift(event.key, event.altKey, layout.columns);
     if (by === null) return;
     event.preventDefault();
     event.stopPropagation();
@@ -133,7 +149,12 @@ function Grid({ apps }: { apps: AppsController }) {
   };
 
   return (
-    <ul ref={gridRef} className="apps__grid" onWheel={(e) => e.stopPropagation()}>
+    <ul
+      ref={gridRef}
+      className={`apps__grid${layout.showLabels ? "" : " apps__grid--bare"}`}
+      style={{ "--apps-columns": layout.columns, "--apps-row": `${tileRowPx(layout)}px` } as CSSProperties}
+      onWheel={(e) => e.stopPropagation()}
+    >
       <AnimatePresence initial={false}>
         {shown.map((app) => (
           <motion.li
@@ -161,9 +182,9 @@ function Grid({ apps }: { apps: AppsController }) {
               onKeyDown={(e) => shift(app, e)}
               title={`${app.label} — ${app.target}`}
               aria-label={`Ouvrir ${app.label}`}
-              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+              aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"
             >
-              <Glyph target={app.target} label={app.label} kind={app.kind} />
+              <Glyph target={app.target} label={app.label} kind={app.kind} icon={app.icon} />
               <span className="apps-tile__label">{app.label}</span>
             </button>
             <button type="button" className="apps-tile__remove" onClick={() => apps.remove(app.id)} aria-label={`Retirer ${app.label}`} title="Retirer">

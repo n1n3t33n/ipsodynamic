@@ -1815,6 +1815,7 @@ dependencies = [
  "clipboard-win",
  "drag",
  "getrandom 0.3.4",
+ "png",
  "serde",
  "serde_json",
  "tauri",

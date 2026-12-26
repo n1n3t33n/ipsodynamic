@@ -135,8 +135,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   de l'icône), section Notifications (niveau de détail) ; les modules peuvent réagir à leurs réglages
 - [x] Apps épinglées à la place des dossiers de projets : grille, suggestions, ajout, dépôt de fichier,
   rangement à la souris ou au clavier, retours visuels au lancement
-- [ ] Réglages restants dans la fenêtre : applis suivies (notifications) ; icônes réelles des apps (fonction
-  native Windows, à valider)
+- [x] Option « Utiliser les vraies icônes » (désactivée par défaut) : icône Windows des programmes épinglés
+- [ ] Réglages restants dans la fenêtre : applis suivies (notifications)
 - [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
 - [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
 

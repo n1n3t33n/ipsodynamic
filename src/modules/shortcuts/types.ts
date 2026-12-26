@@ -7,6 +7,8 @@ export interface PinnedApp {
   label: string;
   target: string;
   kind: TargetKind;
+  /** `data:image/png` of the program's own icon (option "Utiliser les vraies icônes"). */
+  icon?: string;
 }
 
 /** Mirrors `PresetView`: a ready-made tile offered by the "Ajouter" view. */

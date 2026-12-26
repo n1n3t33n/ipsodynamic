@@ -40,17 +40,28 @@ pub enum TargetKind {
     File,
 }
 
+/// Key of the pinned list in the module's settings object; the other keys are the options
+/// of the settings window (`REAL_ICONS_KEY`...), saved next to it.
+pub const APPS_KEY: &str = "apps";
+pub const REAL_ICONS_KEY: &str = "realIcons";
+
 /// Saved under the module's settings; `apps` absent = never edited, the defaults apply.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AppsSettings {
     pub apps: Option<Vec<PinnedApp>>,
+    /// Show the Windows icon of pinned programs (off by default).
+    pub real_icons: bool,
 }
 
 impl AppsSettings {
-    /// Anything unreadable (including the former project-folder settings) gives the defaults.
+    /// Each key is read on its own, so one bad value never loses the rest. Anything
+    /// unreadable (including the former project-folder settings) gives the defaults.
     pub fn from_value(value: Option<&Value>) -> Self {
-        value.and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default()
+        let get = |key: &str| value.and_then(|v| v.get(key));
+        Self {
+            apps: get(APPS_KEY).and_then(|v| serde_json::from_value(v.clone()).ok()),
+            real_icons: get(REAL_ICONS_KEY).and_then(Value::as_bool).unwrap_or(false),
+        }
     }
 
     /// The saved list, keeping only entries that are still valid.
@@ -209,6 +220,13 @@ pub fn internet_shortcut_url(content: &str) -> Option<String> {
         .filter(|url| !url.is_empty())
 }
 
+/// The module's settings object with the pinned list replaced and every other key kept.
+pub fn with_apps(stored: Option<&Value>, apps: &[PinnedApp]) -> Value {
+    let mut object = stored.and_then(Value::as_object).cloned().unwrap_or_default();
+    object.insert(APPS_KEY.to_owned(), serde_json::to_value(apps).unwrap_or_default());
+    Value::Object(object)
+}
+
 /// What the UI receives for each tile.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -217,6 +235,9 @@ pub struct AppView {
     pub label: String,
     pub target: String,
     pub kind: TargetKind,
+    /// `data:image/png` of the program's own icon, when "real icons" is on and one was found.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -240,7 +261,7 @@ pub struct AppsState {
 pub fn state(apps: &[PinnedApp]) -> AppsState {
     let views = apps
         .iter()
-        .filter_map(|a| classify(&a.target).ok().map(|kind| AppView { id: a.id.clone(), label: a.label.clone(), target: a.target.clone(), kind }))
+        .filter_map(|a| classify(&a.target).ok().map(|kind| AppView { id: a.id.clone(), label: a.label.clone(), target: a.target.clone(), kind, icon: None }))
         .collect();
     let presets = PRESETS
         .iter()

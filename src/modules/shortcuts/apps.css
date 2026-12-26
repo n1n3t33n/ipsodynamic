@@ -72,8 +72,8 @@
 
 .apps__grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 62px;
+  grid-template-columns: repeat(var(--apps-columns, 6), minmax(0, 1fr));
+  grid-auto-rows: var(--apps-row, 62px);
   gap: 4px;
   max-height: 100%;
   margin: 0;
@@ -124,6 +124,14 @@
   transition: color 160ms ease;
 }
 
+.apps__grid--bare .apps-tile__label {
+  display: none;
+}
+
+.apps__grid--bare .apps-tile__remove {
+  top: 0;
+}
+
 /* Glyph: a squircle lit from the top, tinted by the tile's hue. */
 
 .apps-glyph {
@@ -142,6 +150,26 @@
     0 6px 14px -8px oklch(0.4 0.15 var(--hue) / 0.9);
   color: #fff;
   transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms ease;
+}
+
+/* The program's own icon: no tile behind it, a soft shadow under it. */
+.apps-glyph--real {
+  background: none;
+  box-shadow: none;
+}
+
+.apps-glyph--real img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.35));
+  pointer-events: none;
+}
+
+.apps-tile--launched .apps-glyph.apps-glyph--real {
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 .apps-glyph__letters {
