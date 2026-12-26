@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
  * Tabs of the open island. "overview" (clock) and "media" share the first slot by default:
  * the music takes the overview's place while it plays.
  */
-export type TabId = "overview" | "media" | "system" | "drop" | "apps" | "agents";
+export type TabId = "overview" | "media" | "system" | "drop" | "timers" | "apps" | "agents";
 
 /** Where a content lives: a tab, or the notifications list opened from the bar's bell. */
 export type Placement = TabId | "notifications";
 
 /** Kinds of badge the user can hide from the closed island (settings section "compact"). */
-export type PillItem = "time" | "media" | "notifications" | "system" | "agents";
+export type PillItem = "time" | "media" | "notifications" | "system" | "timers" | "agents";
 
 /** What a module contributes to the island. Modules never touch the shell directly. */
 export interface IslandContent {

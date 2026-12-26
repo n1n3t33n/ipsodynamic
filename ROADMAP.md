@@ -112,7 +112,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 ### Phase 8 — Tes adaptations (en continu)
 - [x] Raccourcis vers tes outils (VS Code, terminal, projets dans `school\VS_CODE`) : un clic sur un
   projet l'ouvre dans VS Code ; dossier racine réglable dans `config.json` (`moduleSettings.shortcuts.roots`)
-- [ ] Minuteur Pomodoro
+- [x] Minuteurs (onglet Minuteurs) : minuteurs rapides 1/5/15/25 min ou durée au choix, cycle Pomodoro
+  travail → pause enchaînée, +1 min, pause/reprise, chronomètre au dixième, carillon et alerte sur l'île fermée
 - [ ] Rappels
 - [x] Thème, couleurs, polices : 4 matières (dont verre simulé), 6 accents (dont couleur de la
   pochette), police Inter, icônes Lucide à la place des emojis, morphose de l'île par ressorts

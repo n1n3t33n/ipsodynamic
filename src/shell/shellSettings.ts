@@ -80,6 +80,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showVisualizer: true,
     showNotifications: true,
     showSystem: true,
+    showTimers: true,
     showAgents: true,
   },
   tabs: {
@@ -93,6 +94,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     wheelSwitch: true,
     showSystem: true,
     showDrop: true,
+    showTimers: true,
     showApps: true,
     showAgents: true,
     showInbox: true,

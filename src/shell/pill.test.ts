@@ -8,6 +8,7 @@ const ALL_ON: PillSettings = {
   showVisualizer: true,
   showNotifications: true,
   showSystem: true,
+  showTimers: true,
   showAgents: true,
 };
 

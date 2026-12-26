@@ -10,6 +10,7 @@ import {
   Music2,
   Settings2,
   SlidersHorizontal,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
 import { motion, type Transition } from "motion/react";
@@ -23,6 +24,7 @@ export const TAB_META: Record<TabId, { label: string; icon: LucideIcon }> = {
   media: { label: "Média", icon: Music2 },
   system: { label: "Système", icon: SlidersHorizontal },
   drop: { label: "Dépôt", icon: FolderDown },
+  timers: { label: "Minuteurs", icon: Timer },
   apps: { label: "Apps", icon: LayoutGrid },
   agents: { label: "Agents", icon: Bot },
 };

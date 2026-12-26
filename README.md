@@ -76,6 +76,12 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     s'affiche : app, titre et début du texte, app et titre, ou nom de l'app seulement. Lecture seule : rien n'est supprimé ni modifié côté
     Windows, rien n'est enregistré sur le disque à part tes choix. Si les notifications sont désactivées
     dans Paramètres › Système › Notifications, Windows n'en produit plus et l'île n'a rien à montrer.
+  - **Minuteurs** (onglet Minuteurs, module à activer dans le menu de l'icône) : minuteurs rapides
+    (1, 5, 15, 25 min) ou durée choisie avec « - / + », cycle Pomodoro (travail puis pause enchaînée
+    toute seule), +1 min, pause, remise à zéro, et un chronomètre. L'île fermée montre le temps restant du
+    prochain minuteur ; à la fin, un carillon sonne et l'île affiche une alerte. Réglages › Minuteurs :
+    durées du Pomodoro, durée proposée, carillon et son volume, durée de l'alerte. Tout reste dans la
+    fenêtre de l'île : rien n'est enregistré, et les minuteurs s'arrêtent si le module est désactivé.
   - **Apps épinglées** (onglet Apps) : une grille de 18 tuiles au plus. Une tuile ouvre une adresse web,
     un lien d'app Windows (`ms-settings:`, `spotify:`…), un programme ou un raccourci que tu as choisi, ou
     les outils intégrés (VS Code, terminal). « Ajouter » propose des suggestions et un champ nom + cible ;

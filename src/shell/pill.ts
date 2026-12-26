@@ -7,6 +7,7 @@ export interface PillSettings {
   showVisualizer: boolean;
   showNotifications: boolean;
   showSystem: boolean;
+  showTimers: boolean;
   showAgents: boolean;
 }
 
@@ -15,6 +16,7 @@ const SHOW_KEY: Record<PillItem, keyof PillSettings> = {
   media: "showMedia",
   notifications: "showNotifications",
   system: "showSystem",
+  timers: "showTimers",
   agents: "showAgents",
 };
 

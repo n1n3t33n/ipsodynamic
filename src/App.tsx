@@ -7,6 +7,7 @@ import { useNotificationsContent } from "./modules/notifications/content";
 import { useShelfContent } from "./modules/shelf/content";
 import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
+import { useTimersContent } from "./modules/timers/content";
 import { MotionConfig } from "motion/react";
 import { openSettings } from "./core/settings/ipc";
 import { controlMedia } from "./modules/media/ipc";
@@ -40,6 +41,7 @@ export default function App() {
   const { ref, mode, onClick } = useIsland(settings.behavior, settings.position.edge);
   const targets: GestureTargets = { island: onClick, playPause, stepVolume };
   const gestures = usePillGestures(mode, settings.behavior, targets);
+  const enabledModules = useEnabledModules();
   const modules = [
     useMediaContent({ bars: settings.compact.showVisualizer }),
     useLyricsContent(),
@@ -48,11 +50,11 @@ export default function App() {
     useNotificationsContent(),
     useClipboardContent(),
     useSystemContent(),
+    useTimersContent(enabledModules.timers === true),
     useShortcutsContent(),
     useClockContent(),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
-  const enabledModules = useEnabledModules();
   const pill = pillContent(contents, settings.compact);
   const cover = coverBackdrop(useMediaSettings(), contents.some((c) => c.id === "media"));
   const tabs = useTabs(contents, enabledModules, settings.tabs, mode, pill);

@@ -152,6 +152,7 @@ fn compact() -> Section {
                 .when("showMedia", json!(true)),
             item("showNotifications", "Nouvelles notifications").help("Aperçu de la notification qui vient d'arriver."),
             item("showSystem", "Volume et luminosité").help("Le niveau quand vous le changez."),
+            item("showTimers", "Minuteurs").help("Le temps restant du minuteur en cours, puis l'alerte quand il se termine."),
             item("showAgents", "Agents").help("L'état des agents en cours."),
         ],
     }
@@ -204,13 +205,21 @@ fn tabs() -> Section {
                 "Ordre",
                 "order",
                 "Ordre des onglets",
-                order(&[("lead", "Aperçu / Média"), ("system", "Système"), ("drop", "Dépôt"), ("apps", "Apps"), ("agents", "Agents")]),
-                json!(["lead", "system", "drop", "apps", "agents"]),
+                order(&[
+                    ("lead", "Aperçu / Média"),
+                    ("system", "Système"),
+                    ("drop", "Dépôt"),
+                    ("timers", "Minuteurs"),
+                    ("apps", "Apps"),
+                    ("agents", "Agents"),
+                ]),
+                json!(["lead", "system", "drop", "timers", "apps", "agents"]),
             )
             .help("De gauche à droite dans la barre.")
             .when("enabled", on()),
             field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showTimers", "Minuteurs", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showApps", "Apps", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showInbox", "Bouton des notifications", FieldKind::Toggle, json!(true))

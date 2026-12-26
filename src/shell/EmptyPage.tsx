@@ -9,6 +9,7 @@ const EMPTY_TEXT: Record<Placement, string> = {
   media: "Rien en lecture.",
   system: "Les informations système arrivent.",
   drop: "Glissez des fichiers sur l'île pour les garder sous la main.",
+  timers: "Aucun minuteur en cours.",
   apps: "Aucune app épinglée pour l'instant.",
   agents: "Aucun agent en cours.",
   notifications: "Aucune notification.",
