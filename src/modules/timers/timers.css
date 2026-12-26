@@ -186,12 +186,9 @@
 .timers-list {
   display: grid;
   gap: 6px;
-  max-height: 168px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
-  scrollbar-width: none;
 }
 
 .timers-card {

@@ -19,7 +19,6 @@ const MIN_TILE_PX = 92;
 export const MIXER_ROW_PX = 36;
 const MIXER_GAP_PX = 2;
 /** More apps than this scroll inside the mixer, the island stays a sensible height. */
-const MIXER_VISIBLE_ROWS = 5;
 export const MIXER_EMPTY_PX = 44;
 const OUTPUT_ROW_PX = 36;
 const OUTPUT_GAP_PX = 2;
@@ -68,11 +67,6 @@ export function mixerApps(apps: readonly AppAudio[], silent: boolean): AppAudio[
   return silent ? [...apps] : apps.filter((a) => a.active);
 }
 
-/** Visible mixer rows: more scroll inside the mixer. */
-function mixerRows(count: number): number {
-  return Math.min(count, MIXER_VISIBLE_ROWS);
-}
-
 /** The views the switch offers (the hardware view is always there). */
 export function availableViews(settings: SystemSettings): SystemView[] {
   const views: SystemView[] = ["hardware"];
@@ -102,7 +96,7 @@ export function systemLayout(
     return { view, header, sliders: [], tiles: [], columns: 1, height: top + body };
   }
   if (view === "mixer") {
-    const rows = mixerRows(counts.mixer);
+    const rows = counts.mixer;
     const body = rows === 0 ? MIXER_EMPTY_PX : block(rows, MIXER_ROW_PX, MIXER_GAP_PX);
     return { view, header, sliders: [], tiles: [], columns: 1, height: top + body };
   }

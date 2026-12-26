@@ -162,11 +162,16 @@ body {
   justify-content: safe center;
   gap: 14px;
   height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
+/* Grows with its content (min-height = the module's own size); a single stretched row lets
+   panels that fill their box (height: 100%) keep doing so. */
 .island__section {
+  display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
   min-width: 0;
 }
 

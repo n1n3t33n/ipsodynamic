@@ -1,4 +1,4 @@
-import { useMemo, type MouseEvent } from "react";
+import { useMemo, useRef, type MouseEvent } from "react";
 import { Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ICON_SM, ICON_STROKE } from "../../shell/icons";
@@ -17,6 +17,7 @@ import {
 } from "./lyrics";
 import type { LyricLine, LyricsSettings } from "./types";
 import { useLyricIndex } from "./useLyricIndex";
+import { usePlainFollow } from "./usePlainFollow";
 import "./lyrics.css";
 
 /** Cross-fade of a row: long enough to read as one gesture, settled (no bounce). */
@@ -39,11 +40,7 @@ export function LyricsPanel({ view, state, settings, onSearch }: PanelProps) {
     case "synced":
       return <SyncedLyrics lines={view.lines} state={state} settings={settings} />;
     case "plain":
-      return (
-        <div className="lyrics lyrics--plain" tabIndex={0} aria-label="Paroles">
-          {view.lines.map((line, i) => (line ? <p key={i}>{line}</p> : <br key={i} />))}
-        </div>
-      );
+      return <PlainLyrics lines={view.lines} state={state} />;
     case "note":
       return (
         <div className="lyrics lyrics--note">
@@ -52,6 +49,17 @@ export function LyricsPanel({ view, state, settings, onSearch }: PanelProps) {
         </div>
       );
   }
+}
+
+/** Unsynced text: it follows the track by itself, no scrollbar. */
+function PlainLyrics({ lines, state }: { lines: readonly string[]; state: MediaState }) {
+  const box = useRef<HTMLDivElement>(null);
+  usePlainFollow(box, state);
+  return (
+    <div ref={box} className="lyrics lyrics--plain" aria-label="Paroles">
+      {lines.map((line, i) => (line ? <p key={i}>{line}</p> : <br key={i} />))}
+    </div>
+  );
 }
 
 function SearchButton({ onSearch }: { onSearch: () => void }) {

@@ -143,13 +143,12 @@ const ROW_GAP_PX = 8;
 const CONTROLS_PX = 30;
 const CARD_PX = 52;
 const CARD_GAP_PX = 6;
-const VISIBLE_CARDS = 3;
 const STOPWATCH_PX = 76;
 
 /** Height of the tab's page, for the island's size animation. */
 export function timersPanelHeight(view: TimersView, timerCount: number): number {
   if (view === "stopwatch") return HEADER_PX + ROW_GAP_PX + STOPWATCH_PX;
-  const cards = Math.min(VISIBLE_CARDS, timerCount);
+  const cards = timerCount;
   const list = cards === 0 ? 0 : ROW_GAP_PX + cards * CARD_PX + (cards - 1) * CARD_GAP_PX;
   return HEADER_PX + ROW_GAP_PX + CONTROLS_PX + list;
 }

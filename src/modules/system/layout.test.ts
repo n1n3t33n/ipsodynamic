@@ -49,7 +49,8 @@ describe("system tab size", () => {
   it("sizes the mixer to its apps, five at most", () => {
     expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 0, outputs: 1 }, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + MIXER_EMPTY_PX);
     expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 2, outputs: 1 }, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + 2 * MIXER_ROW_PX + 2);
-    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 9, outputs: 1 }, 480).height).toBe(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 5, outputs: 1 }, 480).height);
+    // Every app gets its row: no scrolling inside the mixer.
+    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 9, outputs: 1 }, 480).height).toBeGreaterThan(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 5, outputs: 1 }, 480).height);
   });
 
   it("can hide silent apps", () => {

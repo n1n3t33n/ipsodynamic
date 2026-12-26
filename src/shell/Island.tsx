@@ -11,6 +11,7 @@ import { TabBar, tabPanelId } from "./TabBar";
 import { pageContents, TAB_BAR_PX, type TabSettings } from "./tabs";
 import type { TabsController } from "./useTabs";
 import type { PillHandlers } from "./usePillGestures";
+import { useSectionHeights } from "./useSectionHeights";
 import "./island.css";
 
 /** Blurred cover behind the open island (set by the media module). */
@@ -55,7 +56,8 @@ export function Island(props: IslandProps) {
   const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
-  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top && indicators.length === 0);
+  const sections = useSectionHeights();
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0, sections.heights), geometry, !top && indicators.length === 0);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
@@ -166,7 +168,7 @@ export function Island(props: IslandProps) {
                 >
                   {shown.length > 0 ? (
                     shown.map((c, index) => (
-                      <motion.section key={c.id} className="island__section" style={{ height: c.panelHeight }} variants={panel} custom={index}>
+                      <motion.section key={c.id} ref={sections.measure(c.id)} className="island__section" style={{ minHeight: c.panelHeight }} variants={panel} custom={index}>
                         {c.panel}
                       </motion.section>
                     ))

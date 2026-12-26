@@ -60,24 +60,23 @@
   color: var(--status-danger);
 }
 
+/* Tiles wrap onto new rows: the island grows instead of scrolling. */
 .shelf-tiles {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 8px;
   margin: 0;
-  padding: 0 0 2px;
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .shelf-tile {
   position: relative;
   display: grid;
-  flex: none;
   justify-items: center;
   align-content: center;
   gap: 4px;
-  width: 72px;
+  min-width: 0;
   height: 56px;
   border-radius: 10px;
   background: var(--fill-1);

@@ -119,9 +119,9 @@ describe("custom duration", () => {
 });
 
 describe("panel height", () => {
-  it("grows with the timers up to three cards", () => {
+  it("grows with every timer: no scrolling inside the list", () => {
     expect(timersPanelHeight("timers", 1)).toBeGreaterThan(timersPanelHeight("timers", 0));
-    expect(timersPanelHeight("timers", 6)).toBe(timersPanelHeight("timers", 3));
+    expect(timersPanelHeight("timers", 6)).toBeGreaterThan(timersPanelHeight("timers", 3));
     expect(timersPanelHeight("stopwatch", 5)).toBe(timersPanelHeight("stopwatch", 0));
   });
 });

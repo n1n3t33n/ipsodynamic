@@ -151,14 +151,15 @@
   }
 }
 
-/* Unsynced text: a short scrollable column, focusable for the keyboard. */
+/* Unsynced text: a short column that glides with the track (usePlainFollow), no scrollbar. */
 .lyrics--plain {
-  overflow-y: auto;
+  /* No intrinsic height: the text never stretches the island, it glides inside its box. */
+  contain: size;
+  overflow: hidden;
   padding: 2px 8px;
   font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--fg-muted);
-  scrollbar-width: thin;
 }
 
 .lyrics--plain p {

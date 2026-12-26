@@ -20,7 +20,7 @@ export interface IslandContent {
   /** Short live content for the compact island; null = nothing to show there right now. */
   badge: ReactNode | null;
   panel: ReactNode;
-  /** Height of `panel` in px, so the island can animate to the right size. */
+  /** Minimum height of `panel` in px; the island then follows the height it really takes. */
   panelHeight: number;
   /** The tab (or the notifications list) that shows this content. */
   tab: Placement;
@@ -37,8 +37,8 @@ export interface IslandContent {
 const PANEL_GAP_PX = 14;
 const PANEL_PADDING_PX = 22;
 export const MIN_EXPANDED_HEIGHT_PX = 110;
-/** Must stay below the window height (tauri.conf.json); taller content scrolls. */
-export const MAX_EXPANDED_HEIGHT_PX = 440;
+/** Must stay below the window height (tauri.conf.json, minus the edge gap). */
+export const MAX_EXPANDED_HEIGHT_PX = 660;
 
 /** Most important first; ties keep the given order. Returns a new array. */
 export function orderContents(contents: readonly IslandContent[]): IslandContent[] {
@@ -54,9 +54,9 @@ export function badgeContent(ordered: readonly IslandContent[]): IslandContent |
 }
 
 /** Expanded island height for the stacked panels, plus `chromePx` (e.g. the tab bar). */
-export function expandedHeight(contents: readonly IslandContent[], chromePx = 0): number {
+export function expandedHeight(contents: readonly IslandContent[], chromePx = 0, measured: Readonly<Record<string, number>> = {}): number {
   if (contents.length === 0) return Math.min(MAX_EXPANDED_HEIGHT_PX, MIN_EXPANDED_HEIGHT_PX + chromePx);
-  const panels = contents.reduce((sum, c) => sum + c.panelHeight, 0);
+  const panels = contents.reduce((sum, c) => sum + Math.max(c.panelHeight, measured[c.id] ?? 0), 0);
   const gaps = PANEL_GAP_PX * (contents.length - 1);
   const natural = panels + gaps + PANEL_PADDING_PX * 2 + chromePx;
   return Math.min(MAX_EXPANDED_HEIGHT_PX, Math.max(MIN_EXPANDED_HEIGHT_PX, natural));
