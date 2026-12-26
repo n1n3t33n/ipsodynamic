@@ -45,11 +45,14 @@ describe("lyrics settings and views", () => {
       lines: "one",
       offsetMs: 3000,
       plain: true,
+      searchLink: true,
     });
   });
 
-  it("takes no space when nothing was found", () => {
-    expect(lyricsView({ kind: "ready", lyrics: { kind: "missing" } }, DEFAULT_LYRICS_SETTINGS)).toBeNull();
+  it("offers a search when nothing was found, else takes no space", () => {
+    const missing: LyricsStatus = { kind: "ready", lyrics: { kind: "missing" } };
+    expect(lyricsView(missing, DEFAULT_LYRICS_SETTINGS)).toEqual({ kind: "note", text: "Pas de paroles trouvées", search: true });
+    expect(lyricsView(missing, { ...DEFAULT_LYRICS_SETTINGS, searchLink: false })).toBeNull();
     expect(lyricsView({ kind: "loading" }, DEFAULT_LYRICS_SETTINGS)?.kind).toBe("note");
   });
 

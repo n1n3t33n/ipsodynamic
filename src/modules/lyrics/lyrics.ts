@@ -4,7 +4,7 @@ import type { LyricLine, LyricsSettings, LyricsStatus } from "./types";
 
 /** Section of the media module's settings (`modules::media::settings_section`). */
 const SECTION = "media";
-export const DEFAULT_LYRICS_SETTINGS: LyricsSettings = { enabled: true, lines: "three", offsetMs: 0, plain: true };
+export const DEFAULT_LYRICS_SETTINGS: LyricsSettings = { enabled: true, lines: "three", offsetMs: 0, plain: true, searchLink: true };
 const MAX_OFFSET_MS = 3000;
 
 export function readLyricsSettings(values: SettingsValues): LyricsSettings {
@@ -16,6 +16,7 @@ export function readLyricsSettings(values: SettingsValues): LyricsSettings {
     lines: raw.lyricsLines === "one" ? "one" : "three",
     offsetMs: typeof offset === "number" && Number.isFinite(offset) ? Math.max(-MAX_OFFSET_MS, Math.min(MAX_OFFSET_MS, offset)) : d.offsetMs,
     plain: typeof raw.lyricsPlain === "boolean" ? raw.lyricsPlain : d.plain,
+    searchLink: typeof raw.lyricsSearchLink === "boolean" ? raw.lyricsSearchLink : d.searchLink,
   };
 }
 
@@ -71,21 +72,23 @@ export const LYRICS_HEIGHT = { three: 78, one: 36, plain: 110, note: 30 } as con
 export type LyricsView =
   | { kind: "synced"; lines: LyricLine[] }
   | { kind: "plain"; lines: string[] }
-  | { kind: "note"; text: string };
+  /** `search`: offer the Genius search button. */
+  | { kind: "note"; text: string; search: boolean };
 
 export function lyricsView(status: LyricsStatus, settings: LyricsSettings): LyricsView | null {
-  if (status.kind === "loading") return { kind: "note", text: "Recherche des paroles…" };
-  if (status.kind === "error") return { kind: "note", text: "Paroles indisponibles pour le moment" };
+  const search = settings.searchLink;
+  if (status.kind === "loading") return { kind: "note", text: "Recherche des paroles…", search: false };
+  if (status.kind === "error") return { kind: "note", text: "Paroles indisponibles pour le moment", search };
   const { lyrics } = status;
   switch (lyrics.kind) {
     case "synced":
       return { kind: "synced", lines: lyrics.lines };
     case "plain":
-      return settings.plain ? { kind: "plain", lines: lyrics.lines } : { kind: "note", text: "Pas de paroles synchronisées" };
+      return settings.plain ? { kind: "plain", lines: lyrics.lines } : { kind: "note", text: "Pas de paroles synchronisées", search };
     case "instrumental":
-      return { kind: "note", text: "Morceau instrumental" };
+      return { kind: "note", text: "Morceau instrumental", search: false };
     case "missing":
-      return null;
+      return search ? { kind: "note", text: "Pas de paroles trouvées", search } : null;
   }
 }
 

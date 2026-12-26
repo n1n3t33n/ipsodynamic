@@ -20,4 +20,6 @@ export interface LyricsSettings {
   lines: "three" | "one";
   offsetMs: number;
   plain: boolean;
+  /** A button opens a Genius search when nothing synced was found. */
+  searchLink: boolean;
 }

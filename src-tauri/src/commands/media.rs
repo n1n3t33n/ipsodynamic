@@ -1,9 +1,10 @@
 use crate::core::state::IslandState;
-use crate::modules::media::lyrics::{Lyrics, LyricsService};
+use crate::modules::media::lyrics::{search_page_url, Lyrics, LyricsService};
 use crate::modules::media::model::{MediaAction, MediaState};
 use crate::modules::media::{lyrics_enabled, MediaRemote};
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
+use tauri_plugin_opener::OpenerExt;
 
 /// Last known media state; None when nothing plays or the module is off.
 #[tauri::command]
@@ -30,4 +31,12 @@ pub async fn get_lyrics(app: AppHandle, title: String, artist: String, duration_
     tauri::async_runtime::spawn_blocking(move || service.lookup(&title, &artist, duration_ms))
         .await
         .map_err(|e| format!("lyrics lookup stopped: {e}"))?
+}
+
+/// Opens a Genius search for the track in the default browser. The address is built here,
+/// so the island can only ever open that one site.
+#[tauri::command]
+pub fn open_lyrics_search(app: AppHandle, title: String, artist: String) -> Result<(), String> {
+    let url = search_page_url(&title, &artist).ok_or("no title to search for")?;
+    app.opener().open_url(url, None::<&str>).map_err(|e| format!("cannot open the browser: {e}"))
 }

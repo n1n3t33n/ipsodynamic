@@ -53,7 +53,8 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     *Paroles synchronisées* (activées par défaut, Réglages › Musique) : cherchées sur
     [LRCLIB](https://lrclib.net) — seuls le titre, l'artiste et la durée y sont envoyés — puis gardées
     sur le PC (dossier cache de l'app, `lyrics.json`). Trois lignes ou une seule, décalage réglable,
-    texte non synchronisé en repli.
+    texte non synchronisé en repli. Si rien n'est trouvé, un bouton ouvre la recherche Genius dans le
+    navigateur (Genius ne propose ni paroles synchronisées ni API de paroles : rien n'y est lu).
   - **Système** : quand le volume ou la luminosité change, l'île affiche un indicateur pendant ~1,6 s.
     Ouverte, elle montre une ligne d'état : volume réglable (curseur + couper le son), luminosité de
     l'écran intégré, batterie, Wi-Fi (le nom du réseau n'apparaît que si Windows l'autorise).

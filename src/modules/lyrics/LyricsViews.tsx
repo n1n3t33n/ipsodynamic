@@ -1,4 +1,7 @@
+import type { MouseEvent } from "react";
+import { Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { ICON_SM, ICON_STROKE } from "../../shell/icons";
 import type { MediaState } from "../media/types";
 import { lyricWindow, type LineRole, type LyricsView, type WindowLine } from "./lyrics";
 import type { LyricLine, LyricsSettings } from "./types";
@@ -14,10 +17,11 @@ interface PanelProps {
   view: LyricsView;
   state: MediaState;
   settings: LyricsSettings;
+  onSearch: () => void;
 }
 
 /** Display only (plus the line clock): lyrics below the player on the media page. */
-export function LyricsPanel({ view, state, settings }: PanelProps) {
+export function LyricsPanel({ view, state, settings, onSearch }: PanelProps) {
   switch (view.kind) {
     case "synced":
       return <SyncedLyrics lines={view.lines} state={state} settings={settings} />;
@@ -28,8 +32,26 @@ export function LyricsPanel({ view, state, settings }: PanelProps) {
         </div>
       );
     case "note":
-      return <p className="lyrics lyrics--note">{view.text}</p>;
+      return (
+        <div className="lyrics lyrics--note">
+          <span>{view.text}</span>
+          {view.search && <SearchButton onSearch={onSearch} />}
+        </div>
+      );
   }
+}
+
+function SearchButton({ onSearch }: { onSearch: () => void }) {
+  const click = (event: MouseEvent) => {
+    event.stopPropagation(); // a click on the button must not collapse the island
+    onSearch();
+  };
+  return (
+    <button type="button" className="lyrics__search" onClick={click}>
+      <Search size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+      Chercher sur Genius
+    </button>
+  );
 }
 
 function SyncedLyrics({ lines, state, settings }: { lines: LyricLine[]; state: MediaState; settings: LyricsSettings }) {

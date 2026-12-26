@@ -176,6 +176,9 @@ impl IslandModule for MediaModule {
                 field("Paroles", "lyricsPlain", "Paroles non synchronisées", FieldKind::Toggle, json!(true))
                     .help("Afficher le texte seul quand aucune version synchronisée n'existe.")
                     .when(LYRICS_KEY, on()),
+                field("Paroles", "lyricsSearchLink", "Bouton « Chercher sur Genius »", FieldKind::Toggle, json!(true))
+                    .help("Quand rien n'est trouvé, ouvre la recherche Genius dans le navigateur.")
+                    .when(LYRICS_KEY, on()),
             ],
         })
     }

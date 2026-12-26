@@ -1,9 +1,14 @@
 import type { IslandContent } from "../../shell/contents";
 import { mediaPriority } from "../media/progress";
 import { useMedia } from "../media/useMedia";
+import { openLyricsSearch } from "./ipc";
 import { lyricsView, lyricsViewHeight } from "./lyrics";
 import { LyricsPanel } from "./LyricsViews";
 import { useLyrics, useLyricsSettings } from "./useLyrics";
+
+const searchOnGenius = (title: string, artist: string) => {
+  openLyricsSearch(title, artist).catch((e) => console.error("[lyrics] cannot open the search", e));
+};
 
 /** Just below the player on the media page. */
 const BELOW_PLAYER = 0.5;
@@ -20,7 +25,7 @@ export function useLyricsContent(): IslandContent | null {
     id: "lyrics",
     priority: mediaPriority(state) - BELOW_PLAYER,
     badge: null,
-    panel: <LyricsPanel view={view} state={state} settings={settings} />,
+    panel: <LyricsPanel view={view} state={state} settings={settings} onSearch={() => searchOnGenius(state.title, state.artist)} />,
     panelHeight: lyricsViewHeight(view, settings),
     tab: "media",
   };

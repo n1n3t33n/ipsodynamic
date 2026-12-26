@@ -59,6 +59,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .plugin(tauri_plugin_opener::init())
         .setup(setup)
         .invoke_handler(tauri::generate_handler![
             commands::island::get_config,
@@ -67,6 +68,7 @@ pub fn run() {
             commands::media::get_media_state,
             commands::media::media_control,
             commands::media::get_lyrics,
+            commands::media::open_lyrics_search,
             commands::system::get_system_state,
             commands::system::system_control,
             commands::clipboard::get_clipboard_history,

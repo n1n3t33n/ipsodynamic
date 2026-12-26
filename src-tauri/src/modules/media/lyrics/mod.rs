@@ -50,6 +50,16 @@ impl LyricsService {
     }
 }
 
+/// Genius search page for the track: a link opened in the browser, nothing is read from it
+/// (Genius has no synced lyrics and no lyrics API).
+const SEARCH_PAGE: &str = "https://genius.com/search";
+
+pub fn search_page_url(title: &str, artist: &str) -> Option<String> {
+    let query = TrackQuery::new(title, artist, 0)?;
+    let terms = [query.artist.as_str(), query.track.as_str()].join(" ");
+    tauri::Url::parse_with_params(SEARCH_PAGE, &[("q", terms.trim())]).ok().map(String::from)
+}
+
 fn now_s() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
@@ -64,6 +74,15 @@ mod tests {
         let synced = Lyrics::Synced { lines: vec![LyricLine { time_ms: 1200, text: "hi".into() }] };
         assert_eq!(serde_json::to_value(synced).ok(), Some(json!({"kind": "synced", "lines": [{"timeMs": 1200, "text": "hi"}]})));
         assert_eq!(serde_json::to_value(Lyrics::Missing).ok(), Some(json!({"kind": "missing"})));
+    }
+
+    #[test]
+    fn builds_an_encoded_genius_search_link() {
+        assert_eq!(
+            search_page_url("Band - Song & Co (Official Video)", "").as_deref(),
+            Some("https://genius.com/search?q=Band+Song+%26+Co")
+        );
+        assert_eq!(search_page_url(" ", "x"), None);
     }
 
     #[test]
