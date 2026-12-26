@@ -22,4 +22,6 @@ export interface LyricsSettings {
   plain: boolean;
   /** A button opens a Genius search when nothing synced was found. */
   searchLink: boolean;
+  /** "scroll": the lyrics glide up line by line; "fade": each row cross-fades. */
+  motion: "scroll" | "fade";
 }

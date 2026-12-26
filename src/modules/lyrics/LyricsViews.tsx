@@ -1,15 +1,28 @@
-import type { MouseEvent } from "react";
+import { useMemo, type MouseEvent } from "react";
 import { Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ICON_SM, ICON_STROKE } from "../../shell/icons";
 import type { MediaState } from "../media/types";
-import { lyricWindow, type LineRole, type LyricsView, type WindowLine } from "./lyrics";
+import {
+  LYRIC_ROW_PX,
+  LYRICS_HEIGHT,
+  lyricWindow,
+  rowDistance,
+  SCROLL_LEAD_MS,
+  scrollOffset,
+  scrollRows,
+  type LineRole,
+  type LyricsView,
+  type WindowLine,
+} from "./lyrics";
 import type { LyricLine, LyricsSettings } from "./types";
 import { useLyricIndex } from "./useLyricIndex";
 import "./lyrics.css";
 
-/** Short and settled: a line change must read as a step, not a scroll. */
-const LINE_TRANSITION = { type: "spring", visualDuration: 0.28, bounce: 0 } as const;
+/** Cross-fade of a row: long enough to read as one gesture, settled (no bounce). */
+const LINE_TRANSITION = { type: "spring", visualDuration: 0.42, bounce: 0 } as const;
+/** The column glides like a list being scrolled by hand: a soft spring with a hint of settle. */
+const SCROLL_TRANSITION = { type: "spring", visualDuration: 0.6, bounce: 0.12 } as const;
 const ROLES_THREE: readonly LineRole[] = ["previous", "current", "next"];
 const ROLES_ONE: readonly LineRole[] = ["current"];
 
@@ -54,7 +67,41 @@ function SearchButton({ onSearch }: { onSearch: () => void }) {
   );
 }
 
-function SyncedLyrics({ lines, state, settings }: { lines: LyricLine[]; state: MediaState; settings: LyricsSettings }) {
+interface SyncedProps {
+  lines: LyricLine[];
+  state: MediaState;
+  settings: LyricsSettings;
+}
+
+function SyncedLyrics(props: SyncedProps) {
+  return props.settings.motion === "scroll" ? <ScrollingLyrics {...props} /> : <FadingLyrics {...props} />;
+}
+
+/** Every line in one column that glides up; the sung line is full size, the others recede. */
+function ScrollingLyrics({ lines, state, settings }: SyncedProps) {
+  const index = useLyricIndex(lines, state, settings.offsetMs + SCROLL_LEAD_MS);
+  const rows = useMemo(() => scrollRows(lines), [lines]);
+  const rowPx = LYRIC_ROW_PX[settings.lines];
+  const y = scrollOffset(index, rowPx, LYRICS_HEIGHT[settings.lines]);
+  return (
+    <div className={`lyrics lyrics--scroll lyrics--${settings.lines}`} aria-live="off">
+      <motion.div className="lyrics-scroll__column" initial={false} animate={{ y }} transition={SCROLL_TRANSITION}>
+        {rows.map((row) => {
+          const distance = rowDistance(row.key, index);
+          return (
+            <p key={row.key} className={`lyrics-scroll__row lyrics-scroll__row--d${distance}`} style={{ height: rowPx }}>
+              <span className="lyrics-scroll__text">
+                {row.text ?? (distance === 0 ? <span className="lyrics__gap" aria-label="Instrumental">• • •</span> : null)}
+              </span>
+            </p>
+          );
+        })}
+      </motion.div>
+    </div>
+  );
+}
+
+function FadingLyrics({ lines, state, settings }: SyncedProps) {
   const index = useLyricIndex(lines, state, settings.offsetMs);
   const shown = lyricWindow(lines, index, settings.lines);
   const roles = settings.lines === "one" ? ROLES_ONE : ROLES_THREE;
@@ -76,9 +123,9 @@ function LineSlot({ role, line }: { role: LineRole; line: WindowLine | undefined
           <motion.p
             key={line.key}
             className="lyrics__line"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: 10, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -10, filter: "blur(3px)" }}
             transition={LINE_TRANSITION}
           >
             {line.text ?? (role === "current" ? <span className="lyrics__gap" aria-label="Instrumental">• • •</span> : null)}

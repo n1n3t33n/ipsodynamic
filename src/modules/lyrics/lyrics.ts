@@ -4,7 +4,14 @@ import type { LyricLine, LyricsSettings, LyricsStatus } from "./types";
 
 /** Section of the media module's settings (`modules::media::settings_section`). */
 const SECTION = "media";
-export const DEFAULT_LYRICS_SETTINGS: LyricsSettings = { enabled: true, lines: "three", offsetMs: 0, plain: true, searchLink: true };
+export const DEFAULT_LYRICS_SETTINGS: LyricsSettings = {
+  enabled: true,
+  lines: "three",
+  offsetMs: 0,
+  plain: true,
+  searchLink: true,
+  motion: "scroll",
+};
 const MAX_OFFSET_MS = 3000;
 
 export function readLyricsSettings(values: SettingsValues): LyricsSettings {
@@ -17,6 +24,7 @@ export function readLyricsSettings(values: SettingsValues): LyricsSettings {
     offsetMs: typeof offset === "number" && Number.isFinite(offset) ? Math.max(-MAX_OFFSET_MS, Math.min(MAX_OFFSET_MS, offset)) : d.offsetMs,
     plain: typeof raw.lyricsPlain === "boolean" ? raw.lyricsPlain : d.plain,
     searchLink: typeof raw.lyricsSearchLink === "boolean" ? raw.lyricsSearchLink : d.searchLink,
+    motion: raw.lyricsMotion === "fade" ? "fade" : "scroll",
   };
 }
 
@@ -67,6 +75,38 @@ export function lyricWindow(lines: readonly LyricLine[], index: number, mode: Ly
 }
 
 export const LYRICS_HEIGHT = { three: 78, one: 36, plain: 110, note: 30 } as const;
+
+/** Row height of the scrolling lyrics; the viewport shows three rows, or one. */
+export const LYRIC_ROW_PX = { three: 26, one: 30 } as const;
+/**
+ * The scroll starts this long before a line is due, so the glide ends about when it is
+ * sung instead of starting then.
+ */
+export const SCROLL_LEAD_MS = 180;
+
+/** A row of the scrolling lyrics: row 0 is the silence before the first line. */
+export interface ScrollRow {
+  /** Index in the lyrics, -1 for the opening silence. */
+  key: number;
+  /** null = instrumental gap. */
+  text: string | null;
+}
+
+export function scrollRows(lines: readonly LyricLine[]): ScrollRow[] {
+  return [{ key: -1, text: null }, ...lines.map((line, i) => ({ key: i, text: line.text === "" ? null : line.text }))];
+}
+
+/** Vertical shift of the column that puts the line `index` (-1 = before the first) in the middle. */
+export function scrollOffset(index: number, rowPx: number, viewportPx: number): number {
+  const row = Math.max(-1, index) + 1;
+  return viewportPx / 2 - (row + 0.5) * rowPx;
+}
+
+/** How far a row is from the sung one: 0 = sung, 1 = its neighbours, 2 = the rest. */
+export function rowDistance(key: number, index: number): 0 | 1 | 2 {
+  const d = Math.abs(key - Math.max(-1, index));
+  return d === 0 ? 0 : d === 1 ? 1 : 2;
+}
 
 /** What the media page shows below the player; null = nothing (and no space taken). */
 export type LyricsView =

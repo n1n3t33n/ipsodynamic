@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LYRICS_SETTINGS, lineIndexAt, lyricsView, lyricWindow, msUntilNextLine, readLyricsSettings } from "./lyrics";
+import {
+  DEFAULT_LYRICS_SETTINGS,
+  lineIndexAt,
+  lyricsView,
+  lyricWindow,
+  msUntilNextLine,
+  readLyricsSettings,
+  rowDistance,
+  scrollOffset,
+  scrollRows,
+} from "./lyrics";
 import type { LyricLine, LyricsStatus } from "./types";
 
 const lines: LyricLine[] = [
@@ -40,12 +50,13 @@ describe("synced lyrics", () => {
 describe("lyrics settings and views", () => {
   it("reads the media section with safe defaults", () => {
     expect(readLyricsSettings({})).toEqual(DEFAULT_LYRICS_SETTINGS);
-    expect(readLyricsSettings({ media: { lyrics: false, lyricsLines: "one", lyricsOffset: 9000, lyricsPlain: "x" } })).toEqual({
+    expect(readLyricsSettings({ media: { lyrics: false, lyricsLines: "one", lyricsOffset: 9000, lyricsPlain: "x", lyricsMotion: "fade" } })).toEqual({
       enabled: false,
       lines: "one",
       offsetMs: 3000,
       plain: true,
       searchLink: true,
+      motion: "fade",
     });
   });
 
@@ -60,5 +71,37 @@ describe("lyrics settings and views", () => {
     const plain: LyricsStatus = { kind: "ready", lyrics: { kind: "plain", lines: ["a"] } };
     expect(lyricsView(plain, DEFAULT_LYRICS_SETTINGS)?.kind).toBe("plain");
     expect(lyricsView(plain, { ...DEFAULT_LYRICS_SETTINGS, plain: false })?.kind).toBe("note");
+  });
+});
+
+describe("scrolling lyrics", () => {
+  const lines = [
+    { timeMs: 1000, text: "first" },
+    { timeMs: 2000, text: "" },
+    { timeMs: 3000, text: "third" },
+  ];
+
+  it("opens with a silence row and marks gaps", () => {
+    expect(scrollRows(lines)).toEqual([
+      { key: -1, text: null },
+      { key: 0, text: "first" },
+      { key: 1, text: null },
+      { key: 2, text: "third" },
+    ]);
+  });
+
+  it("centres the sung row in the viewport", () => {
+    expect(scrollOffset(-1, 26, 78)).toBe(26);
+    expect(scrollOffset(0, 26, 78)).toBe(0);
+    expect(scrollOffset(2, 26, 78)).toBe(-52);
+    expect(scrollOffset(-5, 26, 78)).toBe(26);
+  });
+
+  it("ranks rows by distance from the sung one", () => {
+    expect(rowDistance(2, 2)).toBe(0);
+    expect(rowDistance(1, 2)).toBe(1);
+    expect(rowDistance(3, 2)).toBe(1);
+    expect(rowDistance(-1, 3)).toBe(2);
+    expect(rowDistance(-1, -1)).toBe(0);
   });
 });
