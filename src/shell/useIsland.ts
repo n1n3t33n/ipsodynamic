@@ -6,6 +6,8 @@ import { onPointerChange, setIslandRect } from "../core/ipc";
 
 interface Behavior {
   openOnHover: boolean;
+  /** Off: an open island stays open until the next click. */
+  autoCollapse: boolean;
   /** Seconds before an open island closes once the pointer has left it. */
   collapseDelay: number;
 }
@@ -13,7 +15,7 @@ interface Behavior {
 const MS_PER_S = 1000;
 
 /** Island controller: drives the state machine and reports the island bounds to Rust. */
-export function useIsland({ openOnHover, collapseDelay }: Behavior, edge: DockEdge) {
+export function useIsland({ openOnHover, autoCollapse, collapseDelay }: Behavior, edge: DockEdge) {
   const ref = useRef<HTMLDivElement>(null);
   const reducer = useCallback((mode: IslandMode, event: IslandEvent) => nextMode(mode, event, openOnHover), [openOnHover]);
   const [mode, dispatch] = useReducer(reducer, "compact");
@@ -30,10 +32,10 @@ export function useIsland({ openOnHover, collapseDelay }: Behavior, edge: DockEd
   }, []);
 
   useEffect(() => {
-    if (!needsCollapseTimer(mode, pointerInside)) return;
+    if (!autoCollapse || !needsCollapseTimer(mode, pointerInside)) return;
     const timer = window.setTimeout(() => dispatch("collapse"), collapseDelay * MS_PER_S);
     return () => window.clearTimeout(timer);
-  }, [mode, pointerInside, collapseDelay]);
+  }, [mode, pointerInside, autoCollapse, collapseDelay]);
 
   useEffect(() => {
     const element = ref.current;

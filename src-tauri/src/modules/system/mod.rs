@@ -79,6 +79,10 @@ mod worker {
         let audio = audio.ok_or("no audio output")?;
         match action {
             SystemAction::SetVolume { percent } => audio.set_percent(percent),
+            SystemAction::StepVolume { delta } => {
+                let current = audio.read().ok_or("volume unknown")?.percent;
+                audio.set_percent(model::stepped_percent(current, delta))
+            }
             SystemAction::ToggleMute => audio.toggle_mute(),
         }
     }

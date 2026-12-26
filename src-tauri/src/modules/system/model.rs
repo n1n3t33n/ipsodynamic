@@ -62,7 +62,14 @@ pub struct Osd {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum SystemAction {
     SetVolume { percent: u8 },
+    /// Relative change, e.g. the mouse wheel over the closed island (+5 / -5).
+    StepVolume { delta: i8 },
     ToggleMute,
+}
+
+/// Volume after a relative step, kept within 0–100 %.
+pub fn stepped_percent(current: u8, delta: i8) -> u8 {
+    (i16::from(current.min(100)) + i16::from(delta)).clamp(0, 100) as u8
 }
 
 /// 0.0–1.0 scalar → 0–100 %, rounded; out-of-range or NaN input is clamped.

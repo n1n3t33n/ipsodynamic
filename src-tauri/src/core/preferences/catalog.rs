@@ -72,6 +72,8 @@ fn shape() -> Section {
             .help("La capsule a ses quatre coins arrondis, comme sur iPhone ; l'encoche descend du bord de l'écran."),
             field("Style", "topGap", "Écart avec le haut de l'écran", range(0.0, 16.0, 1.0, "px"), json!(8))
                 .when("style", json!("capsule")),
+            field("Au repos", "idleStyle", "Quand rien n'est affiché", choice(&[("pill", "Pilule"), ("line", "Trait fin")]), json!("pill"))
+                .help("Le trait reprend sa forme au survol. Il n'apparaît que si la pilule est vide (heure masquée dans Île au repos)."),
             field("Au repos", "idleWidth", "Largeur au repos", range(120.0, 280.0, 4.0, "px"), json!(196)),
             field("Au repos", "activeWidth", "Largeur avec activité", range(220.0, 420.0, 4.0, "px"), json!(300))
                 .help("Quand un module affiche quelque chose (musique, volume…)."),
@@ -224,8 +226,27 @@ fn behaviour() -> Section {
                 .help("Sinon, le survol agrandit la pilule et un clic l'ouvre."),
             field("Île ouverte", "settingsButton", "Bouton Réglages dans l'île", FieldKind::Toggle, json!(true))
                 .help("Une roue crantée à droite de la barre ouvre cette fenêtre."),
+            field(
+                "Gestes sur l'île fermée",
+                "clickAction",
+                "Clic",
+                choice(&[("open", "Ouvre l'île"), ("playPause", "Lecture / pause (double-clic pour ouvrir)")]),
+                json!("open"),
+            ),
+            field(
+                "Gestes sur l'île fermée",
+                "middleClick",
+                "Clic du milieu",
+                choice(&[("playPause", "Lecture / pause"), ("open", "Ouvre l'île"), ("none", "Rien")]),
+                json!("playPause"),
+            ),
+            field("Gestes sur l'île fermée", "pillWheel", "Molette", choice(&[("volume", "Règle le volume"), ("none", "Rien")]), json!("volume"))
+                .help("Ouverte, la molette change d'onglet (réglable dans Onglets)."),
+            field("Fermeture", "autoCollapse", "Fermer quand la souris s'en va", FieldKind::Toggle, json!(true))
+                .help("Sinon, l'île reste ouverte jusqu'au prochain clic."),
             field("Fermeture", "collapseDelay", "Fermer après", range(0.5, 6.0, 0.25, "s"), json!(1.5))
-                .help("Délai après le départ de la souris."),
+                .help("Délai après le départ de la souris.")
+                .when("autoCollapse", json!(true)),
         ],
     }
 }

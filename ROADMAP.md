@@ -128,8 +128,11 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [ ] Plus tard : faire glisser l'île à la souris ; bords gauche et droit (île verticale)
 - [x] Refonte, étape 4 : paroles synchronisées (LRCLIB, cache disque, décalage, 1 ou 3 lignes, texte seul en repli)
 - [ ] Égaliseur sur le vrai niveau audio (capture du son de Windows, à valider avant)
-- [ ] Refonte, étapes 5-6 : écran/position/décalage dans les réglages, styles au repos, gestes
-  (molette, clic milieu, raccourci), réglages propres à chaque module
+- [x] Refonte, étapes 5-6 (partie 1) : gestes sur l'île fermée (clic, double-clic, clic du milieu,
+  molette = volume), fermeture automatique désactivable, style au repos « trait fin »,
+  réglages Musique (paroles) ; lien Genius quand aucune parole n'est trouvée
+- [ ] Refonte, étapes 5-6 (suite) : choix de l'écran dans les réglages, raccourci clavier global,
+  réglages des autres modules (notifications, raccourcis…) dans la fenêtre de réglages
 - [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
 - [ ] Idées : état des builds
 

@@ -10,12 +10,14 @@ import { EmptyPage } from "./EmptyPage";
 import { TabBar, tabPanelId } from "./TabBar";
 import { pageContents, TAB_BAR_PX, type TabSettings } from "./tabs";
 import type { TabsController } from "./useTabs";
+import type { PillHandlers } from "./usePillGestures";
 import "./island.css";
 
 interface IslandProps {
   islandRef: Ref<HTMLDivElement>;
   mode: IslandMode;
-  onClick: () => void;
+  /** Mouse gestures (click, double-click, middle click, wheel), already mapped to actions. */
+  gestures: PillHandlers;
   /** Module contents, already ordered by priority. */
   contents: IslandContent[];
   /** What the closed island shows (already filtered by the "Île au repos" settings). */
@@ -34,10 +36,10 @@ const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, onClick, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
+  const { islandRef, mode, gestures, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
-  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry);
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
@@ -68,7 +70,7 @@ export function Island(props: IslandProps) {
         borderBottomRightRadius: corners.bottom,
       }}
       transition={morphTransition(motionPrefs)}
-      onClick={onClick}
+      {...gestures}
     >
       <span className="island__backdrop" aria-hidden />
       <span className="island__sheen" aria-hidden />

@@ -1,5 +1,6 @@
 import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
+import type { GestureSettings } from "./gestures";
 import type { PillSettings } from "./pill";
 import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
 
@@ -27,6 +28,8 @@ export interface ShellSettings {
   };
   island: {
     style: IslandStyle;
+    /** "line": an empty closed island shrinks to a thin line. */
+    idleStyle: "pill" | "line";
     topGap: number;
     idleWidth: number;
     activeWidth: number;
@@ -41,7 +44,7 @@ export interface ShellSettings {
   compact: PillSettings;
   tabs: TabSettings;
   motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
-  behavior: { openOnHover: boolean; settingsButton: boolean; collapseDelay: number };
+  behavior: { openOnHover: boolean; settingsButton: boolean; autoCollapse: boolean; collapseDelay: number } & GestureSettings;
 }
 
 /** Same defaults as the Rust catalogue; used until the saved values arrive. */
@@ -59,6 +62,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
   },
   island: {
     style: "capsule",
+    idleStyle: "pill",
     topGap: 8,
     idleWidth: 196,
     activeWidth: 300,
@@ -95,7 +99,15 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     order: [...DEFAULT_TAB_ORDER],
   },
   motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
-  behavior: { openOnHover: false, settingsButton: true, collapseDelay: 1.5 },
+  behavior: {
+    openOnHover: false,
+    settingsButton: true,
+    clickAction: "open",
+    middleClick: "playPause",
+    pillWheel: "volume",
+    autoCollapse: true,
+    collapseDelay: 1.5,
+  },
 };
 
 type SectionOf<K extends keyof ShellSettings> = ShellSettings[K];
@@ -119,6 +131,9 @@ const DEFAULT_TABS: readonly TabSettings["defaultTab"][] = ["last", "first", "au
 const MEDIA_SLOTS: readonly TabSettings["mediaSlot"][] = ["replace", "separate"];
 const LABELS: readonly TabSettings["labels"][] = ["icons", "active", "all"];
 const POSITIONS: readonly TabSettings["position"][] = ["top", "bottom"];
+const CLICK_ACTIONS: readonly GestureSettings["clickAction"][] = ["open", "playPause"];
+const MIDDLE_CLICKS: readonly GestureSettings["middleClick"][] = ["playPause", "open", "none"];
+const PILL_WHEELS: readonly GestureSettings["pillWheel"][] = ["volume", "none"];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const oneOf = <T extends string>(list: readonly T[], value: string, fallback: T): T =>
@@ -130,6 +145,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
   const tabs = readSection(values, "tabs");
   const island = readSection(values, "island");
   const position = readSection(values, "position");
+  const behavior = readSection(values, "behavior");
   const d = DEFAULT_SHELL_SETTINGS;
   return {
     appearance: {
@@ -139,7 +155,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
       font: appearance.font === "system" ? "system" : "inter",
     },
-    island: { ...island, style: island.style === "notch" ? "notch" : "capsule" },
+    island: { ...island, style: island.style === "notch" ? "notch" : "capsule", idleStyle: island.idleStyle === "line" ? "line" : "pill" },
     position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
     compact: readSection(values, "compact"),
     tabs: {
@@ -151,7 +167,12 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       position: oneOf(POSITIONS, tabs.position, d.tabs.position),
     },
     motion: { ...motion, level: oneOf(LEVELS, motion.level, d.motion.level) },
-    behavior: readSection(values, "behavior"),
+    behavior: {
+      ...behavior,
+      clickAction: oneOf(CLICK_ACTIONS, behavior.clickAction, d.behavior.clickAction),
+      middleClick: oneOf(MIDDLE_CLICKS, behavior.middleClick, d.behavior.middleClick),
+      pillWheel: oneOf(PILL_WHEELS, behavior.pillWheel, d.behavior.pillWheel),
+    },
   };
 }
 

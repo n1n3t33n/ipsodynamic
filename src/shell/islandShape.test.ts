@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cornerRadii, islandGap, islandShape } from "./islandShape";
+import { cornerRadii, islandGap, islandShape, LINE_HEIGHT_PX } from "./islandShape";
 import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 
 const g = DEFAULT_SHELL_SETTINGS.island;
@@ -15,6 +15,14 @@ describe("islandShape", () => {
   it("widens the compact pill when a module is active", () => {
     expect(islandShape("compact", true, 200, g).width).toBe(g.activeWidth);
     expect(islandShape("compact", false, 200, g).width).toBe(g.idleWidth);
+  });
+
+  it("shrinks an empty closed island to a line only when asked, and only at rest", () => {
+    const line = { ...g, idleStyle: "line" as const };
+    expect(islandShape("compact", false, 200, line, true).height).toBe(LINE_HEIGHT_PX);
+    expect(islandShape("compact", false, 200, line, false).height).toBe(g.pillHeight);
+    expect(islandShape("compact", false, 200, g, true).height).toBe(g.pillHeight);
+    expect(islandShape("hover", false, 200, line, true).height).toBe(g.hoverHeight);
   });
 
   it("never shrinks on hover below the pill it grows from", () => {

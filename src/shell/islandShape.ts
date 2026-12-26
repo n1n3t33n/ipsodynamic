@@ -11,13 +11,21 @@ export interface IslandShape {
 
 export type IslandGeometry = ShellSettings["island"];
 
+/** Height of the "line" resting style; the hit area still reaches the screen edge. */
+export const LINE_HEIGHT_PX = 6;
+const LINE_WIDTH_RATIO = 0.6;
+
 /**
  * Shape for a mode. A pill's radius is half its height so it stays a capsule while it grows;
- * the open island uses the chosen radius. `active` = a module has something to show.
+ * the open island uses the chosen radius. `active` = a module has something to show;
+ * `empty` = the closed island shows nothing at all (it may then shrink to a line).
  */
-export function islandShape(mode: IslandMode, active: boolean, expandedHeight: number, g: IslandGeometry): IslandShape {
+export function islandShape(mode: IslandMode, active: boolean, expandedHeight: number, g: IslandGeometry, empty = false): IslandShape {
   switch (mode) {
     case "compact":
+      if (empty && g.idleStyle === "line") {
+        return { width: Math.round(g.idleWidth * LINE_WIDTH_RATIO), height: LINE_HEIGHT_PX, radius: LINE_HEIGHT_PX / 2 };
+      }
       return { width: active ? g.activeWidth : g.idleWidth, height: g.pillHeight, radius: g.pillHeight / 2 };
     case "hover": {
       // Never smaller than the pill it grows from.

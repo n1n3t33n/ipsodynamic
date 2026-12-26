@@ -63,6 +63,14 @@ fn actions_are_a_closed_set() {
     let parse = |s: &str| serde_json::from_str::<SystemAction>(s);
     assert_eq!(parse(r#"{"type":"setVolume","percent":30}"#).unwrap(), SystemAction::SetVolume { percent: 30 });
     assert_eq!(parse(r#"{"type":"toggleMute"}"#).unwrap(), SystemAction::ToggleMute);
+    assert_eq!(parse(r#"{"type":"stepVolume","delta":-5}"#).unwrap(), SystemAction::StepVolume { delta: -5 });
     assert!(parse(r#"{"type":"setVolume","percent":300}"#).is_err(), "u8 overflow rejected");
     assert!(parse(r#"{"type":"shutdown"}"#).is_err());
+}
+
+#[test]
+fn steps_volume_within_bounds() {
+    assert_eq!(stepped_percent(50, 5), 55);
+    assert_eq!(stepped_percent(98, 5), 100);
+    assert_eq!(stepped_percent(3, -5), 0);
 }

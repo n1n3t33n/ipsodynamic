@@ -30,4 +30,4 @@ export interface Osd {
   muted: boolean;
 }
 
-export type SystemAction = { type: "setVolume"; percent: number } | { type: "toggleMute" };
+export type SystemAction = { type: "setVolume"; percent: number } | { type: "stepVolume"; delta: number } | { type: "toggleMute" };
