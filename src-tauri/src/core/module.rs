@@ -88,7 +88,10 @@ pub fn set_enabled(app: &AppHandle, id: &str, enabled: bool) -> Result<(), Strin
         if let Err(e) = app.emit(MODULES_CHANGED_EVENT, &next.modules) {
             eprintln!("[modules] cannot notify the change: {e}");
         }
+        // The settings window shows the tab switches from the modules, and the tray ticks them.
+        super::preferences::publish_current(app);
     }
+    super::tray::sync_modules(app);
     result
 }
 

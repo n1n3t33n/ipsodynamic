@@ -3,6 +3,7 @@
 
 pub mod catalog;
 pub mod schema;
+pub mod tab_modules;
 
 use super::config::AppConfig;
 use super::module::ModuleRegistry;
@@ -55,6 +56,7 @@ pub fn effective(sections: &[Section], config: &AppConfig) -> Values {
                 .iter()
                 .map(|f| (f.key.clone(), f.effective(stored.and_then(|s| s.get(&f.key)))))
                 .collect();
+            let values = if section.id == tab_modules::TABS_SECTION { tab_modules::gated(&values, config) } else { values };
             (section.id.clone(), values)
         })
         .collect()
@@ -90,7 +92,24 @@ pub fn set(app: &AppHandle, section_id: &str, key: &str, value: &Value) -> Resul
     let current = app.state::<super::state::IslandState>().config();
     let next = with_value(&current, &all, section_id, key, value)?;
     let saved = settings::apply(app, |_| next);
-    publish(app, &all, &saved)
+    if section_id != tab_modules::TABS_SECTION {
+        return publish(app, &all, &saved);
+    }
+    // A tab switch turned on also starts the module behind the tab.
+    let failures: Vec<String> = tab_modules::to_start(&current, key, value)
+        .into_iter()
+        .filter_map(|id| super::module::set_enabled(app, id, true).err().map(|e| format!("{id} : {e}")))
+        .collect();
+    let values = publish(app, &all, &app.state::<super::state::IslandState>().config())?;
+    if failures.is_empty() { Ok(values) } else { Err(format!("module non démarré ({})", failures.join(", "))) }
+}
+
+/// Tells every window the current values (e.g. after a module was switched from the tray).
+pub fn publish_current(app: &AppHandle) {
+    let config = app.state::<super::state::IslandState>().config();
+    if let Err(e) = publish(app, &sections(app), &config) {
+        eprintln!("[settings] cannot notify the change: {e}");
+    }
 }
 
 /// Puts one section (or all of them) back to the defaults.

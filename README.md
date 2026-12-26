@@ -46,8 +46,10 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
     volume et luminosité, agents).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
-    Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Apps, Agents, et une
-    cloche pour la liste des notifications. Un onglet n'apparaît que si son module est activé.
+    Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Minuteurs, Note, Apps,
+    Agents, et une cloche pour la liste des notifications. « Onglets affichés » est le seul endroit à
+    régler : activer un onglet démarre aussi son module, et l'interrupteur reste éteint tant que le
+    module est coupé (le menu de l'icône, › Modules, reste synchronisé).
     Réglable : page unique, onglet à l'ouverture (dernier utilisé, premier, le plus important),
     Média séparé ou à la place d'Aperçu, libellés, barre en haut ou en bas, flèches, retour au
     début, molette ou balayage horizontal, ordre et choix des onglets affichés.

@@ -218,14 +218,22 @@ fn tabs() -> Section {
             )
             .help("De gauche à droite dans la barre.")
             .when("enabled", on()),
-            field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true)).when("enabled", on()),
-            field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true)).when("enabled", on()),
-            field("Onglets affichés", "showTimers", "Minuteurs", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true))
+                .help("Volume, luminosité, batterie, réseau. L'activer démarre le module.")
+                .when("enabled", on()),
+            field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true))
+                .help("Démarre l'étagère et le presse-papier.")
+                .when("enabled", on()),
+            field("Onglets affichés", "showTimers", "Minuteurs", FieldKind::Toggle, json!(true))
+                .help("Minuteurs, Pomodoro et chronomètre.")
+                .when("enabled", on()),
             field("Onglets affichés", "showNotes", "Note rapide", FieldKind::Toggle, json!(true)).when("enabled", on()),
-            field("Onglets affichés", "showApps", "Apps", FieldKind::Toggle, json!(true)).when("enabled", on()),
-            field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showApps", "Apps épinglées", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true))
+                .help("Suit Claude Code : l'activer ajoute les hooks de l'île aux réglages de Claude Code.")
+                .when("enabled", on()),
             field("Onglets affichés", "showInbox", "Bouton des notifications", FieldKind::Toggle, json!(true))
-                .help("Une cloche à droite de la barre ouvre la liste des notifications.")
+                .help("Une cloche à droite de la barre ouvre la liste des notifications (démarre le module).")
                 .when("enabled", on()),
         ],
     }

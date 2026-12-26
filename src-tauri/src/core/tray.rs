@@ -32,6 +32,20 @@ struct TrayItems {
 /// The screen check marks, kept so the settings window can update them too.
 struct TrayMonitors(Vec<CheckMenuItem<Wry>>);
 
+/// The module check marks, kept so a tab switch of the settings window can tick them too.
+struct TrayModules(Vec<(&'static str, CheckMenuItem<Wry>)>);
+
+/// Ticks the modules that run (after a change from the menu or the settings window).
+pub fn sync_modules(app: &AppHandle) {
+    let Some(items) = app.try_state::<TrayModules>() else { return };
+    let config = app.state::<IslandState>().config();
+    for (id, item) in &items.0 {
+        if let Err(e) = item.set_checked(config.is_module_enabled(id)) {
+            eprintln!("[tray] cannot tick the module {id}: {e}");
+        }
+    }
+}
+
 /// Ticks the screen the island is on (after a change from the menu or the settings window).
 pub fn sync_monitors(app: &AppHandle) {
     let Some(items) = app.try_state::<TrayMonitors>() else { return };
@@ -114,6 +128,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     };
 
     app.manage(TrayMonitors(items.monitors.clone()));
+    app.manage(TrayModules(items.modules.clone()));
     let mut screen = SubmenuBuilder::new(app, "Écran");
     for item in &items.monitors {
         screen = screen.item(item);
