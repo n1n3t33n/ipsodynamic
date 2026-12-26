@@ -22,6 +22,7 @@ export interface TabSettings {
   showSystem: boolean;
   showDrop: boolean;
   showTimers: boolean;
+  showNotes: boolean;
   showApps: boolean;
   showAgents: boolean;
   showInbox: boolean;
@@ -36,6 +37,7 @@ const TAB_MODULES: Record<TabId, readonly string[]> = {
   system: ["system"],
   drop: ["shelf", "clipboard"],
   timers: ["timers"],
+  notes: ["notes"],
   apps: ["shortcuts"],
   agents: ["agents"],
 };
@@ -46,12 +48,13 @@ const OPTIONAL_TABS = {
   system: "showSystem",
   drop: "showDrop",
   timers: "showTimers",
+  notes: "showNotes",
   apps: "showApps",
   agents: "showAgents",
 } as const satisfies Partial<Record<TabId, keyof TabSettings>>;
 
 /** Items the user can reorder: the first slot ("lead") and the optional tabs. */
-export const DEFAULT_TAB_ORDER = ["lead", "system", "drop", "timers", "apps", "agents"] as const;
+export const DEFAULT_TAB_ORDER = ["lead", "system", "drop", "timers", "notes", "apps", "agents"] as const;
 export type OrderItem = (typeof DEFAULT_TAB_ORDER)[number];
 
 const isOrderItem = (v: unknown): v is OrderItem => (DEFAULT_TAB_ORDER as readonly unknown[]).includes(v);

@@ -3,6 +3,7 @@ import { useClockContent } from "./modules/clock/content";
 import { useClipboardContent } from "./modules/clipboard/content";
 import { useLyricsContent } from "./modules/lyrics/content";
 import { useMediaContent } from "./modules/media/content";
+import { useNotesContent } from "./modules/notes/content";
 import { useNotificationsContent } from "./modules/notifications/content";
 import { useShelfContent } from "./modules/shelf/content";
 import { useShortcutsContent } from "./modules/shortcuts/content";
@@ -51,6 +52,7 @@ export default function App() {
     useClipboardContent(),
     useSystemContent(),
     useTimersContent(enabledModules.timers === true),
+    useNotesContent(enabledModules.notes === true),
     useShortcutsContent(),
     useClockContent(),
   ];

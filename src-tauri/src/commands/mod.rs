@@ -3,6 +3,7 @@
 pub mod agents;
 pub mod clipboard;
 pub mod media;
+pub mod notes;
 pub mod notifications;
 pub mod settings;
 pub mod shelf;

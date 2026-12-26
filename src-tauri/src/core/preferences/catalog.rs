@@ -210,16 +210,18 @@ fn tabs() -> Section {
                     ("system", "Système"),
                     ("drop", "Dépôt"),
                     ("timers", "Minuteurs"),
+                    ("notes", "Note"),
                     ("apps", "Apps"),
                     ("agents", "Agents"),
                 ]),
-                json!(["lead", "system", "drop", "timers", "apps", "agents"]),
+                json!(["lead", "system", "drop", "timers", "notes", "apps", "agents"]),
             )
             .help("De gauche à droite dans la barre.")
             .when("enabled", on()),
             field("Onglets affichés", "showSystem", "Système", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showDrop", "Dépôt (étagère, presse-papier)", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showTimers", "Minuteurs", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showNotes", "Note rapide", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showApps", "Apps", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showInbox", "Bouton des notifications", FieldKind::Toggle, json!(true))

@@ -1,0 +1,126 @@
+/* Quick note (see DESIGN.md): a quiet card, the text area takes the rest of the page. */
+
+.notes {
+  display: grid;
+  grid-template-rows: 22px 1fr;
+  gap: 8px;
+  height: 100%;
+  font-size: var(--text-sm);
+}
+
+.notes__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.notes__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.notes__icon {
+  color: var(--accent);
+}
+
+.notes__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.notes__status,
+.notes__counter {
+  color: var(--fg-faint);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.notes__status--error {
+  color: var(--status-warning);
+}
+
+.notes__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.notes__action:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.notes__action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.notes__text {
+  width: 100%;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--fill-1);
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  scrollbar-width: thin;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.notes__text::placeholder {
+  color: var(--fg-faint);
+}
+
+.notes__text:focus {
+  outline: none;
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent);
+}
+
+.notes__text--small {
+  font-size: var(--text-xs);
+}
+
+.notes__text--normal {
+  font-size: var(--text-sm);
+}
+
+.notes__text--large {
+  font-size: var(--text-lg);
+}
+
+.notes__text--mono {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .notes__action:hover:not(:disabled) {
+    background: var(--fill-2);
+    color: var(--fg);
+  }
+}

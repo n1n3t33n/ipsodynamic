@@ -81,6 +81,8 @@ pub fn run() {
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
             commands::notifications::get_notifications,
+            commands::notes::get_note,
+            commands::notes::set_note,
             commands::shortcuts::get_apps,
             commands::shortcuts::apps_open,
             commands::shortcuts::apps_add,

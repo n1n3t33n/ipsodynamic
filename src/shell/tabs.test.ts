@@ -27,6 +27,7 @@ const SETTINGS: TabSettings = {
   showSystem: true,
   showDrop: true,
   showTimers: true,
+  showNotes: true,
   showApps: true,
   showAgents: true,
   showInbox: true,
@@ -69,8 +70,8 @@ describe("availableTabs", () => {
   });
 
   it("completes a partial or odd saved order", () => {
-    expect(normalizeTabOrder(["apps", "nope", "apps"])).toEqual(["apps", "lead", "system", "drop", "timers", "agents"]);
-    expect(normalizeTabOrder(null)).toEqual(["lead", "system", "drop", "timers", "apps", "agents"]);
+    expect(normalizeTabOrder(["apps", "nope", "apps"])).toEqual(["apps", "lead", "system", "drop", "timers", "notes", "agents"]);
+    expect(normalizeTabOrder(null)).toEqual(["lead", "system", "drop", "timers", "notes", "apps", "agents"]);
   });
 
   it("keeps a single page without tabs", () => {

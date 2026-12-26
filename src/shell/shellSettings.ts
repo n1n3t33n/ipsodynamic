@@ -95,6 +95,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showSystem: true,
     showDrop: true,
     showTimers: true,
+    showNotes: true,
     showApps: true,
     showAgents: true,
     showInbox: true,

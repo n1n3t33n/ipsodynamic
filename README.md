@@ -18,7 +18,16 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
 | `npm run tauri dev` | Lance l'île en mode développement (rechargement à chaud) |
 | `npm test` | Tests de l'interface (Vitest) |
 | `cd src-tauri && cargo test` | Tests du moteur Rust |
-| `npm run tauri build` | Construit l'installeur Windows |
+| `npm run tauri build` | Construit l'appli autonome et son installeur (voir ci-dessous) |
+
+Après `npm run tauri build` :
+- l'appli seule : `src-tauri\target\release\ipsodynamic.exe` ;
+- l'installeur : `src-tauri\target\release\bundle\nsis\ipsodynamic_<version>_x64-setup.exe` (installation pour
+  ton compte, sans droits administrateur ; l'appli apparaît ensuite dans le menu Démarrer).
+
+« `cargo` introuvable » (`program not found`) : le terminal a été ouvert avant l'installation de Rust.
+Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ouvert :
+`$env:Path += ";$env:USERPROFILE\.cargo\bin"`.
 
 ## Utilisation
 
@@ -82,6 +91,10 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     prochain minuteur ; à la fin, un carillon sonne et l'île affiche une alerte. Réglages › Minuteurs :
     durées du Pomodoro, durée proposée, carillon et son volume, durée de l'alerte. Tout reste dans la
     fenêtre de l'île : rien n'est enregistré, et les minuteurs s'arrêtent si le module est désactivé.
+  - **Note rapide** (onglet Note, module à activer) : une zone de texte pour une idée ou une liste,
+    enregistrée toute seule un instant après la frappe (dans `config.json`, 4 000 caractères au plus).
+    « Effacer » peut être annulé quelques secondes. Réglages › Note rapide : taille du texte, police à
+    chasse fixe.
   - **Apps épinglées** (onglet Apps) : une grille de 18 tuiles au plus. Une tuile ouvre une adresse web,
     un lien d'app Windows (`ms-settings:`, `spotify:`…), un programme ou un raccourci que tu as choisi, ou
     les outils intégrés (VS Code, terminal). « Ajouter » propose des suggestions et un champ nom + cible ;

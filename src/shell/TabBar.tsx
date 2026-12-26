@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Music2,
   Settings2,
+  StickyNote,
   SlidersHorizontal,
   Timer,
   type LucideIcon,
@@ -25,6 +26,7 @@ export const TAB_META: Record<TabId, { label: string; icon: LucideIcon }> = {
   system: { label: "Système", icon: SlidersHorizontal },
   drop: { label: "Dépôt", icon: FolderDown },
   timers: { label: "Minuteurs", icon: Timer },
+  notes: { label: "Note", icon: StickyNote },
   apps: { label: "Apps", icon: LayoutGrid },
   agents: { label: "Agents", icon: Bot },
 };

@@ -114,7 +114,9 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   projet l'ouvre dans VS Code ; dossier racine réglable dans `config.json` (`moduleSettings.shortcuts.roots`)
 - [x] Minuteurs (onglet Minuteurs) : minuteurs rapides 1/5/15/25 min ou durée au choix, cycle Pomodoro
   travail → pause enchaînée, +1 min, pause/reprise, chronomètre au dixième, carillon et alerte sur l'île fermée
-- [ ] Rappels
+- [x] Note rapide (onglet Note) : une zone de texte enregistrée toute seule, « Effacer » annulable, taille
+  et police réglables
+- [ ] Rappels à une heure précise (plus tard : demande la saisie d'une heure dans l'île)
 - [x] Thème, couleurs, polices : 4 matières (dont verre simulé), 6 accents (dont couleur de la
   pochette), police Inter, icônes Lucide à la place des emojis, morphose de l'île par ressorts
   interruptibles, animations réduites (étape 1-2 de la refonte)
