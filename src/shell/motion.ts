@@ -20,8 +20,10 @@ const PRESET_SPRINGS: Record<Exclude<MotionPreset, "custom">, { springDuration: 
 
 export function motionPrefs(settings: ShellSettings["motion"], level: MotionLevel): MotionPrefs {
   const { preset, ...rest } = settings;
-  const spring = preset === "custom" ? {} : PRESET_SPRINGS[preset];
-  return { ...rest, ...spring, level };
+  const { speed, ...others } = rest;
+  const spring = preset === "custom" ? { springDuration: others.springDuration, bounce: others.bounce } : PRESET_SPRINGS[preset];
+  const pace = speed > 0 ? speed : 1;
+  return { ...others, ...spring, springDuration: spring.springDuration / pace, stagger: others.stagger / pace, level };
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;

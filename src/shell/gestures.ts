@@ -7,6 +7,17 @@ export interface GestureSettings {
   pillWheel: "volume" | "none";
 }
 
+/** Horizontal travel (px) of a swipe that dismisses the island; a pause longer than the gap restarts it. */
+export const SWIPE_DISMISS_PX = 160;
+export const SWIPE_GAP_MS = 300;
+
+/** Adds one wheel event to a horizontal swipe; `dismiss` once it has travelled far enough. */
+export function swipeTravel(pendingPx: number, deltaX: number, deltaY: number): { dismiss: boolean; pendingPx: number } {
+  if (Math.abs(deltaX) <= Math.abs(deltaY)) return { dismiss: false, pendingPx: 0 };
+  const total = pendingPx + Math.abs(deltaX);
+  return total >= SWIPE_DISMISS_PX ? { dismiss: true, pendingPx: 0 } : { dismiss: false, pendingPx: total };
+}
+
 export type Gesture = "click" | "doubleClick" | "middleClick";
 
 /** What a gesture does. "island" = the usual click of the state machine (open / close). */

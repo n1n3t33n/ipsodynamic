@@ -4,7 +4,7 @@
 use super::dock::{DockSettings, POSITION_SECTION};
 use super::module::{self, ModuleRegistry};
 use super::state::IslandState;
-use super::{island_window, preferences, settings, settings_window, visibility};
+use super::{island_window, menu_settings, preferences, settings, settings_window, visibility};
 use serde_json::json;
 use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, Submenu, SubmenuBuilder};
 use tauri::tray::TrayIconBuilder;
@@ -31,6 +31,29 @@ struct TrayItems {
 
 /// The screen check marks, kept so the settings window can update them too.
 struct TrayMonitors(Vec<CheckMenuItem<Wry>>);
+
+/// The show / full-screen / autostart marks, kept so the settings window can tick them too.
+struct TrayToggles {
+    show: CheckMenuItem<Wry>,
+    hide_fullscreen: CheckMenuItem<Wry>,
+    autostart: CheckMenuItem<Wry>,
+}
+
+/// Ticks the toggles from the real state (after a change from the settings window or a swipe).
+pub fn sync_toggles(app: &AppHandle) {
+    let Some(items) = app.try_state::<TrayToggles>() else { return };
+    let state = app.state::<IslandState>();
+    let marks = [
+        (&items.show, !state.is_user_hidden()),
+        (&items.hide_fullscreen, state.config().hide_on_fullscreen),
+        (&items.autostart, app.autolaunch().is_enabled().unwrap_or(false)),
+    ];
+    for (item, checked) in marks {
+        if let Err(e) = item.set_checked(checked) {
+            eprintln!("[tray] cannot tick a toggle: {e}");
+        }
+    }
+}
 
 /// The module check marks, kept so a tab switch of the settings window can tick them too.
 struct TrayModules(Vec<(&'static str, CheckMenuItem<Wry>)>);
@@ -127,6 +150,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         modules: module_items(app)?,
     };
 
+    app.manage(TrayToggles { show: items.show.clone(), hide_fullscreen: items.hide_fullscreen.clone(), autostart: items.autostart.clone() });
     app.manage(TrayMonitors(items.monitors.clone()));
     app.manage(TrayModules(items.modules.clone()));
     let mut screen = SubmenuBuilder::new(app, "Écran");
@@ -180,6 +204,7 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
         ID_HIDE_FULLSCREEN => {
             let next = settings::apply(app, |c| c.with_hide_on_fullscreen(!c.hide_on_fullscreen));
             items.hide_fullscreen.set_checked(next.hide_on_fullscreen).map_err(|e| e.to_string())?;
+            menu_settings::record(app);
             visibility::refresh(app)
         }
         ID_AUTOSTART => toggle_autostart(app, &items.autostart),
@@ -211,6 +236,7 @@ fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) -> Result<(), St
     let enabled = launcher.is_enabled().map_err(|e| e.to_string())?;
     let result = if enabled { launcher.disable() } else { launcher.enable() };
     result.map_err(|e| e.to_string())?;
+    menu_settings::record(app);
     item.set_checked(!enabled).map_err(|e| e.to_string())
 }
 

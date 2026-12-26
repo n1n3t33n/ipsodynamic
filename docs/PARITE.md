@@ -26,16 +26,16 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Ouvrir au survol · ✅ refermer quand le curseur s'en va
 - ✅ Molette / balayage à deux doigts pour changer d'onglet
 - ✅ Clic simple lecture/pause, double-clic pour ouvrir
-- ⬜ Ne pas déranger (dans l'île : plus d'alertes ni de bandeaux)
+- ✅ Ne pas déranger (dans l'île : plus d'alertes ni de bandeaux)
 - ✅ Contrôles rapides sur la pilule fermée (molette = volume, clic milieu)
-- 🟡 Alertes matérielles (volume, luminosité, Verr. Maj, chargeur, notifications) : interrupteur
-  général à ajouter
+- ✅ Alertes matérielles (volume, luminosité, Verr. Maj, chargeur, notifications) : interrupteur
+  général
 - 🔒 Cacher la fenêtre de volume/luminosité de Windows
-- ✅ Styles de mouvement · ⬜ vitesse des animations (0,5× à 2×)
-- ⬜ Balayage horizontal : changer d'onglet ou faire disparaître la pilule
-- 🟡 Lancer au démarrage de Windows (menu de la zone de notification) : à ajouter aux réglages
-- ⬜ Aide-mémoire des raccourcis et gestes · ⬜ Échap pour refermer · ⬜ Ctrl+V pour déposer sur
-  l'étagère · ⬜ clic droit sur la pilule : lecture, muet, ne pas déranger · 🔒 raccourcis globaux
+- ✅ Styles de mouvement · ✅ vitesse des animations (0,5× à 2×)
+- ✅ Balayage horizontal : changer d'onglet ou faire disparaître la pilule
+- ✅ Lancer au démarrage de Windows et masquer en plein écran, dans les réglages comme dans le menu
+- ⬜ Aide-mémoire des raccourcis et gestes · ✅ Échap pour refermer · ⬜ Ctrl+V pour déposer sur
+  l'étagère · ✅ clic droit sur la pilule : lecture, muet, ne pas déranger · 🔒 raccourcis globaux
 
 ## Apparence
 - ⬜ Thèmes en un clic (clair, sombre, verre opaque, néon, ambre, noir OLED) · ✅ clair / sombre

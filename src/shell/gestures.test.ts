@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gestureAction, waitsForDoubleClick, wheelControlsVolume, wheelVolume, type GestureSettings } from "./gestures";
+import { gestureAction, swipeTravel, waitsForDoubleClick, wheelControlsVolume, wheelVolume, type GestureSettings } from "./gestures";
 
 const DEFAULTS: GestureSettings = { clickAction: "open", middleClick: "playPause", pillWheel: "volume" };
 const PLAY_ON_CLICK: GestureSettings = { ...DEFAULTS, clickAction: "playPause" };
@@ -42,5 +42,17 @@ describe("wheel volume", () => {
     const first = wheelVolume(0, -60);
     expect(first).toEqual({ delta: 0, pendingPx: -60 });
     expect(wheelVolume(first.pendingPx, -50)).toEqual({ delta: 5, pendingPx: -10 });
+  });
+});
+
+describe("swipeTravel", () => {
+  it("dismisses after a long horizontal swipe", () => {
+    const first = swipeTravel(0, 90, 4);
+    expect(first).toEqual({ dismiss: false, pendingPx: 90 });
+    expect(swipeTravel(first.pendingPx, -80, 0).dismiss).toBe(true);
+  });
+
+  it("ignores vertical scrolling", () => {
+    expect(swipeTravel(120, 10, 40)).toEqual({ dismiss: false, pendingPx: 0 });
   });
 });

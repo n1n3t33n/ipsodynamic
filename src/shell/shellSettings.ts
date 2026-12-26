@@ -11,6 +11,8 @@ import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
 export type Material = "graphite" | "ink" | "porcelain" | "glass";
 export type Accent = "azure" | "mint" | "amber" | "coral" | "lilac" | "artwork" | "custom";
 export type MotionLevel = "full" | "reduced" | "off";
+/** A horizontal swipe on the island changes tab, or dismisses the island. */
+export type SwipeAction = "tabs" | "dismiss";
 export type MotionPreset = "spring" | "smooth" | "snappy" | "elastic" | "custom";
 /** "capsule": floats below the screen edge, every corner rounded; "notch": hangs from the edge. */
 export type IslandStyle = "capsule" | "notch";
@@ -44,8 +46,17 @@ export interface ShellSettings {
   position: { edge: DockEdge; horizontalOffset: number };
   compact: PillSettings;
   tabs: TabSettings;
-  motion: { level: MotionLevel; preset: MotionPreset; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
-  behavior: { openOnHover: boolean; settingsButton: boolean; autoCollapse: boolean; collapseDelay: number } & GestureSettings;
+  motion: { level: MotionLevel; preset: MotionPreset; speed: number; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
+  behavior: {
+    openOnHover: boolean;
+    settingsButton: boolean;
+    autoCollapse: boolean;
+    collapseDelay: number;
+    escapeCloses: boolean;
+    hudPopups: boolean;
+    doNotDisturb: boolean;
+    swipeAction: SwipeAction;
+  } & GestureSettings;
 }
 
 /** Same defaults as the Rust catalogue; used until the saved values arrive. */
@@ -103,7 +114,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showInbox: true,
     order: [...DEFAULT_TAB_ORDER],
   },
-  motion: { level: "full", preset: "spring", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
+  motion: { level: "full", preset: "spring", speed: 1, springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
   behavior: {
     openOnHover: false,
     settingsButton: true,
@@ -112,6 +123,10 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     pillWheel: "volume",
     autoCollapse: true,
     collapseDelay: 1.5,
+    escapeCloses: true,
+    hudPopups: true,
+    doNotDisturb: false,
+    swipeAction: "tabs",
   },
 };
 
@@ -178,6 +193,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       clickAction: oneOf(CLICK_ACTIONS, behavior.clickAction, d.behavior.clickAction),
       middleClick: oneOf(MIDDLE_CLICKS, behavior.middleClick, d.behavior.middleClick),
       pillWheel: oneOf(PILL_WHEELS, behavior.pillWheel, d.behavior.pillWheel),
+      swipeAction: behavior.swipeAction === "dismiss" ? "dismiss" : "tabs",
     },
   };
 }

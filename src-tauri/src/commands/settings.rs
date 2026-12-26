@@ -1,5 +1,6 @@
 use crate::core::dock::POSITION_SECTION;
 use crate::core::island_window;
+use crate::core::menu_settings;
 use crate::core::module::ModuleRegistry;
 use crate::core::tray;
 use crate::core::preferences::{self, schema::Section, Values};
@@ -28,6 +29,9 @@ pub fn set_setting(app: AppHandle, section: String, key: String, value: Value) -
     if section == island_window::CAPTURE_SECTION {
         island_window::apply_capture_privacy(&app);
     }
+    if section == menu_settings::SECTION {
+        menu_settings::apply(&app);
+    }
     notify_modules(&app, Some(&section));
     Ok(values)
 }
@@ -40,6 +44,9 @@ pub fn reset_settings(app: AppHandle, section: Option<String>) -> Result<Values,
     }
     if section.as_deref().is_none_or(|id| id == island_window::CAPTURE_SECTION) {
         island_window::apply_capture_privacy(&app);
+    }
+    if section.as_deref().is_none_or(|id| id == menu_settings::SECTION) {
+        menu_settings::apply(&app);
     }
     notify_modules(&app, section.as_deref());
     Ok(values)

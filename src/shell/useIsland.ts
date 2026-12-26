@@ -10,12 +10,14 @@ interface Behavior {
   autoCollapse: boolean;
   /** Seconds before an open island closes once the pointer has left it. */
   collapseDelay: number;
+  /** Escape closes the open island (while its window has the keyboard). */
+  escapeCloses: boolean;
 }
 
 const MS_PER_S = 1000;
 
 /** Island controller: drives the state machine and reports the island bounds to Rust. */
-export function useIsland({ openOnHover, autoCollapse, collapseDelay }: Behavior, edge: DockEdge) {
+export function useIsland({ openOnHover, autoCollapse, collapseDelay, escapeCloses }: Behavior, edge: DockEdge) {
   const ref = useRef<HTMLDivElement>(null);
   const reducer = useCallback((mode: IslandMode, event: IslandEvent) => nextMode(mode, event, openOnHover), [openOnHover]);
   const [mode, dispatch] = useReducer(reducer, "compact");
@@ -56,6 +58,15 @@ export function useIsland({ openOnHover, autoCollapse, collapseDelay }: Behavior
       element.removeEventListener("transitionend", report);
     };
   }, [edge]);
+
+  useEffect(() => {
+    if (!escapeCloses) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") dispatch("collapse");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [escapeCloses]);
 
   const onClick = useCallback(() => dispatch("click"), []);
 

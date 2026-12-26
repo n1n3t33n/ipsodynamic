@@ -5,6 +5,13 @@ import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 const base = DEFAULT_SHELL_SETTINGS.motion;
 
 describe("motion", () => {
+  it("a faster speed shortens the spring and the stagger", () => {
+    const fast = motionPrefs({ ...base, speed: 2 }, "full");
+    const normal = motionPrefs(base, "full");
+    expect(fast.springDuration).toBeCloseTo(normal.springDuration / 2);
+    expect(fast.stagger).toBeCloseTo(normal.stagger / 2);
+  });
+
   it("a ready-made style overrides the sliders", () => {
     const snappy = motionPrefs({ ...base, preset: "snappy", springDuration: 0.8, bounce: 0.4 }, "full");
     expect(snappy.springDuration).toBeLessThan(base.springDuration);

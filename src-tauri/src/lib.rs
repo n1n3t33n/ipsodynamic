@@ -52,6 +52,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     }
     app.manage(registry);
     tray::install(&handle)?;
+    core::menu_settings::record(&handle);
     if std::env::args().any(|arg| arg == SETTINGS_FLAG) {
         settings_window::open_later(&handle);
     }
@@ -67,6 +68,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::island::get_config,
             commands::island::set_island_rect,
+            commands::island::hide_island,
             commands::agents::get_agent_sessions,
             commands::media::get_media_state,
             commands::media::media_control,

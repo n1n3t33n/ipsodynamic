@@ -9,6 +9,7 @@ pub mod drop_target;
 pub mod fullscreen;
 pub mod geometry;
 pub mod island_window;
+pub mod menu_settings;
 pub mod module;
 pub mod preferences;
 pub mod settings_window;

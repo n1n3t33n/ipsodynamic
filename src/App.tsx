@@ -17,7 +17,8 @@ import { controlSystem } from "./modules/system/ipc";
 import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
-import { pillContent, pillIndicators } from "./shell/pill";
+import { mutedItems, pillContent, pillIndicators } from "./shell/pill";
+import { hideIsland, openQuickMenu } from "./shell/quickMenu";
 import { useIsland } from "./shell/useIsland";
 import { usePillGestures, type GestureTargets } from "./shell/usePillGestures";
 import { useEnabledModules } from "./shell/useEnabledModules";
@@ -36,11 +37,21 @@ const playPause = () => {
 const stepVolume = (delta: number) => {
   controlSystem({ type: "stepVolume", delta }).catch((e) => console.error("[gestures] volume failed", e));
 };
+const toggleMute = () => {
+  controlSystem({ type: "toggleMute" }).catch((e) => console.error("[gestures] mute failed", e));
+};
+const dismiss = () => {
+  hideIsland().catch((e) => console.error("[gestures] cannot hide the island", e));
+};
 
 export default function App() {
   const { settings, motion } = useShellSettings();
   const { ref, mode, onClick } = useIsland(settings.behavior, settings.position.edge);
-  const targets: GestureTargets = { island: onClick, playPause, stepVolume };
+  const dnd = settings.behavior.doNotDisturb;
+  const menu = () => {
+    openQuickMenu(dnd, { playPause, toggleMute, openSettings: openSettingsWindow }).catch((e) => console.error("[menu] cannot open", e));
+  };
+  const targets: GestureTargets = { island: onClick, playPause, stepVolume, dismiss, menu };
   const gestures = usePillGestures(mode, settings.behavior, targets);
   const enabledModules = useEnabledModules();
   const modules = [
@@ -57,10 +68,16 @@ export default function App() {
     useClockContent(enabledModules.system === true),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
-  const pill = pillContent(contents, settings.compact);
+  const pill = pillContent(contents, settings.compact, mutedItems(settings.behavior));
   const indicators = pillIndicators(contents, settings.compact);
   const cover = coverBackdrop(useMediaSettings(), contents.some((c) => c.id === "media"));
-  const tabs = useTabs(contents, enabledModules, settings.tabs, mode, pill);
+  const tabController = useTabs(contents, enabledModules, settings.tabs, mode, pill);
+  // Do not disturb hides the bell's alert; a swipe that dismisses no longer changes tab.
+  const tabs = {
+    ...tabController,
+    inboxAlert: tabController.inboxAlert && !dnd,
+    onPanelWheel: settings.behavior.swipeAction === "dismiss" ? () => undefined : tabController.onPanelWheel,
+  };
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
       <Island

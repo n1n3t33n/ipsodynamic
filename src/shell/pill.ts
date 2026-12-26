@@ -27,9 +27,17 @@ function pillAllows(content: IslandContent, settings: PillSettings): boolean {
   return content.pill === undefined || settings[SHOW_KEY[content.pill]];
 }
 
+/** Brief pop-ups of the closed island: hardware changes and new notifications. */
+const POPUPS: readonly PillItem[] = ["system", "notifications"];
+
+/** Which badges are silenced: pop-ups when they are off or "do not disturb" is on. */
+export function mutedItems(behavior: { hudPopups: boolean; doNotDisturb: boolean }): readonly PillItem[] {
+  return behavior.hudPopups && !behavior.doNotDisturb ? [] : POPUPS;
+}
+
 /** The content the closed island shows: the most important allowed one that has a badge. */
-export function pillContent(ordered: readonly IslandContent[], settings: PillSettings): IslandContent | undefined {
-  return badgeContent(ordered.filter((c) => pillAllows(c, settings)));
+export function pillContent(ordered: readonly IslandContent[], settings: PillSettings, muted: readonly PillItem[] = []): IslandContent | undefined {
+  return badgeContent(ordered.filter((c) => pillAllows(c, settings) && !(c.pill !== undefined && muted.includes(c.pill))));
 }
 
 /** Marks kept at the closed island's edge whatever its badge (camera, microphone in use). */

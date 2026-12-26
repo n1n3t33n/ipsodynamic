@@ -295,6 +295,9 @@ fn motion() -> Section {
             field("Ressort", "bounce", "Rebond", range(0.0, 0.4, 0.02, ""), json!(0.18))
                 .help("0 : aucun dépassement ; 0,4 : très élastique.")
                 .when("preset", json!("custom")),
+            field("Ressort", "speed", "Vitesse", range(0.5, 2.0, 0.25, "×"), json!(1))
+                .help("Au-dessus de 1, l'île s'ouvre et se referme plus vite.")
+                .when("level", json!("full")),
             field("Contenu", "contentBlur", "Fondu avec flou", FieldKind::Toggle, json!(true))
                 .help("Le texte de la pilule apparaît en sortant d'un flou.")
                 .when("level", json!("full")),
@@ -329,6 +332,18 @@ fn behaviour() -> Section {
             ),
             field("Gestes sur l'île fermée", "pillWheel", "Molette", choice(&[("volume", "Règle le volume"), ("none", "Rien")]), json!("volume"))
                 .help("Ouverte, la molette change d'onglet (réglable dans Onglets)."),
+            field(
+                "Gestes sur l'île fermée",
+                "swipeAction",
+                "Balayage horizontal",
+                choice(&[("tabs", "Change d'onglet"), ("dismiss", "Fait disparaître l'île")]),
+                json!("tabs"),
+            )
+            .help("Deux doigts sur le pavé tactile, ou molette inclinée. L'île revient par « Afficher l'île » dans la zone de notification."),
+            field("Alertes", "hudPopups", "Alertes rapides dans la pilule", FieldKind::Toggle, json!(true))
+                .help("Volume, luminosité, Verr. Maj, chargeur et nouvelles notifications s'affichent un instant."),
+            field("Alertes", "doNotDisturb", "Ne pas déranger", FieldKind::Toggle, json!(false))
+                .help("Plus aucune alerte ni notification dans la pilule ; minuteurs et musique restent visibles."),
             field("Confidentialité", "hideFromCapture", "Masquer l'île des captures d'écran", FieldKind::Toggle, json!(false))
                 .help("Elle n'apparaît plus dans les captures, les enregistrements ni les partages d'écran."),
             field("Fermeture", "autoCollapse", "Fermer quand la souris s'en va", FieldKind::Toggle, json!(true))
@@ -336,6 +351,10 @@ fn behaviour() -> Section {
             field("Fermeture", "collapseDelay", "Fermer après", range(0.5, 6.0, 0.25, "s"), json!(1.5))
                 .help("Délai après le départ de la souris.")
                 .when("autoCollapse", json!(true)),
+            field("Fermeture", "escapeCloses", "Échap referme l'île", FieldKind::Toggle, json!(true)),
+            field("Windows", "autostart", "Lancer au démarrage de Windows", FieldKind::Toggle, json!(false)),
+            field("Windows", "hideOnFullscreen", "Masquer pendant les applications plein écran", FieldKind::Toggle, json!(true))
+                .help("Jeux, présentations et vidéos en plein écran."),
         ],
     }
 }

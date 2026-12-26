@@ -6,6 +6,12 @@ use tauri::State;
 /// Largest island the UI may report, in logical px. Guards against bogus values.
 const MAX_ISLAND_SIDE_PX: f64 = 4096.0;
 
+/// A horizontal swipe on the island (when set to dismiss): hidden until the menu shows it.
+#[tauri::command]
+pub fn hide_island(app: tauri::AppHandle) -> Result<(), String> {
+    crate::core::menu_settings::hide_island(&app)
+}
+
 #[tauri::command]
 pub fn get_config(state: State<'_, IslandState>) -> AppConfig {
     state.config()
