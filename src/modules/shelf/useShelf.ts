@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { clearShelf, dragOut, getShelf, onShelfHover, onShelfItems, removeShelfItem } from "./ipc";
+import { bundleShelf, clearShelf, dragOut, getShelf, onShelfHover, onShelfItems, removeShelfItem } from "./ipc";
+import { BUNDLE_ERROR_MS, localDay, type BundleStatus } from "./shelf";
 import type { ShelfItem } from "./types";
 
 function report(action: string) {
@@ -10,6 +11,7 @@ function report(action: string) {
 export function useShelf() {
   const [items, setItems] = useState<ShelfItem[]>([]);
   const [hovering, setHovering] = useState(false);
+  const [bundleStatus, setBundleStatus] = useState<BundleStatus>("idle");
 
   useEffect(() => {
     let live = true;
@@ -35,5 +37,21 @@ export function useShelf() {
     clearShelf().catch(report("clear"));
   }, []);
 
-  return { items, hovering, drag, remove, clear };
+  const bundle = useCallback(() => {
+    setBundleStatus("busy");
+    bundleShelf(localDay(new Date()))
+      .then(() => setBundleStatus("idle"))
+      .catch((e) => {
+        report("bundle")(e);
+        setBundleStatus("failed");
+      });
+  }, []);
+
+  useEffect(() => {
+    if (bundleStatus !== "failed") return;
+    const timer = window.setTimeout(() => setBundleStatus("idle"), BUNDLE_ERROR_MS);
+    return () => window.clearTimeout(timer);
+  }, [bundleStatus]);
+
+  return { items, hovering, drag, remove, clear, bundle, bundleStatus };
 }

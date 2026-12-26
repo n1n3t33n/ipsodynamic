@@ -15,6 +15,11 @@ export function removeShelfItem(id: number): Promise<void> {
   return invoke("shelf_remove", { id });
 }
 
+/** A new ZIP of the shelf in Downloads; it then shows up on the shelf. */
+export function bundleShelf(day: string): Promise<void> {
+  return invoke("shelf_bundle", { day });
+}
+
 export function clearShelf(): Promise<void> {
   return invoke("shelf_clear");
 }

@@ -1,6 +1,8 @@
 //! Shelf module: drop files on the island to keep them at hand, then drag them out
-//! again (always as a copy: the original is never moved). Memory only.
+//! again (always as a copy: the original is never moved). The list lives in memory; the
+//! only file ever written is a ZIP the user asks for, new, in Downloads.
 
+mod archive;
 pub mod model;
 
 use crate::core::drop_target::{self, DropTarget};
@@ -71,6 +73,15 @@ impl ShelfStore {
     fn forget(&self) {
         let mut shelf = lock(&self.shelf);
         *shelf = shelf.cleared();
+    }
+
+    /// Bundles what is still on disk into a new ZIP in Downloads, then puts it on the shelf.
+    pub fn bundle(&self, app: &AppHandle, day: &str) -> Result<(), String> {
+        let items: Vec<(PathBuf, bool)> = lock(&self.shelf).entries().into_iter().filter(|(path, _)| path.exists()).collect();
+        let folder = app.path().download_dir().map_err(|e| format!("Downloads folder not found: {e}"))?;
+        let archive = archive::bundle(&items, &folder, day)?;
+        self.add(app, &[archive]);
+        Ok(())
     }
 
     /// Path of an item that still exists on disk.

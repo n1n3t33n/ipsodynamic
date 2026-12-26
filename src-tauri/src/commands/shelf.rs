@@ -25,6 +25,14 @@ pub fn shelf_remove(app: AppHandle, id: u64) -> Result<(), String> {
     Ok(())
 }
 
+/// Bundles the shelf into a ZIP in Downloads; `day` (2026-12-26) names it. Off the main
+/// thread: a large folder takes a while.
+#[tauri::command]
+pub async fn shelf_bundle(app: AppHandle, day: String) -> Result<(), String> {
+    let store = store(&app)?.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || store.bundle(&app, &day)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub fn shelf_clear(app: AppHandle) -> Result<(), String> {
     store(&app)?.clear(&app);

@@ -1,7 +1,7 @@
 import type { DragEvent, MouseEvent } from "react";
-import { ArrowDownToLine, X } from "lucide-react";
-import { ICON_MD, ICON_STROKE } from "../../shell/icons";
-import { kindLabel, shelfTitle, tileTitle } from "./shelf";
+import { ArrowDownToLine, FileArchive, X } from "lucide-react";
+import { ICON_MD, ICON_SM, ICON_STROKE } from "../../shell/icons";
+import { bundleLabel, kindLabel, shelfTitle, tileTitle, type BundleStatus } from "./shelf";
 import type { ShelfItem } from "./types";
 import "./shelf.css";
 
@@ -24,10 +24,12 @@ interface PanelProps {
   onDragOut: (id: number) => void;
   onRemove: (id: number) => void;
   onClear: () => void;
+  onBundle: () => void;
+  bundleStatus: BundleStatus;
 }
 
 /** Files kept at hand: drag a tile out to copy the file elsewhere. */
-export function ShelfPanel({ items, onDragOut, onRemove, onClear }: PanelProps) {
+export function ShelfPanel({ items, onDragOut, onRemove, onClear, onBundle, bundleStatus }: PanelProps) {
   const stop = (event: MouseEvent) => event.stopPropagation(); // must not collapse the island
   const startDrag = (id: number) => (event: DragEvent) => {
     event.preventDefault(); // the native drag (Rust) replaces the browser one
@@ -37,9 +39,22 @@ export function ShelfPanel({ items, onDragOut, onRemove, onClear }: PanelProps) 
     <div className="shelf-panel" onClick={stop}>
       <div className="shelf-header">
         <span>{shelfTitle(items.length)}</span>
-        <button type="button" className="shelf-link" onClick={onClear}>
-          Vider
-        </button>
+        <span className="shelf-actions">
+          <button
+            type="button"
+            className={`shelf-link${bundleStatus === "failed" ? " shelf-link--failed" : ""}`}
+            onClick={onBundle}
+            disabled={bundleStatus === "busy"}
+            title="Regrouper l'étagère dans un ZIP, dans Téléchargements"
+            aria-live="polite"
+          >
+            <FileArchive size={ICON_SM} strokeWidth={ICON_STROKE} aria-hidden />
+            {bundleLabel(bundleStatus)}
+          </button>
+          <button type="button" className="shelf-link" onClick={onClear}>
+            Vider
+          </button>
+        </span>
       </div>
       <ul className="shelf-tiles">
         {items.map((item) => (

@@ -94,6 +94,8 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
   - **Étagère** : glisse un fichier ou un dossier sur la pilule pour le garder sous la main, puis
     fais glisser sa tuile vers un dossier ou une application pour l'y **copier** (l'original n'est
     jamais déplacé). L'étagère ne garde que le chemin ; elle se vide quand on désactive le module.
+    *ZIP* regroupe tout dans une nouvelle archive « Dépôt AAAA-MM-JJ.zip » de Téléchargements
+    (jamais écrasée), qui rejoint l'étagère ; les fichiers d'origine sont seulement lus.
   - **Notifications** : montre les notifications Windows des applications que tu choisis (aucune par
     défaut) dans le menu de l'icône : Notifications › Applications suivies (la liste se remplit avec les
     applications qui envoient des notifications). Le même menu, comme Réglages › Notifications, règle ce qui

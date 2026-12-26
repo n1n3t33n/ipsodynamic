@@ -29,7 +29,15 @@
   font-weight: var(--weight-bold);
 }
 
+.shelf-actions {
+  display: flex;
+  gap: 14px;
+}
+
 .shelf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 0;
   border: 0;
   background: none;
@@ -39,8 +47,17 @@
   cursor: pointer;
 }
 
-.shelf-link:hover {
+.shelf-link:hover:not(:disabled) {
   color: var(--fg);
+}
+
+.shelf-link:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.shelf-link--failed {
+  color: var(--status-danger);
 }
 
 .shelf-tiles {

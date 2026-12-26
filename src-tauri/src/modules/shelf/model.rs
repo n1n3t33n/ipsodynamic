@@ -1,5 +1,5 @@
 //! Pure shelf: files and folders dropped on the island, kept by path only
-//! (never copied, moved or opened). Newest first, no duplicates, bounded.
+//! (never moved or changed; read only to bundle them in a ZIP). Newest first, no duplicates, bounded.
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -79,6 +79,11 @@ impl Shelf {
     /// Empty shelf that keeps counting ids, so an old id never points at a new file.
     pub fn cleared(&self) -> Shelf {
         Shelf { items: Vec::new(), next_id: self.next_id }
+    }
+
+    /// Paths still on the shelf with their kind (true = folder), for the archive.
+    pub fn entries(&self) -> Vec<(PathBuf, bool)> {
+        self.items.iter().map(|i| (i.path.clone(), i.is_dir)).collect()
     }
 
     pub fn views(&self, exists: impl Fn(&Path) -> bool) -> Vec<ShelfView> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kindLabel, shelfTitle, tileTitle } from "./shelf";
+import { kindLabel, shelfTitle, tileTitle, bundleLabel, localDay } from "./shelf";
 import type { ShelfItem } from "./types";
 
 const item = (name: string, extra: Partial<ShelfItem> = {}): ShelfItem => ({
@@ -29,5 +29,14 @@ describe("shelf view", () => {
   it("explains missing files", () => {
     expect(tileTitle(item("a.txt", { missing: true }))).toContain("déplacé ou supprimé");
     expect(tileTitle(item("a.txt"))).toContain("glisser");
+  });
+});
+
+describe("shelf archive", () => {
+  it("names the day in local time and words the button", () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(bundleLabel("idle")).toBe("ZIP");
+    expect(bundleLabel("busy")).toBe("Compression…");
+    expect(bundleLabel("failed")).toBe("Archive impossible");
   });
 });
