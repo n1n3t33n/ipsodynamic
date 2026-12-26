@@ -10,10 +10,10 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Style au repos : capsule flottante, encoche collée au bord, fine ligne
 - ⬜ Compagnon animé (trois personnages au choix) qui vit dans l'île et réagit à la musique, aux
   minuteurs, à la batterie et aux clics
-- ✅ Largeur et épaisseur de la pilule · ⬜ case « adapter la taille à chaque onglet »
+- ✅ Largeur et épaisseur de la pilule · ✅ chaque onglet prend la taille de son contenu (toujours)
 - ✅ Éléments de la pilule fermée : heure, musique, barres animées, minuteur, points caméra/micro
   · ⬜ compagnon
-- ✅ Décalage depuis le bord et décalage horizontal · ⬜ bouton « recentrer »
+- ✅ Décalage depuis le bord et décalage horizontal · ✅ recentrer (bouton de remise à zéro du curseur)
 
 ## Écrans
 - ✅ Masquer pendant les applications plein écran
@@ -34,7 +34,7 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Styles de mouvement · ✅ vitesse des animations (0,5× à 2×)
 - ✅ Balayage horizontal : changer d'onglet ou faire disparaître la pilule
 - ✅ Lancer au démarrage de Windows et masquer en plein écran, dans les réglages comme dans le menu
-- ⬜ Aide-mémoire des raccourcis et gestes · ✅ Échap pour refermer · ⬜ Ctrl+V pour déposer sur
+- ✅ Aide-mémoire des raccourcis et gestes (Réglages › À propos) · ✅ Échap pour refermer · ✅ Ctrl+V pour déposer sur
   l'étagère · ✅ clic droit sur la pilule : lecture, muet, ne pas déranger · 🔒 raccourcis globaux
 
 ## Apparence
@@ -60,12 +60,12 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
   · ⬜ notification de test
 
 ## Presse-papier
-- ✅ Historique activable · ⬜ bouton « tout effacer » dans les réglages
+- ✅ Historique activable · ✅ bouton « tout effacer » dans les réglages (À propos)
 
 ## À propos
-- ⬜ Surcouche de diagnostic (images/s, mémoire, mise à l'échelle)
+- ✅ Surcouche de diagnostic (Ctrl+Maj+D sur l'île : images/s, mémoire, mise à l'échelle, IPC)
 - ⬜ Visite guidée des fonctions
-- ⬜ Récapitulatif : raccourcis actifs, écoute des notifications, version
+- ✅ Récapitulatif : raccourcis actifs, ne pas déranger, alertes, version
 
 ## Fonctions vues dans l'île elle-même
 - 🔒 Miroir (webcam) · 🔒 échange de fichiers avec le téléphone par QR code (serveur local)

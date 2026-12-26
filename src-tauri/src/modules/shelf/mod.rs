@@ -57,6 +57,13 @@ impl ShelfStore {
         self.publish(app);
     }
 
+    /// Ctrl+V on the island: the files copied in Explorer join the shelf (none: nothing happens).
+    pub fn paste(&self, app: &AppHandle) -> Result<usize, String> {
+        let paths = copied_files()?;
+        self.add(app, &paths);
+        Ok(paths.len())
+    }
+
     pub fn remove(&self, app: &AppHandle, id: u64) {
         {
             let mut shelf = lock(&self.shelf);
@@ -111,6 +118,25 @@ impl ShelfStore {
             _ => {}
         }
     }
+}
+
+/// Files and folders copied to the clipboard (Ctrl+C in Explorer). Only read: nothing changes.
+#[cfg(windows)]
+fn copied_files() -> Result<Vec<PathBuf>, String> {
+    use clipboard_win::{formats, raw, Clipboard};
+    const OPEN_ATTEMPTS: usize = 10;
+    let _open = Clipboard::new_attempts(OPEN_ATTEMPTS).map_err(|e| format!("clipboard busy: {e}"))?;
+    if !raw::is_format_avail(formats::CF_HDROP) {
+        return Ok(Vec::new());
+    }
+    let mut names = Vec::new();
+    raw::get_file_list(&mut names).map_err(|e| format!("cannot read the copied files: {e}"))?;
+    Ok(names.into_iter().map(PathBuf::from).collect())
+}
+
+#[cfg(not(windows))]
+fn copied_files() -> Result<Vec<PathBuf>, String> {
+    Ok(Vec::new())
 }
 
 /// Starts a native drag of `path` out of the island, as a copy. Runs on the UI thread.

@@ -598,3 +598,13 @@ body {
 .st-crash p {
   margin: 0;
 }
+
+/* Shortcut reference: the gesture on the left, what it does on the right. */
+.st-shortcuts {
+  margin: 0;
+}
+
+.st-shortcuts dd {
+  margin: 0;
+  text-align: right;
+}

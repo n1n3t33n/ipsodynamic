@@ -19,6 +19,12 @@ pub fn shelf_drag_out(app: AppHandle, id: u64) -> Result<(), String> {
     shelf::drag_out(&app, path)
 }
 
+/// Ctrl+V on the island; returns how many copied files were added.
+#[tauri::command]
+pub fn shelf_paste(app: AppHandle) -> Result<usize, String> {
+    store(&app)?.paste(&app)
+}
+
 #[tauri::command]
 pub fn shelf_remove(app: AppHandle, id: u64) -> Result<(), String> {
     store(&app)?.remove(&app, id);

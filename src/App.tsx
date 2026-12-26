@@ -19,6 +19,8 @@ import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
 import { mutedItems, pillContent, pillIndicators } from "./shell/pill";
 import { hideIsland, openQuickMenu } from "./shell/quickMenu";
+import { DiagnosticsOverlay } from "./shell/DiagnosticsOverlay";
+import { useDiagnostics } from "./shell/useDiagnostics";
 import { useIsland } from "./shell/useIsland";
 import { usePillGestures, type GestureTargets } from "./shell/usePillGestures";
 import { useEnabledModules } from "./shell/useEnabledModules";
@@ -78,6 +80,7 @@ export default function App() {
     inboxAlert: tabController.inboxAlert && !dnd,
     onPanelWheel: settings.behavior.swipeAction === "dismiss" ? () => undefined : tabController.onPanelWheel,
   };
+  const diagnostics = useDiagnostics();
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
       <Island
@@ -95,6 +98,7 @@ export default function App() {
         onOpenSettings={settings.behavior.settingsButton ? openSettingsWindow : undefined}
         cover={cover}
       />
+      {diagnostics && <DiagnosticsOverlay figures={diagnostics} />}
     </MotionConfig>
   );
 }

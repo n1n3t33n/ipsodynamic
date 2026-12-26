@@ -88,6 +88,7 @@ pub fn run() {
             commands::shelf::shelf_drag_out,
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
+            commands::shelf::shelf_paste,
             commands::shelf::shelf_bundle,
             commands::notifications::get_notifications,
             commands::notes::get_note,

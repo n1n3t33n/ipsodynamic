@@ -1,7 +1,9 @@
-import { Search, X } from "lucide-react";
+import { useState } from "react";
+import { Info, Search, X } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { ICON_MD, ICON_SM, ICON_STROKE } from "../shell/icons";
 import { useShellSettings } from "../shell/useShellSettings";
+import { AboutPage } from "./AboutPage";
 import { ConfirmButton } from "./ConfirmButton";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { sectionIcon } from "./sectionIcons";
@@ -13,7 +15,9 @@ import "./settings.css";
 export default function SettingsApp() {
   const { motion } = useShellSettings(); // the window wears the chosen material too
   const editor = useSettingsEditor();
-  const shown = editor.searching ? editor.visible : editor.active ? [editor.active] : [];
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const showAbout = aboutOpen && !editor.searching;
+  const shown = showAbout ? [] : editor.searching ? editor.visible : editor.active ? [editor.active] : [];
 
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
@@ -34,7 +38,7 @@ export default function SettingsApp() {
             <ul className="st-nav">
               {editor.schema.map((section) => {
                 const Icon = sectionIcon(section.icon);
-                const current = !editor.searching && editor.active?.id === section.id;
+                const current = !editor.searching && !aboutOpen && editor.active?.id === section.id;
                 return (
                   <li key={section.id}>
                     <button
@@ -43,6 +47,7 @@ export default function SettingsApp() {
                       aria-current={current ? "page" : undefined}
                       onClick={() => {
                         editor.setQuery("");
+                        setAboutOpen(false);
                         editor.setActiveId(section.id);
                       }}
                     >
@@ -52,6 +57,20 @@ export default function SettingsApp() {
                   </li>
                 );
               })}
+              <li>
+                <button
+                  type="button"
+                  className={`st-nav__item${showAbout ? " st-nav__item--current" : ""}`}
+                  aria-current={showAbout ? "page" : undefined}
+                  onClick={() => {
+                    editor.setQuery("");
+                    setAboutOpen(true);
+                  }}
+                >
+                  <Info size={ICON_MD} strokeWidth={ICON_STROKE} aria-hidden />
+                  À propos
+                </button>
+              </li>
             </ul>
           </nav>
           <ConfirmButton
@@ -63,6 +82,11 @@ export default function SettingsApp() {
         </aside>
 
         <main className="st-main">
+          {showAbout && (
+            <ErrorBoundary>
+              <AboutPage values={editor.values} />
+            </ErrorBoundary>
+          )}
           {shown.map((section) => (
             <ErrorBoundary key={section.id}>
               <SettingsSection

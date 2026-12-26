@@ -1,5 +1,8 @@
 /** Bridge to the Rust shelf module: only ids go back, never paths. */
 import { invoke } from "@tauri-apps/api/core";
+
+/** Adds the files copied in Explorer; resolves to how many were added. */
+export const pasteShelf = () => invoke<number>("shelf_paste");
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ShelfItem } from "./types";
 

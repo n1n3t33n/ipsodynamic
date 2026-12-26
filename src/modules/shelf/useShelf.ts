@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { bundleShelf, clearShelf, dragOut, getShelf, onShelfHover, onShelfItems, removeShelfItem } from "./ipc";
+import { bundleShelf, clearShelf, dragOut, getShelf, onShelfHover, onShelfItems, pasteShelf, removeShelfItem } from "./ipc";
 import { BUNDLE_ERROR_MS, localDay, type BundleStatus } from "./shelf";
 import type { ShelfItem } from "./types";
 
@@ -25,6 +25,17 @@ export function useShelf() {
       itemsListener.then((stop) => stop()).catch(report("unlisten"));
       hoverListener.then((stop) => stop()).catch(report("unlisten"));
     };
+  }, []);
+
+  // Ctrl+V while the island has the keyboard: copied files join the shelf.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "v" || !event.ctrlKey) return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      pasteShelf().catch(report("paste"));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const drag = useCallback((id: number) => {
