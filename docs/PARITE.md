@@ -1,0 +1,71 @@
+# Parité fonctionnelle avec l'île de référence
+
+Inventaire, rédigé avec nos propres mots, des options observées dans les captures de l'application
+de référence (dossier d'exemple local, supprimé ensuite). Aucun texte, code, image ni nom de cette
+application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · 🟡 partiel · ⬜ à faire ·
+🔒 demande un accord (touche à Windows, au réseau ou au clavier global).
+
+## Position et ancrage
+- ✅ Bord haut ou bas · ⬜ bords gauche et droite (pilule verticale qui s'ouvre vers l'intérieur)
+- ✅ Style au repos : capsule flottante, encoche collée au bord, fine ligne
+- ⬜ Compagnon animé (trois personnages au choix) qui vit dans l'île et réagit à la musique, aux
+  minuteurs, à la batterie et aux clics
+- ✅ Largeur et épaisseur de la pilule · ⬜ case « adapter la taille à chaque onglet »
+- ✅ Éléments de la pilule fermée : heure, musique, barres animées, minuteur, points caméra/micro
+  · ⬜ compagnon
+- ✅ Décalage depuis le bord et décalage horizontal · ⬜ bouton « recentrer »
+
+## Écrans
+- ✅ Masquer pendant les applications plein écran
+- ⬜ Suivre le curseur d'un écran à l'autre
+- ⬜ Agrandir automatiquement sur les écrans à forte mise à l'échelle (> 150 %)
+- ✅ Masquer l'île des captures et enregistrements d'écran
+- 🟡 Liste des écrans détectés (définition, mise à l'échelle) avec bouton « actualiser »
+
+## Interactions
+- ✅ Ouvrir au survol · ✅ refermer quand le curseur s'en va
+- ✅ Molette / balayage à deux doigts pour changer d'onglet
+- ✅ Clic simple lecture/pause, double-clic pour ouvrir
+- ⬜ Ne pas déranger (dans l'île : plus d'alertes ni de bandeaux)
+- ✅ Contrôles rapides sur la pilule fermée (molette = volume, clic milieu)
+- 🟡 Alertes matérielles (volume, luminosité, Verr. Maj, chargeur, notifications) : interrupteur
+  général à ajouter
+- 🔒 Cacher la fenêtre de volume/luminosité de Windows
+- ✅ Styles de mouvement · ⬜ vitesse des animations (0,5× à 2×)
+- ⬜ Balayage horizontal : changer d'onglet ou faire disparaître la pilule
+- 🟡 Lancer au démarrage de Windows (menu de la zone de notification) : à ajouter aux réglages
+- ⬜ Aide-mémoire des raccourcis et gestes · ⬜ Échap pour refermer · ⬜ Ctrl+V pour déposer sur
+  l'étagère · ⬜ clic droit sur la pilule : lecture, muet, ne pas déranger · 🔒 raccourcis globaux
+
+## Apparence
+- ⬜ Thèmes en un clic (clair, sombre, verre opaque, néon, ambre, noir OLED) · ✅ clair / sombre
+- ⬜ Polices au choix (afficheur 7 segments, matrice de points, géométriques, mono…) · ✅ Inter / système
+- ⬜ Fonds animés (shaders WebGL) avec intensité réglable et éditeur personnalisé
+- ✅ Couleur d'accent, y compris d'après la pochette
+- ⬜ Style de la barre de progression : lueur, vague, barres d'égaliseur, segments
+- ✅ Lueur de la pochette · ⬜ force de la lueur et richesse des couleurs · ⬜ économie GPU au repos
+  · ⬜ contraste élevé
+- ✅ Paroles synchronisées automatiques
+
+## Widgets et applications
+- ✅ Météo (vue d'ensemble) · ⬜ météo aussi dans la pilule fermée
+- ⬜ Nom et force du Wi-Fi (option, Windows peut demander l'accès à la position)
+- ✅ Applications épinglées · ⬜ ajout par nom + lien, propositions toutes prêtes
+- ⬜ Petits widgets scriptables (JavaScript isolé, lecture seule)
+
+## Assistants IA et hooks
+- ⬜ Onglet d'assistants web (liste modifiable, HTTPS uniquement, valeurs par défaut)
+- ✅ Suivi des agents de code · ⬜ bandeau quand un agent a fini · ⬜ connecteurs supplémentaires
+  · ⬜ notification de test
+
+## Presse-papier
+- ✅ Historique activable · ⬜ bouton « tout effacer » dans les réglages
+
+## À propos
+- ⬜ Surcouche de diagnostic (images/s, mémoire, mise à l'échelle)
+- ⬜ Visite guidée des fonctions
+- ⬜ Récapitulatif : raccourcis actifs, écoute des notifications, version
+
+## Fonctions vues dans l'île elle-même
+- 🔒 Miroir (webcam) · 🔒 échange de fichiers avec le téléphone par QR code (serveur local)
+- 🔒 Spectre audio réel

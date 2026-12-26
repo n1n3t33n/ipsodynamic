@@ -1,5 +1,7 @@
 # ipsodynamic — Roadmap
 
+> Liste détaillée des options encore à reproduire : [docs/PARITE.md](docs/PARITE.md).
+
 Île dynamique (« Dynamic Island ») pour Windows, écrite par nous, adaptée à ce PC.
 
 ## Règle de départ : conception propre (« clean-room »)
