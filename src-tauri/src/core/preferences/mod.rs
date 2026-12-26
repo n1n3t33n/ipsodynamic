@@ -19,11 +19,29 @@ pub type Values = BTreeMap<String, Map<String, Value>>;
 
 /// Island sections first, then one per module that has settings.
 pub fn sections(app: &AppHandle) -> Vec<Section> {
-    let mut all = catalog::shell_sections();
+    let legacy_monitor = app.try_state::<super::state::IslandState>().map_or(0, |s| s.config().monitor_index);
+    let mut all = catalog::shell_sections(&screens(app), legacy_monitor);
     if let Some(registry) = app.try_state::<ModuleRegistry>() {
         all.extend(registry.modules().iter().filter_map(|m| m.settings_section()));
     }
     all
+}
+
+/// Screens in OS order; the primary one is found by its position and size.
+fn screens(app: &AppHandle) -> Vec<catalog::Screen> {
+    let primary = app.primary_monitor().ok().flatten().map(|m| (*m.position(), *m.size()));
+    let monitors = app.available_monitors().unwrap_or_else(|e| {
+        eprintln!("[settings] cannot list the screens: {e}");
+        Vec::new()
+    });
+    monitors
+        .iter()
+        .map(|m| catalog::Screen {
+            width: m.size().width,
+            height: m.size().height,
+            primary: primary == Some((*m.position(), *m.size())),
+        })
+        .collect()
 }
 
 /// Every field's value: the stored one when valid, else its default.
@@ -98,7 +116,7 @@ mod tests {
     use serde_json::json;
 
     fn shell() -> Vec<Section> {
-        catalog::shell_sections()
+        catalog::shell_sections(&[], 0)
     }
 
     #[test]

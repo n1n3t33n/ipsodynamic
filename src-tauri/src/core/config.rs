@@ -61,7 +61,8 @@ impl AppConfig {
         Self { module_settings, ..self.clone() }
     }
 
-    /// Returns a new config targeting another monitor.
+    /// Returns a new config targeting another monitor (the old tray setting, kept for tests).
+    #[cfg(test)]
     pub fn with_monitor(&self, monitor_index: usize) -> Self {
         Self { monitor_index, ..self.clone() }
     }

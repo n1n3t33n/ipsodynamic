@@ -2,14 +2,43 @@
 //! sections through `IslandModule::settings_section`. Values are read by `src/shell/shellSettings.ts`.
 
 use super::schema::build::{choice, field, order, range};
-use super::schema::{FieldKind, Section};
+use super::schema::{ChoiceOption, Field, FieldKind, Section};
 use serde_json::json;
 
 /// The island window is 520 px wide (tauri.conf.json); the open island must fit inside.
 const MAX_ISLAND_WIDTH_PX: f64 = 500.0;
 
-pub fn shell_sections() -> Vec<Section> {
-    vec![appearance(), shape(), position(), compact(), tabs(), motion(), behaviour()]
+/// A screen the island can sit on, in the order the OS lists them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Screen {
+    pub width: u32,
+    pub height: u32,
+    pub primary: bool,
+}
+
+/// `screens` fills the "Écran" choice; it changes when a screen is plugged in or out.
+/// `legacy_monitor` is the screen chosen before this setting existed: it stays the default.
+pub fn shell_sections(screens: &[Screen], legacy_monitor: usize) -> Vec<Section> {
+    vec![appearance(), shape(), position(screens, legacy_monitor), compact(), tabs(), motion(), behaviour()]
+}
+
+/// Values are the OS index as text ("0", "1"…), the same index the tray menu uses.
+fn monitor_field(screens: &[Screen], legacy_monitor: usize) -> Field {
+    let options = if screens.is_empty() {
+        vec![ChoiceOption { value: "0".into(), label: "Écran principal".into() }]
+    } else {
+        screens
+            .iter()
+            .enumerate()
+            .map(|(i, s)| ChoiceOption {
+                value: i.to_string(),
+                label: format!("Écran {} — {}×{}{}", i + 1, s.width, s.height, if s.primary { " (principal)" } else { "" }),
+            })
+            .collect()
+    };
+    let default = if legacy_monitor < options.len() { legacy_monitor.to_string() } else { "0".into() };
+    field("Emplacement", "monitor", "Écran", FieldKind::Choice { options }, json!(default))
+        .help("Aussi dans le menu de l'icône. Un écran débranché laisse la place à l'écran principal.")
 }
 
 fn appearance() -> Section {
@@ -88,12 +117,13 @@ fn shape() -> Section {
     }
 }
 
-fn position() -> Section {
+fn position(screens: &[Screen], legacy_monitor: usize) -> Section {
     Section {
         id: "position".into(),
         label: "Position".into(),
         icon: "move".into(),
         fields: vec![
+            monitor_field(screens, legacy_monitor),
             field(
                 "Emplacement",
                 "edge",
@@ -255,6 +285,30 @@ fn behaviour() -> Section {
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    const SCREENS: [Screen; 2] = [
+        Screen { width: 1920, height: 1080, primary: true },
+        Screen { width: 2560, height: 1440, primary: false },
+    ];
+
+    fn shell_sections() -> Vec<Section> {
+        super::shell_sections(&SCREENS, 0)
+    }
+
+    #[test]
+    fn lists_the_screens_and_marks_the_primary_one() {
+        let FieldKind::Choice { options } = monitor_field(&SCREENS, 0).kind else { panic!("a choice") };
+        let labels: Vec<_> = options.iter().map(|o| (o.value.as_str(), o.label.as_str())).collect();
+        assert_eq!(labels, [("0", "Écran 1 — 1920×1080 (principal)"), ("1", "Écran 2 — 2560×1440")]);
+        let FieldKind::Choice { options } = monitor_field(&[], 0).kind else { panic!("a choice") };
+        assert_eq!(options.len(), 1, "always one valid choice for the default");
+    }
+
+    #[test]
+    fn keeps_the_old_tray_choice_as_default_while_that_screen_exists() {
+        assert_eq!(monitor_field(&SCREENS, 1).default, json!("1"));
+        assert_eq!(monitor_field(&SCREENS, 5).default, json!("0"));
+    }
 
     #[test]
     fn ids_and_keys_are_unique() {

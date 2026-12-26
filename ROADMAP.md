@@ -131,10 +131,11 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Refonte, étapes 5-6 (partie 1) : gestes sur l'île fermée (clic, double-clic, clic du milieu,
   molette = volume), fermeture automatique désactivable, style au repos « trait fin »,
   réglages Musique (paroles) ; lien Genius quand aucune parole n'est trouvée
-- [ ] Refonte, étapes 5-6 (suite) : choix de l'écran dans les réglages, raccourci clavier global,
-  réglages des autres modules (notifications, raccourcis…) dans la fenêtre de réglages
+- [x] Refonte, étapes 5-6 (suite) : choix de l'écran dans les réglages (synchronisé avec le menu
+  de l'icône), section Notifications (niveau de détail) ; les modules peuvent réagir à leurs réglages
+- [ ] Réglages restants dans la fenêtre : applis suivies (notifications), dossier des raccourcis
 - [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
-- [ ] Idées : état des builds
+- [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
 
 ### Phase 9 — Qualité et livraison (2 jours)
 - [ ] Tests : unitaires Rust par module, tests des services TS (objectif 80 %)

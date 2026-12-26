@@ -14,6 +14,8 @@ const MAX_OFFSET_PX: f64 = 400.0;
 pub struct DockSettings {
     pub edge: DockEdge,
     pub horizontal_offset: f64,
+    /// Index in the OS screen list (the primary screen is used when it is gone).
+    pub monitor_index: usize,
 }
 
 impl DockSettings {
@@ -29,7 +31,13 @@ impl DockSettings {
             .and_then(Value::as_f64)
             .filter(|v| v.is_finite())
             .map_or(0.0, |v| v.clamp(-MAX_OFFSET_PX, MAX_OFFSET_PX));
-        Self { edge, horizontal_offset }
+        // Before the settings window had it, the choice lived in `monitorIndex` (tray menu).
+        let monitor_index = section
+            .and_then(|s| s.get("monitor"))
+            .and_then(Value::as_str)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(config.monitor_index);
+        Self { edge, horizontal_offset, monitor_index }
     }
 }
 
@@ -41,13 +49,24 @@ mod tests {
     #[test]
     fn defaults_to_the_top_center() {
         let dock = DockSettings::from_config(&AppConfig::default());
-        assert_eq!(dock, DockSettings { edge: DockEdge::Top, horizontal_offset: 0.0 });
+        assert_eq!(dock, DockSettings { edge: DockEdge::Top, horizontal_offset: 0.0, monitor_index: 0 });
     }
 
     #[test]
     fn reads_the_saved_edge_and_offset() {
         let config = AppConfig::default().with_module_setting(POSITION_SECTION, json!({ "edge": "bottom", "horizontalOffset": -120 }));
-        assert_eq!(DockSettings::from_config(&config), DockSettings { edge: DockEdge::Bottom, horizontal_offset: -120.0 });
+        assert_eq!(
+            DockSettings::from_config(&config),
+            DockSettings { edge: DockEdge::Bottom, horizontal_offset: -120.0, monitor_index: 0 }
+        );
+    }
+
+    #[test]
+    fn reads_the_screen_and_falls_back_to_the_old_tray_choice() {
+        let legacy = AppConfig::default().with_monitor(2);
+        assert_eq!(DockSettings::from_config(&legacy).monitor_index, 2);
+        let chosen = legacy.with_module_setting(POSITION_SECTION, json!({ "monitor": "1" }));
+        assert_eq!(DockSettings::from_config(&chosen).monitor_index, 1);
     }
 
     #[test]

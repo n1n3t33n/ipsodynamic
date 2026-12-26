@@ -1,5 +1,7 @@
 use crate::core::dock::POSITION_SECTION;
 use crate::core::island_window;
+use crate::core::module::ModuleRegistry;
+use crate::core::tray;
 use crate::core::preferences::{self, schema::Section, Values};
 use crate::core::settings_window;
 use crate::core::state::IslandState;
@@ -23,6 +25,7 @@ pub fn set_setting(app: AppHandle, section: String, key: String, value: Value) -
     if section == POSITION_SECTION {
         replace_island(&app);
     }
+    notify_modules(&app, Some(&section));
     Ok(values)
 }
 
@@ -32,6 +35,7 @@ pub fn reset_settings(app: AppHandle, section: Option<String>) -> Result<Values,
     if section.as_deref().is_none_or(|id| id == POSITION_SECTION) {
         replace_island(&app);
     }
+    notify_modules(&app, section.as_deref());
     Ok(values)
 }
 
@@ -42,6 +46,17 @@ fn replace_island(app: &AppHandle) {
     if let Err(e) = island_window::window(app).and_then(|w| island_window::place(&w, &config)) {
         eprintln!("[settings] cannot move the island: {e}");
     }
+    tray::sync_monitors(app);
+}
+
+/// Tells the module that owns the section (every module on a full reset) to apply it now.
+fn notify_modules(app: &AppHandle, section: Option<&str>) {
+    let Some(registry) = app.try_state::<ModuleRegistry>() else { return };
+    registry
+        .modules()
+        .iter()
+        .filter(|m| section.is_none_or(|id| id == m.id()))
+        .for_each(|m| m.settings_changed(app));
 }
 
 /// Async so the window is not built on the main thread (see `settings_window::open_later`).

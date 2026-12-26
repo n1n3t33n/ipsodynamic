@@ -21,8 +21,9 @@ pub fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
 /// Moves the window to the chosen edge of the configured monitor (primary as fallback),
 /// inside its usable area so a bottom island stays above the taskbar.
 pub fn place(window: &WebviewWindow, config: &AppConfig) -> Result<(), String> {
+    let dock = DockSettings::from_config(config);
     let monitors = window.available_monitors().map_err(|e| e.to_string())?;
-    let monitor = match monitors.get(config.monitor_index) {
+    let monitor = match monitors.get(dock.monitor_index) {
         Some(m) => m.clone(),
         None => window
             .primary_monitor()
@@ -37,7 +38,6 @@ pub fn place(window: &WebviewWindow, config: &AppConfig) -> Result<(), String> {
         height: work.size.height,
     };
     let size = window.outer_size().map_err(|e| e.to_string())?;
-    let dock = DockSettings::from_config(config);
     let offset_x = (dock.horizontal_offset * monitor.scale_factor()).round() as i32;
     let (x, y) = dock_position(area, (size.width, size.height), dock.edge, offset_x, config.top_offset);
     window.set_position(PhysicalPosition::new(x, y)).map_err(|e| e.to_string())

@@ -7,6 +7,8 @@ mod menu;
 pub mod model;
 
 use crate::core::module::IslandModule;
+use crate::core::preferences::schema::build::{choice, field};
+use crate::core::preferences::schema::Section;
 use crate::core::settings;
 use crate::core::state::IslandState;
 use crate::core::sync::lock;
@@ -16,6 +18,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use serde_json::json;
 use tauri::menu::Submenu;
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
@@ -108,6 +111,16 @@ impl NotificationsShared {
         lock(&self.batch).clear();
     }
 
+    /// The detail level was changed in the settings window: tick it in the menu, redraw.
+    fn apply_saved(&self, app: &AppHandle) {
+        if let Some(menu) = lock(&self.menu).as_ref()
+            && let Err(e) = menu.show_detail(user_settings(app).detail)
+        {
+            eprintln!("[notifications] cannot update the menu: {e}");
+        }
+        self.publish(app);
+    }
+
     fn on_menu(&self, app: &AppHandle, action: MenuAction) -> Result<(), String> {
         let current = user_settings(app);
         let menu = lock(&self.menu);
@@ -119,7 +132,13 @@ impl NotificationsShared {
                 current.with_app_toggled(&key, &name)
             }
         };
-        save_settings(app, &next);
+        if next.detail == current.detail {
+            save_settings(app, &next);
+        } else {
+            // Through the settings store, so an open settings window shows the new level too.
+            let detail = serde_json::to_value(next.detail).map_err(|e| e.to_string())?;
+            crate::core::preferences::set(app, MODULE_ID, "detail", &detail)?;
+        }
         menu.show_detail(next.detail).map_err(|e| e.to_string())?;
         menu.sync_apps(&next).map_err(|e| e.to_string())
     }
@@ -212,6 +231,28 @@ impl IslandModule for NotificationsModule {
     fn deactivate(&self, app: &AppHandle) -> Result<(), String> {
         self.shared.publish(app);
         Ok(())
+    }
+
+    /// Same storage as the tray menu (`detail`); the followed apps stay in the menu, which
+    /// lists the apps seen so far.
+    fn settings_section(&self) -> Option<Section> {
+        Some(Section {
+            id: MODULE_ID.into(),
+            label: "Notifications".into(),
+            icon: "bell".into(),
+            fields: vec![field(
+                "Affichage",
+                "detail",
+                "Ce que l'île montre",
+                choice(&[("full", "Appli, titre et début du texte"), ("title", "Appli et titre"), ("app-only", "Nom de l'appli seulement")]),
+                json!("full"),
+            )
+            .help("Toute personne qui voit l'écran le voit aussi. Les applis suivies se choisissent dans le menu de l'icône (Notifications).")],
+        })
+    }
+
+    fn settings_changed(&self, app: &AppHandle) {
+        self.shared.apply_saved(app);
     }
 
     fn settings_menu(&self, app: &AppHandle) -> tauri::Result<Option<Submenu<Wry>>> {

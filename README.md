@@ -32,7 +32,8 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
   - *Forme* : capsule flottante (quatre coins arrondis, écart réglable avec le haut de l'écran) ou
     encoche collée au bord ; pilule ou trait fin quand rien n'est affiché ; largeur et hauteur au repos,
     avec activité, au survol et ouverte ; arrondi des coins.
-  - *Position* : en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
+  - *Position* : écran (la liste suit les écrans branchés, le même choix que dans le menu de l'icône) ;
+    en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
     volume et luminosité, agents).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
@@ -71,8 +72,8 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     jamais déplacé). L'étagère ne garde que le chemin ; elle se vide quand on désactive le module.
   - **Notifications** : montre les notifications Windows des applications que tu choisis (aucune par
     défaut) dans le menu de l'icône : Notifications › Applications suivies (la liste se remplit avec les
-    applications qui envoient des notifications). Le même menu règle ce qui s'affiche : app, titre et début
-    du texte, app et titre, ou nom de l'app seulement. Lecture seule : rien n'est supprimé ni modifié côté
+    applications qui envoient des notifications). Le même menu, comme Réglages › Notifications, règle ce qui
+    s'affiche : app, titre et début du texte, app et titre, ou nom de l'app seulement. Lecture seule : rien n'est supprimé ni modifié côté
     Windows, rien n'est enregistré sur le disque à part tes choix. Si les notifications sont désactivées
     dans Paramètres › Système › Notifications, Windows n'en produit plus et l'île n'a rien à montrer.
   - **Raccourcis** : en bas de l'île ouverte, un bouton par sous-dossier de `~/school/VS_CODE` (12 au

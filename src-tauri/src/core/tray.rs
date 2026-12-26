@@ -1,9 +1,11 @@
 //! Notification-area icon: settings window, show/hide, monitor choice, full-screen hiding, autostart,
 //! modules on/off, settings submenus contributed by modules, quit.
 
+use super::dock::{DockSettings, POSITION_SECTION};
 use super::module::{self, ModuleRegistry};
 use super::state::IslandState;
-use super::{island_window, settings, settings_window, visibility};
+use super::{island_window, preferences, settings, settings_window, visibility};
+use serde_json::json;
 use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, Submenu, SubmenuBuilder};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
@@ -25,6 +27,20 @@ struct TrayItems {
     autostart: CheckMenuItem<Wry>,
     monitors: Vec<CheckMenuItem<Wry>>,
     modules: Vec<(&'static str, CheckMenuItem<Wry>)>,
+}
+
+/// The screen check marks, kept so the settings window can update them too.
+struct TrayMonitors(Vec<CheckMenuItem<Wry>>);
+
+/// Ticks the screen the island is on (after a change from the menu or the settings window).
+pub fn sync_monitors(app: &AppHandle) {
+    let Some(items) = app.try_state::<TrayMonitors>() else { return };
+    let selected = DockSettings::from_config(&app.state::<IslandState>().config()).monitor_index;
+    for (i, item) in items.0.iter().enumerate() {
+        if let Err(e) = item.set_checked(i == selected) {
+            eprintln!("[tray] cannot tick the screen: {e}");
+        }
+    }
 }
 
 /// Parses a monitor menu id such as `monitor:1`.
@@ -93,10 +109,11 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         show: check(app, ID_SHOW, "Afficher l'île", !state.is_user_hidden())?,
         hide_fullscreen: check(app, ID_HIDE_FULLSCREEN, "Masquer en plein écran", config.hide_on_fullscreen)?,
         autostart: check(app, ID_AUTOSTART, "Démarrer avec Windows", app.autolaunch().is_enabled().unwrap_or(false))?,
-        monitors: monitor_items(app, config.monitor_index)?,
+        monitors: monitor_items(app, DockSettings::from_config(&config).monitor_index)?,
         modules: module_items(app)?,
     };
 
+    app.manage(TrayMonitors(items.monitors.clone()));
     let mut screen = SubmenuBuilder::new(app, "Écran");
     for item in &items.monitors {
         screen = screen.item(item);
@@ -161,7 +178,7 @@ fn handle(app: &AppHandle, id: &str, items: &TrayItems) -> Result<(), String> {
         }
         other => {
             if let Some(index) = monitor_index_from_id(other) {
-                return select_monitor(app, index, &items.monitors);
+                return select_monitor(app, index);
             }
             if let Some(id) = module_id_from_menu_id(other) {
                 return toggle_module(app, id, &items.modules);
@@ -193,12 +210,12 @@ fn toggle_module(app: &AppHandle, id: &str, items: &[(&'static str, CheckMenuIte
     result
 }
 
-fn select_monitor(app: &AppHandle, index: usize, items: &[CheckMenuItem<Wry>]) -> Result<(), String> {
-    let next = settings::apply(app, |c| c.with_monitor(index));
-    for (i, item) in items.iter().enumerate() {
-        item.set_checked(i == index).map_err(|e| e.to_string())?;
-    }
-    island_window::place(&island_window::window(app)?, &next)
+/// Same setting as the settings window's "Écran" (which is told of the change).
+fn select_monitor(app: &AppHandle, index: usize) -> Result<(), String> {
+    let result = preferences::set(app, POSITION_SECTION, "monitor", &json!(index.to_string()));
+    sync_monitors(app);
+    result?;
+    island_window::place(&island_window::window(app)?, &app.state::<IslandState>().config())
 }
 
 #[cfg(test)]

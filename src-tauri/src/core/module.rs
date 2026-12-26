@@ -33,6 +33,10 @@ pub trait IslandModule: Send + Sync {
         None
     }
 
+    /// Called after the settings window saved a value of this module's section, so the
+    /// module can apply it right away (refresh its view, its tray menu…). Default: nothing.
+    fn settings_changed(&self, _app: &AppHandle) {}
+
     /// Optional settings submenu for the tray, built once at startup. Default: none.
     fn settings_menu(&self, _app: &AppHandle) -> tauri::Result<Option<Submenu<Wry>>> {
         Ok(None)
