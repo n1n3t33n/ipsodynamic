@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import { Music2, Pause, Play, SkipBack, SkipForward, type LucideIcon } from "lucide-react";
 import { ICON_LG, ICON_STROKE } from "../../shell/icons";
 import { currentPositionMs, headline } from "./progress";
+import { OutputButton } from "./OutputButton";
 import { SeekBar } from "./SeekBar";
 import type { BarStyle } from "./settings";
 import type { MediaAction, MediaState } from "./types";
@@ -76,9 +77,11 @@ interface PanelProps {
   onControl: (action: MediaAction) => void;
   onSeek: (positionMs: number) => void;
   barStyle: BarStyle;
+  /** Show the audio output button (option on and system module running). */
+  outputSwitch: boolean;
 }
 
-export function MediaPanel({ state, now, onControl, onSeek, barStyle }: PanelProps) {
+export function MediaPanel({ state, now, onControl, onSeek, barStyle, outputSwitch }: PanelProps) {
   const position = currentPositionMs(state, now);
   const playing = state.status === "playing";
   return (
@@ -109,6 +112,7 @@ export function MediaPanel({ state, now, onControl, onSeek, barStyle }: PanelPro
           primary
         />
         <ControlButton label="Suivant" enabled={state.canNext} action="next" onControl={onControl} icon={SkipForward} />
+        {outputSwitch && <OutputButton />}
       </div>
     </div>
   );

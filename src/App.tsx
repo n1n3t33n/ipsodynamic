@@ -44,7 +44,7 @@ export default function App() {
   const gestures = usePillGestures(mode, settings.behavior, targets);
   const enabledModules = useEnabledModules();
   const modules = [
-    useMediaContent({ bars: settings.compact.showVisualizer }),
+    useMediaContent({ bars: settings.compact.showVisualizer, systemOn: enabledModules.system === true }),
     useLyricsContent(),
     useAgentsContent(),
     useShelfContent(),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alertText, alertTone, systemAlert } from "./alerts";
-import { outputIcon } from "./format";
+import { nextOutput, outputIcon } from "./format";
 import { DEFAULT_SYSTEM_SETTINGS } from "./settings";
 import { EMPTY_STATE } from "./status";
 import type { Battery, SystemState } from "./types";
@@ -67,5 +67,15 @@ describe("camera and microphone alerts", () => {
     expect(alertText({ kind: "microphoneOn", apps: ["Teams", "Zoom"] })).toBe("Micro · Teams, Zoom");
     expect(alertTone("cameraOn")).toBe("success");
     expect(alertTone("microphoneOn")).toBe("warning");
+  });
+});
+
+describe("output switch", () => {
+  it("moves to the next output and wraps around", () => {
+    const out = (id: string, on: boolean) => ({ id, name: id, default: on });
+    expect(nextOutput([out("a", true), out("b", false)])?.id).toBe("b");
+    expect(nextOutput([out("a", false), out("b", false), out("c", true)])?.id).toBe("a");
+    expect(nextOutput([out("a", true)])).toBeNull();
+    expect(nextOutput([out("a", false), out("b", false)])?.id).toBe("a");
   });
 });

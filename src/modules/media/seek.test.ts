@@ -70,8 +70,8 @@ describe("readMediaSettings", () => {
   });
 
   it("reads the saved values and turns percents into ratios", () => {
-    const read = readMediaSettings({ media: { barStyle: "wave", backdrop: false, backdropIntensity: 50, backdropSaturation: 999 } });
-    expect(read).toEqual({ barStyle: "wave", backdrop: false, backdropIntensity: 0.5, backdropSaturation: 2.2 });
+    const read = readMediaSettings({ media: { barStyle: "wave", backdrop: false, backdropIntensity: 50, backdropSaturation: 999, outputSwitch: false } });
+    expect(read).toEqual({ barStyle: "wave", backdrop: false, backdropIntensity: 0.5, backdropSaturation: 2.2, outputSwitch: false });
   });
 });
 

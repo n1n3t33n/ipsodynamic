@@ -108,6 +108,11 @@
   gap: 2px;
 }
 
+.media-button--output {
+  margin-left: 6px;
+  color: var(--fg-muted);
+}
+
 .media-button--primary {
   width: 38px;
   height: 38px;

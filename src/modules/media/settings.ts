@@ -17,6 +17,8 @@ export interface MediaSettings {
   backdropIntensity: number;
   /** 1 = the cover's own colours. */
   backdropSaturation: number;
+  /** A button that moves to the next audio output. */
+  outputSwitch: boolean;
 }
 
 export const DEFAULT_MEDIA_SETTINGS: MediaSettings = {
@@ -24,6 +26,7 @@ export const DEFAULT_MEDIA_SETTINGS: MediaSettings = {
   backdrop: true,
   backdropIntensity: 0.3,
   backdropSaturation: 1.4,
+  outputSwitch: true,
 };
 
 const percent = (value: unknown, min: number, max: number, fallback: number): number =>
@@ -38,6 +41,7 @@ export function readMediaSettings(values: SettingsValues): MediaSettings {
     backdrop: typeof raw.backdrop === "boolean" ? raw.backdrop : d.backdrop,
     backdropIntensity: percent(raw.backdropIntensity, 5, 70, d.backdropIntensity),
     backdropSaturation: percent(raw.backdropSaturation, 50, 220, d.backdropSaturation),
+    outputSwitch: typeof raw.outputSwitch === "boolean" ? raw.outputSwitch : d.outputSwitch,
   };
 }
 

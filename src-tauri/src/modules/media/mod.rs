@@ -167,6 +167,8 @@ impl IslandModule for MediaModule {
                     json!("glow"),
                 )
                 .help("Cliquez ou faites glisser la barre pour avancer ou reculer dans le morceau, si le lecteur le permet."),
+                field("Lecteur", "outputSwitch", "Bouton de sortie audio", FieldKind::Toggle, json!(true))
+                    .help("Passe d'une sortie à l'autre (haut-parleurs, casque) d'un clic. L'onglet Système doit être activé."),
                 field("Lecteur", "backdrop", "Fond pochette", FieldKind::Toggle, json!(true))
                     .help("La pochette, floutée, teinte le fond de l'île ouverte pendant la lecture."),
                 field("Lecteur", "backdropIntensity", "Intensité du fond", range(5.0, 70.0, 1.0, "%"), json!(30))

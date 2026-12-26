@@ -56,3 +56,10 @@ export function outputIcon(name: string): "headphones" | "speaker" {
   const lower = name.toLowerCase();
   return HEADPHONE_WORDS.some((word) => lower.includes(word)) ? "headphones" : "speaker";
 }
+
+/** The output after the default one, in Windows' order (wraps around); null below two. */
+export function nextOutput<T extends { default: boolean }>(outputs: readonly T[]): T | null {
+  if (outputs.length < 2) return null;
+  const index = outputs.findIndex((o) => o.default);
+  return outputs[(index + 1) % outputs.length] ?? null;
+}
