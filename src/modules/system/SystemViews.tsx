@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { motion } from "motion/react";
-import { BatteryCharging, BatteryLow, BatteryMedium, Keyboard } from "lucide-react";
+import { BatteryCharging, BatteryLow, BatteryMedium, Camera, Keyboard, Mic } from "lucide-react";
 import { ICON_MD, ICON_STROKE } from "../../shell/icons";
 import { alertText, alertTone, type SystemAlert } from "./alerts";
 import { devicesInUse, privacyText } from "./privacy";
@@ -19,7 +19,7 @@ const ratio = (percent: number) => ({ "--ratio": percent / 100 }) as CSSProperti
 const VIEW_SWAP = { type: "spring", duration: 0.32, bounce: 0.12 } as const;
 const VIEW_LABELS: Record<SystemView, string> = { hardware: "Matériel", mixer: "Mixeur", outputs: "Sorties" };
 const alertIconProps = { size: ICON_MD, strokeWidth: ICON_STROKE, "aria-hidden": true } as const;
-const ALERT_ICONS = { charging: BatteryCharging, unplugged: BatteryMedium, lowBattery: BatteryLow, capsOn: Keyboard, capsOff: Keyboard } as const;
+const ALERT_ICONS = { charging: BatteryCharging, unplugged: BatteryMedium, lowBattery: BatteryLow, cameraOn: Camera, microphoneOn: Mic, capsOn: Keyboard, capsOff: Keyboard } as const;
 
 /** Closed-island alert: charger, low battery, Caps Lock. */
 export function SystemAlertBadge({ alert }: { alert: SystemAlert }) {

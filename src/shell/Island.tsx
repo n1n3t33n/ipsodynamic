@@ -55,7 +55,7 @@ export function Island(props: IslandProps) {
   const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
-  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top);
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top && indicators.length === 0);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);

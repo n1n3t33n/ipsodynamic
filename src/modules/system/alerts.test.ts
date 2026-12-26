@@ -51,3 +51,21 @@ describe("privacy dots", () => {
     expect(privacyText("microphone", state)).toBe("Micro utilisé par Zoom, Teams");
   });
 });
+
+describe("camera and microphone alerts", () => {
+  it("names the apps that just started, camera first", () => {
+    const before: SystemState = { ...EMPTY_STATE, microphone: ["Teams"] };
+    const after: SystemState = { ...EMPTY_STATE, camera: ["Zoom"], microphone: ["Teams", "Zoom"] };
+    expect(systemAlert(before, after, DEFAULT_SYSTEM_SETTINGS)).toEqual({ kind: "cameraOn", apps: ["Zoom"] });
+    expect(systemAlert({ ...after, camera: ["Zoom"], microphone: ["Teams"] }, after, DEFAULT_SYSTEM_SETTINGS)).toEqual({ kind: "microphoneOn", apps: ["Zoom"] });
+    expect(systemAlert(after, after, DEFAULT_SYSTEM_SETTINGS)).toBeNull();
+    expect(systemAlert(before, after, { ...DEFAULT_SYSTEM_SETTINGS, alertPrivacy: false })).toBeNull();
+  });
+
+  it("words and colours them like the dots", () => {
+    expect(alertText({ kind: "cameraOn", apps: ["Zoom"] })).toBe("Caméra · Zoom");
+    expect(alertText({ kind: "microphoneOn", apps: ["Teams", "Zoom"] })).toBe("Micro · Teams, Zoom");
+    expect(alertTone("cameraOn")).toBe("success");
+    expect(alertTone("microphoneOn")).toBe("warning");
+  });
+});

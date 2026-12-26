@@ -24,6 +24,7 @@ export interface SystemSettings {
   /** Percent at or below which the battery alert shows. */
   lowBatteryAt: number;
   alertCapsLock: boolean;
+  alertPrivacy: boolean;
 }
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
@@ -42,6 +43,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   alertLowBattery: true,
   lowBatteryAt: 20,
   alertCapsLock: true,
+  alertPrivacy: true,
 };
 
 type Flag = Exclude<keyof SystemSettings, "rateUnit" | "lowBatteryAt">;
@@ -59,6 +61,7 @@ const FLAGS: readonly Flag[] = [
   "alertCharging",
   "alertLowBattery",
   "alertCapsLock",
+  "alertPrivacy",
 ];
 const LOW_BATTERY_RANGE = [5, 30] as const;
 

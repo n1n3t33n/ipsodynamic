@@ -441,6 +441,10 @@
   --tone: var(--status-success);
 }
 
+.system-alert--warning {
+  --tone: var(--status-warning);
+}
+
 .system-alert--danger {
   --tone: var(--status-danger);
 }
@@ -499,8 +503,8 @@
 }
 
 .privacy-dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   --dot: var(--status-success);
   background: var(--dot);

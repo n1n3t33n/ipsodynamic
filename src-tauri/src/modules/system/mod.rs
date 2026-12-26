@@ -340,6 +340,8 @@ impl IslandModule for SystemModule {
                 toggle("Alertes", "alertLowBattery", "Batterie faible"),
                 field("Alertes", "lowBatteryAt", "Seuil de batterie faible", range(5.0, 30.0, 5.0, "%"), json!(20))
                     .when("alertLowBattery", json!(true)),
+                toggle("Alertes", "alertPrivacy", "Caméra ou micro qui s'allume")
+                    .help("Le nom de l'app qui commence à filmer ou à écouter, un instant sur l'île."),
                 toggle("Alertes", "alertCapsLock", "Verrouillage des majuscules"),
                 toggle("Mixeur", "showMixer", "Mixeur par application")
                     .help("Le volume de chaque app qui joue du son, comme le mélangeur de Windows."),
