@@ -35,14 +35,18 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
 - **Icône de notification** : afficher/masquer, choix de l'écran, masquer en plein écran, démarrer avec Windows, quitter.
 - **Réglages** (menu de l'icône › Réglages…, ou `ipsodynamic --settings`) : une fenêtre avec recherche,
   appliquée en direct à l'île :
-  - *Apparence* : matière Graphite, Encre (noir OLED), Porcelaine (claire) ou Verre (« liquid glass »
-    simulé, avec densité, lueur de la pochette et grain réglables) ; ombre ; accent Azur, Menthe, Ambre,
-    Corail, Lilas, couleur de la pochette ou couleur personnalisée ; police Inter ou Segoe UI ; taille du texte.
+  - *Apparence* : matière Graphite, Encre (noir OLED), Porcelaine (claire), Verre (« liquid glass »
+    simulé, avec densité, lueur de la pochette et grain réglables), Néon (contour lumineux) ou Soie (fond
+    teinté par l’accent) ; ombre ; contraste élevé ; économie GPU au repos ; accent Azur, Menthe, Ambre,
+    Corail, Lilas, couleur de la pochette ou couleur personnalisée ; police Inter, Segoe UI, Space Grotesk,
+    Rajdhani, Orbitron, Audiowide, Space Mono, matrice de points, afficheur 7 segments ou rétro (polices
+    libres SIL OFL, chargées seulement si choisies) ; taille du texte.
   - *Forme* : capsule flottante (quatre coins arrondis, écart réglable avec le haut de l'écran) ou
     encoche collée au bord ; pilule ou trait fin quand rien n'est affiché ; largeur et hauteur au repos,
     avec activité, au survol et ouverte ; arrondi des coins.
   - *Position* : écran (la liste suit les écrans branchés, le même choix que dans le menu de l'icône) ;
-    en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
+    suivre la souris d’un écran à l’autre ; en haut ou en bas de l'écran (au-dessus de la barre des
+    tâches) ; décalage horizontal.
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
     volume et luminosité, agents) ; pastille verte quand une app utilise la caméra, orange pour le
     micro (lu dans les enregistrements de confidentialité de Windows, sans rien modifier).
@@ -59,11 +63,18 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     Média séparé ou à la place d'Aperçu, libellés, barre en haut ou en bas, flèches, retour au
     début, molette ou balayage horizontal, ordre et choix des onglets affichés.
   - *Mouvement* : animations complètes, réduites ou aucune ; style Ressort, Fluide, Vif, Élastique ou
-    Personnalisé (durée et rebond réglables) ; fondu avec
+    Personnalisé (durée et rebond réglables) ; vitesse de 0,5× à 2× ; fondu avec
     flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
   - *Comportement* : ouvrir au survol ; masquer l'île des captures d'écran ; bouton Réglages (roue crantée) dans l'île ouverte ; gestes sur
     l'île fermée (clic : ouvrir ou lecture/pause avec double-clic pour ouvrir ; clic du milieu :
-    lecture/pause ; molette : volume) ; fermeture automatique ou non, et son délai.
+    lecture/pause ; molette : volume ; balayage horizontal : onglet suivant ou faire disparaître l’île) ;
+    fermeture automatique ou non, son délai, Échap pour refermer ; alertes rapides dans la pilule, fin
+    d’un agent de code, « Ne pas déranger » ; lancer au démarrage de Windows, masquer en plein écran.
+  - *À propos* : version, état de « Ne pas déranger », aide-mémoire des gestes tel que réglé, visite
+    guidée, notification de test des agents, effacement de l’historique du presse-papiers.
+- **Clic droit** sur l’île : lecture/pause, couper le son, ne pas déranger, réglages, masquer l’île.
+- **Clavier** (après un clic sur l’île) : Échap referme, Ctrl+V dépose sur l’étagère les fichiers copiés
+  dans l’Explorateur, Ctrl+Maj+D affiche un diagnostic (images/s, mémoire, mise à l’échelle, IPC).
   Chaque réglage a un bouton « valeur par défaut » ; chaque section et l'ensemble peuvent être rétablis.
   Les valeurs sont vérifiées côté Rust ; une valeur abîmée dans `config.json` revient à sa valeur par défaut.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
@@ -82,8 +93,8 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     (Wi-Fi, Ethernet ou hors ligne, débit descendant et montant). *Mixeur* : le volume de chaque app
     qui a du son ouvert, avec couper le son par app. Un vumètre suit le niveau de sortie (il lit le
     niveau, jamais le son). La hauteur de l'onglet suit exactement ce qui est affiché : sans batterie
-    ni luminosité (PC fixe), il rapetisse ; pas de barre de défilement sauf au-delà de 5 apps dans
-    le mixeur. Les mesures détaillées ne tournent que pendant que l'onglet est ouvert.
+    ni luminosité (PC fixe), il rapetisse ; aucune barre de défilement : chaque onglet prend la
+    hauteur de son contenu. Les mesures détaillées ne tournent que pendant que l'onglet est ouvert.
     *Sorties* : les sorties audio (haut-parleurs, casque…) ; un clic choisit celle de toutes les apps,
     comme dans les paramètres de son de Windows. Île fermée : une courte alerte quand le chargeur est
     branché ou débranché, quand la batterie passe sous le seuil choisi, et pour Verr. Maj.
