@@ -95,6 +95,8 @@ pub struct AppAudio {
     pub muted: bool,
     /// Playing right now (an app can keep a silent session open).
     pub active: bool,
+    /// `data:image/png` of the program's icon, when asked for and found.
+    pub icon: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

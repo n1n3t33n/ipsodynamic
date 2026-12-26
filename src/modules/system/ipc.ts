@@ -16,8 +16,8 @@ export function watchSystem(watching: boolean): Promise<void> {
   return invoke("system_watch", { watching });
 }
 
-export function getAudioApps(): Promise<AppAudio[]> {
-  return invoke<AppAudio[]>("get_audio_apps");
+export function getAudioApps(icons: boolean): Promise<AppAudio[]> {
+  return invoke<AppAudio[]>("get_audio_apps", { icons });
 }
 
 export function getAudioOutputs(): Promise<OutputDevice[]> {

@@ -17,6 +17,7 @@ export interface SystemSettings {
   rateUnit: RateUnit;
   showMixer: boolean;
   mixerSilent: boolean;
+  mixerIcons: boolean;
   showOutputs: boolean;
   alertCharging: boolean;
   alertLowBattery: boolean;
@@ -35,6 +36,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   rateUnit: "bytes",
   showMixer: true,
   mixerSilent: true,
+  mixerIcons: false,
   showOutputs: true,
   alertCharging: true,
   alertLowBattery: true,
@@ -52,6 +54,7 @@ const FLAGS: readonly Flag[] = [
   "showNetwork",
   "showMixer",
   "mixerSilent",
+  "mixerIcons",
   "showOutputs",
   "alertCharging",
   "alertLowBattery",

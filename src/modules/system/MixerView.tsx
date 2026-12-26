@@ -14,9 +14,13 @@ function AppRow({ app, control }: { app: AppAudio; control: SystemController["co
   const initial = app.name.trim().charAt(0).toUpperCase() || "?";
   return (
     <li className={`system-app${app.active ? " system-app--active" : ""}`}>
-      <span className="system-app__avatar" aria-hidden>
-        {initial}
-      </span>
+      {app.icon ? (
+        <img className="system-app__icon" src={app.icon} alt="" draggable={false} />
+      ) : (
+        <span className="system-app__avatar" aria-hidden>
+          {initial}
+        </span>
+      )}
       <span className="system-app__name" title={app.name}>
         {app.name}
       </span>

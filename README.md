@@ -84,7 +84,7 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     comme dans les paramètres de son de Windows. Île fermée : une courte alerte quand le chargeur est
     branché ou débranché, quand la batterie passe sous le seuil choisi, et pour Verr. Maj.
     Réglages › Système : chaque curseur, tuile, vue et alerte s'affiche ou non, débit en octets ou
-    en bits, apps silencieuses visibles ou non, seuil de batterie faible.
+    en bits, apps silencieuses visibles ou non, vraies icônes des apps du mixeur, seuil de batterie faible.
     L'OSD natif de Windows s'affiche toujours en parallèle.
   - **Presse-papier** : l'île ouverte montre tes dernières copies de texte ; un clic en recopie une,
     la croix en oublie une, « Tout effacer » vide tout. L'historique reste en mémoire uniquement

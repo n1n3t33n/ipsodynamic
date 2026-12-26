@@ -4,7 +4,7 @@
 //! opened. No folder is listed or opened: only files the user pinned themselves.
 
 mod icon_image;
-mod icons;
+pub(crate) mod icons;
 pub mod model;
 
 use crate::core::drop_target::{self, DropTarget};

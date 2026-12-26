@@ -13,7 +13,7 @@ const LAPTOP: SystemState = {
   wifi: { ssid: "Maison", signal: 90 },
 };
 const DESKTOP: SystemState = { ...EMPTY_STATE, volume: { percent: 30, muted: false } };
-const app = (id: string, active: boolean): AppAudio => ({ id, name: id, percent: 100, muted: false, active });
+const app = (id: string, active: boolean): AppAudio => ({ id, name: id, percent: 100, muted: false, active, icon: null });
 
 describe("system tab size", () => {
   it("fits a laptop exactly: header, two sliders, one line of four tiles", () => {

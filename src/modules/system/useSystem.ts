@@ -86,11 +86,12 @@ export function useSystem(settings: SystemSettings): SystemController {
       .catch((e) => console.error("[system] cannot list the audio outputs", e));
   }, []);
 
+  const withIcons = settings.mixerIcons;
   const refreshApps = useCallback(() => {
-    getAudioApps()
+    getAudioApps(withIcons)
       .then(setApps)
       .catch((e) => console.error("[system] cannot read the mixer", e));
-  }, []);
+  }, [withIcons]);
 
   const control = useCallback(
     (action: SystemAction) => {

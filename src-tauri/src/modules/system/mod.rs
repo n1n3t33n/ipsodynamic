@@ -43,7 +43,8 @@ const MIXER_TIMEOUT: Duration = Duration::from_secs(2);
 /// Work for the worker thread, which owns every COM object.
 pub enum Request {
     Action(SystemAction),
-    Mixer(Sender<Result<Vec<AppAudio>, String>>),
+    /// The bool asks for the programs' icons too.
+    Mixer(Sender<Result<Vec<AppAudio>, String>>, bool),
     Outputs(Sender<Result<Vec<OutputDevice>, String>>),
 }
 
@@ -71,9 +72,9 @@ impl SystemRemote {
         self.request(Request::Action(action))
     }
 
-    pub fn mixer(&self) -> Result<Vec<AppAudio>, String> {
+    pub fn mixer(&self, with_icons: bool) -> Result<Vec<AppAudio>, String> {
         let (reply, answer) = mpsc::channel();
-        self.request(Request::Mixer(reply))?;
+        self.request(Request::Mixer(reply, with_icons))?;
         answer.recv_timeout(MIXER_TIMEOUT).map_err(|_| "the mixer did not answer".to_owned())?
     }
 
@@ -204,8 +205,8 @@ mod worker {
                         eprintln!("[system] {label} failed: {e}");
                     }
                 }
-                Ok(Request::Mixer(reply)) => {
-                    let _ = reply.send(devices.mixer.apps());
+                Ok(Request::Mixer(reply, with_icons)) => {
+                    let _ = reply.send(devices.mixer.apps(with_icons));
                 }
                 Ok(Request::Outputs(reply)) => {
                     let _ = reply.send(outputs::list());
@@ -336,6 +337,9 @@ impl IslandModule for SystemModule {
                 toggle("Mixeur", "showMixer", "Mixeur par application")
                     .help("Le volume de chaque app qui joue du son, comme le mélangeur de Windows."),
                 toggle("Mixeur", "mixerSilent", "Afficher les apps silencieuses").when("showMixer", json!(true)),
+                field("Mixeur", "mixerIcons", "Utiliser les vraies icônes", FieldKind::Toggle, json!(false))
+                    .help("Lues une fois dans chaque programme ; sinon, son initiale.")
+                    .when("showMixer", json!(true)),
             ],
         })
     }
@@ -361,7 +365,8 @@ mod live {
         println!("battery: {:?} health {:?}", power::read(), wmi.as_ref().ok().and_then(|w| w.battery_health()));
         let audio = audio::Audio::open();
         println!("volume: {:?} peak {:?}", audio.as_ref().ok().and_then(|a| a.read()), audio.as_ref().ok().and_then(|a| a.peak()));
-        println!("mixer: {:?}", mixer::Mixer::default().apps());
+        let apps = mixer::Mixer::default().apps(true);
+        println!("mixer: {:?}", apps.as_ref().map(|list| list.iter().map(|a| (a.name.clone(), a.icon.as_ref().map(String::len))).collect::<Vec<_>>()));
         println!("outputs: {:?}", outputs::list());
     }
 }

@@ -31,14 +31,16 @@ struct Session {
     active: bool,
 }
 
-/// Program paths and names by process id, so a program is looked up once.
+/// Program paths and names by process id, and icons by program, so each is looked up once.
 #[derive(Default)]
 pub struct Mixer {
     names: HashMap<u32, Option<(String, String)>>,
+    icons: HashMap<String, Option<String>>,
 }
 
 impl Mixer {
-    pub fn apps(&mut self) -> Result<Vec<AppAudio>, String> {
+    /// `with_icons`: also the programs' own icons ("real icons" option of the mixer).
+    pub fn apps(&mut self, with_icons: bool) -> Result<Vec<AppAudio>, String> {
         let mut apps: Vec<AppAudio> = Vec::new();
         for session in self.sessions()? {
             let (percent, muted) = unsafe {
@@ -47,12 +49,27 @@ impl Mixer {
             };
             match apps.iter_mut().find(|a| a.id == session.id) {
                 Some(app) => app.active |= session.active,
-                None => apps.push(AppAudio { id: session.id, name: session.name, percent, muted, active: session.active }),
+                None => apps.push(AppAudio { id: session.id, name: session.name, percent, muted, active: session.active, icon: None }),
             }
         }
         // Playing apps first, then by name; Windows sounds last.
         apps.sort_by_key(|a| (a.id == SYSTEM_SOUNDS_ID, !a.active, a.name.to_lowercase()));
+        if with_icons {
+            self.read_missing_icons(&apps);
+            for app in &mut apps {
+                app.icon = self.icons.get(&app.id).cloned().flatten();
+            }
+        }
         Ok(apps)
+    }
+
+    /// Reads the icons not seen yet (Windows sounds have none: the UI draws its glyph).
+    fn read_missing_icons(&mut self, apps: &[AppAudio]) {
+        let missing: Vec<PathBuf> =
+            apps.iter().filter(|a| a.id != SYSTEM_SOUNDS_ID && !self.icons.contains_key(&a.id)).map(|a| PathBuf::from(&a.id)).collect();
+        for (path, icon) in crate::modules::shortcuts::icons::file_icons(missing) {
+            self.icons.insert(metrics::program_id(&path), icon);
+        }
     }
 
     /// Applies to every session of the program (a browser can open several).

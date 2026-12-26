@@ -35,6 +35,6 @@ pub async fn get_audio_outputs(app: AppHandle) -> Result<Vec<OutputDevice>, Stri
 
 /// The per-app volume mixer (async: it waits for the worker without blocking the UI thread).
 #[tauri::command]
-pub async fn get_audio_apps(app: AppHandle) -> Result<Vec<AppAudio>, String> {
-    remote(&app)?.mixer()
+pub async fn get_audio_apps(app: AppHandle, icons: bool) -> Result<Vec<AppAudio>, String> {
+    remote(&app)?.mixer(icons)
 }

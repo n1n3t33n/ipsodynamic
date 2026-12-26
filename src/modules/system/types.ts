@@ -65,6 +65,8 @@ export interface AppAudio {
   percent: number;
   muted: boolean;
   active: boolean;
+  /** `data:image/png` of the program's icon, when asked for and found. */
+  icon: string | null;
 }
 
 export type SystemAction =
