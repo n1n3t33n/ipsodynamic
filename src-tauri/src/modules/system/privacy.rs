@@ -35,7 +35,25 @@ pub fn app_label(key: &str) -> String {
         return stem.to_owned();
     }
     let family = key.split('_').next().unwrap_or(key);
-    family.rsplit('.').next().unwrap_or(family).to_owned()
+    let name = family.rsplit('.').next().unwrap_or(family);
+    KNOWN_APPS.iter().find(|(id, _)| id.eq_ignore_ascii_case(name)).map_or_else(|| name.trim_end_matches("Desktop").to_owned(), |(_, label)| (*label).to_owned())
+}
+
+/// Store apps whose package name reads poorly.
+const KNOWN_APPS: [(&str, &str); 8] = [
+    ("WindowsCamera", "Caméra"),
+    ("WindowsSoundRecorder", "Magnétophone"),
+    ("ScreenSketch", "Outil Capture"),
+    ("MSTeams", "Teams"),
+    ("WhatsAppDesktop", "WhatsApp"),
+    ("SpotifyMusic", "Spotify"),
+    ("immersivecontrolpanel", "Paramètres"),
+    ("XboxGamingOverlay", "Xbox Game Bar"),
+];
+
+/// Path of a desktop program from its record key (`C:#Apps#zoom.exe`), None for store apps.
+pub fn program_path(key: &str) -> Option<std::path::PathBuf> {
+    key.contains('#').then(|| std::path::PathBuf::from(key.replace('#', "\\")))
 }
 
 /// Sorted, without duplicates, at most `MAX_USERS`.
@@ -52,7 +70,8 @@ pub use native::current_users;
 
 #[cfg(windows)]
 mod native {
-    use super::{app_label, in_use, users, Capability};
+    use super::{app_label, in_use, program_path, users, Capability};
+    use crate::modules::system::{metrics, mixer};
     use windows::core::{HSTRING, PCWSTR, PWSTR};
     use windows::Win32::Foundation::ERROR_SUCCESS;
     use windows::Win32::System::Registry::{
@@ -115,7 +134,15 @@ mod native {
                 .into_iter()
                 .filter(|name| name != NON_PACKAGED)
                 .filter(|name| in_use(self.qword(name, "LastUsedTimeStart"), self.qword(name, "LastUsedTimeStop")))
-                .map(|name| app_label(&name))
+                .map(|name| label(&name))
+        }
+    }
+
+    /// A desktop program by its own name ("Microsoft Edge"), a store app by its package.
+    fn label(key: &str) -> String {
+        match program_path(key) {
+            Some(path) => metrics::program_name(&path, mixer::file_description(&path).as_deref()),
+            None => app_label(key),
         }
     }
 
@@ -152,8 +179,11 @@ mod tests {
     #[test]
     fn labels_come_from_the_key() {
         assert_eq!(app_label(r"C:#Program Files#Zoom#bin#Zoom.EXE"), "Zoom");
-        assert_eq!(app_label("Microsoft.WindowsCamera_8wekyb3d8bbwe"), "WindowsCamera");
-        assert_eq!(app_label("MSTeams_8wekyb3d8bbwe"), "MSTeams");
+        assert_eq!(app_label("MSTeams_8wekyb3d8bbwe"), "Teams");
+        assert_eq!(app_label("TelegramMessengerLLP.TelegramDesktop_t4vj0pshhgkwm"), "Telegram");
+        assert_eq!(app_label("Microsoft.WindowsCamera_8wekyb3d8bbwe"), "Caméra");
+        assert_eq!(program_path(r"C:#Apps#zoom.exe"), Some(std::path::PathBuf::from(r"C:\Apps\zoom.exe")));
+        assert_eq!(program_path("MSTeams_8wekyb3d8bbwe"), None);
     }
 
     #[test]

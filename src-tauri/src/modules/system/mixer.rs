@@ -150,7 +150,7 @@ fn process_path(pid: u32) -> Option<PathBuf> {
 }
 
 /// The program's "FileDescription" (its display name in Task Manager), in its first language.
-fn file_description(path: &std::path::Path) -> Option<String> {
+pub(super) fn file_description(path: &std::path::Path) -> Option<String> {
     let file = HSTRING::from(path.as_os_str());
     unsafe {
         let size = GetFileVersionInfoSizeW(&file, None);
