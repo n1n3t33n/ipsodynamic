@@ -3,9 +3,15 @@
 
 #[cfg(windows)]
 mod gsmtc;
+pub mod lyrics;
 pub mod model;
 
+use crate::core::config::AppConfig;
 use crate::core::module::IslandModule;
+use crate::core::preferences::schema::build::{choice, field, range};
+use crate::core::preferences::schema::{FieldKind, Section};
+use lyrics::LyricsService;
+use serde_json::json;
 use crate::core::sync::lock;
 use model::{MediaAction, MediaState};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,6 +24,19 @@ use tauri::{AppHandle, Emitter, Manager};
 pub const MODULE_ID: &str = "media";
 pub const STATE_EVENT: &str = "media:state";
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
+/// Setting key of the lyrics switch, and its default (on: the user turned it on).
+const LYRICS_KEY: &str = "lyrics";
+const LYRICS_DEFAULT: bool = true;
+const LYRICS_CACHE_FILE: &str = "lyrics.json";
+
+/// Whether lyrics may be looked up, from the saved media settings.
+pub fn lyrics_enabled(config: &AppConfig) -> bool {
+    config
+        .module_setting(MODULE_ID)
+        .and_then(|values| values.get(LYRICS_KEY))
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(LYRICS_DEFAULT)
+}
 
 
 /// Shared with the commands: how to reach the worker, and the last state it saw.
@@ -105,6 +124,10 @@ impl IslandModule for MediaModule {
         if app.try_state::<Arc<MediaRemote>>().is_none() {
             app.manage(self.remote.clone());
         }
+        if app.try_state::<Arc<LyricsService>>().is_none() {
+            let cache = app.path().app_cache_dir().ok().map(|dir| dir.join(LYRICS_CACHE_FILE));
+            app.manage(Arc::new(LyricsService::new(cache)));
+        }
         let (sender, actions) = mpsc::channel();
         *lock(&self.remote.sender) = Some(sender);
         let stop = Arc::new(AtomicBool::new(false));
@@ -127,5 +150,54 @@ impl IslandModule for MediaModule {
     fn deactivate(&self, app: &AppHandle) -> Result<(), String> {
         self.remote.publish(app, None);
         Ok(())
+    }
+
+    fn settings_section(&self) -> Option<Section> {
+        let on = || json!(true);
+        Some(Section {
+            id: MODULE_ID.into(),
+            label: "Musique".into(),
+            icon: "music".into(),
+            fields: vec![
+                field("Paroles", LYRICS_KEY, "Paroles synchronisées", FieldKind::Toggle, json!(LYRICS_DEFAULT)).help(
+                    "Cherchées sur LRCLIB (lrclib.net) : le titre, l'artiste et la durée du morceau y sont envoyés.                      Les paroles trouvées restent sur ce PC.",
+                ),
+                field(
+                    "Paroles",
+                    "lyricsLines",
+                    "Affichage",
+                    choice(&[("three", "Ligne en cours, précédente et suivante"), ("one", "Ligne en cours seule")]),
+                    json!("three"),
+                )
+                .when(LYRICS_KEY, on()),
+                field("Paroles", "lyricsOffset", "Décalage", range(-3000.0, 3000.0, 100.0, "ms"), json!(0))
+                    .help("Positif : les paroles arrivent plus tôt. Négatif : plus tard.")
+                    .when(LYRICS_KEY, on()),
+                field("Paroles", "lyricsPlain", "Paroles non synchronisées", FieldKind::Toggle, json!(true))
+                    .help("Afficher le texte seul quand aucune version synchronisée n'existe.")
+                    .when(LYRICS_KEY, on()),
+            ],
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lyrics_follow_the_saved_switch_and_default_to_on() {
+        let config = AppConfig::default();
+        assert!(lyrics_enabled(&config));
+        assert!(!lyrics_enabled(&config.with_module_setting(MODULE_ID, json!({ "lyrics": false }))));
+    }
+
+    #[test]
+    fn the_settings_section_is_valid() {
+        let section = MediaModule::default().settings_section().expect("a section");
+        assert_eq!(section.id, MODULE_ID);
+        for f in &section.fields {
+            assert_eq!(f.validate(&f.default).as_ref(), Ok(&f.default), "{}", f.key);
+        }
     }
 }

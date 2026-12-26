@@ -126,7 +126,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Île au repos : choix des éléments de la pilule fermée (heure, musique, barres animées décoratives, notifications, volume, agents)
 - [ ] Plus tard : vrai spectre audio pour les barres (capture du son de Windows, à valider avant)
 - [ ] Plus tard : faire glisser l'île à la souris ; bords gauche et droit (île verticale)
-- [ ] Refonte, étape 4 : paroles synchronisées (LRCLIB, à activer) + égaliseur sur le vrai niveau audio
+- [x] Refonte, étape 4 : paroles synchronisées (LRCLIB, cache disque, décalage, 1 ou 3 lignes, texte seul en repli)
+- [ ] Égaliseur sur le vrai niveau audio (capture du son de Windows, à valider avant)
 - [ ] Refonte, étapes 5-6 : écran/position/décalage dans les réglages, styles au repos, gestes
   (molette, clic milieu, raccourci), réglages propres à chaque module
 - [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés

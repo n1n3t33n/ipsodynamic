@@ -1,5 +1,7 @@
+use crate::core::state::IslandState;
+use crate::modules::media::lyrics::{Lyrics, LyricsService};
 use crate::modules::media::model::{MediaAction, MediaState};
-use crate::modules::media::MediaRemote;
+use crate::modules::media::{lyrics_enabled, MediaRemote};
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 
@@ -15,4 +17,17 @@ pub fn get_media_state(app: AppHandle) -> Option<MediaState> {
 pub fn media_control(app: AppHandle, action: MediaAction) -> Result<(), String> {
     let remote = app.try_state::<Arc<MediaRemote>>().ok_or("the media module is off")?;
     remote.send(action)
+}
+
+/// Lyrics of a track (cache first, then LRCLIB). Refused while the lyrics setting is off,
+/// so nothing leaves the PC without the user's consent. The lookup runs off the main thread.
+#[tauri::command]
+pub async fn get_lyrics(app: AppHandle, title: String, artist: String, duration_ms: u64) -> Result<Lyrics, String> {
+    if !lyrics_enabled(&app.state::<IslandState>().config()) {
+        return Err("lyrics are turned off".into());
+    }
+    let service = app.try_state::<Arc<LyricsService>>().ok_or("the media module is off")?.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || service.lookup(&title, &artist, duration_ms))
+        .await
+        .map_err(|e| format!("lyrics lookup stopped: {e}"))?
 }

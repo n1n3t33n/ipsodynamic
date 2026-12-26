@@ -50,6 +50,10 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
   - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
     actif (Spotify, navigateur, lecteur Windows…), avec lecture/pause, précédent, suivant. Rien n'est
     modifié en dehors du lecteur lui-même.
+    *Paroles synchronisées* (activées par défaut, Réglages › Musique) : cherchées sur
+    [LRCLIB](https://lrclib.net) — seuls le titre, l'artiste et la durée y sont envoyés — puis gardées
+    sur le PC (dossier cache de l'app, `lyrics.json`). Trois lignes ou une seule, décalage réglable,
+    texte non synchronisé en repli.
   - **Système** : quand le volume ou la luminosité change, l'île affiche un indicateur pendant ~1,6 s.
     Ouverte, elle montre une ligne d'état : volume réglable (curseur + couper le son), luminosité de
     l'écran intégré, batterie, Wi-Fi (le nom du réseau n'apparaît que si Windows l'autorise).

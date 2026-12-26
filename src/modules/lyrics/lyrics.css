@@ -1,0 +1,80 @@
+/* Lyrics below the player: the sung line in full colour, its neighbours quieter. */
+.lyrics {
+  height: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.lyrics--synced {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+}
+
+.lyrics__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lyrics__line {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lyrics__row--current {
+  height: 26px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.lyrics__row--previous,
+.lyrics__row--next {
+  height: 22px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-faint);
+}
+
+.lyrics__row--next {
+  color: var(--fg-muted);
+}
+
+.lyrics__gap {
+  color: var(--accent);
+  letter-spacing: 0.2em;
+}
+
+.lyrics--note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  color: var(--fg-faint);
+}
+
+/* Unsynced text: a short scrollable column, focusable for the keyboard. */
+.lyrics--plain {
+  overflow-y: auto;
+  padding: 2px 8px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+  scrollbar-width: thin;
+}
+
+.lyrics--plain p {
+  margin: 0;
+}
+
+.lyrics--plain:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-control);
+}

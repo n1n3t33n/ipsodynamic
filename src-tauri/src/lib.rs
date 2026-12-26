@@ -66,6 +66,7 @@ pub fn run() {
             commands::agents::get_agent_sessions,
             commands::media::get_media_state,
             commands::media::media_control,
+            commands::media::get_lyrics,
             commands::system::get_system_state,
             commands::system::system_control,
             commands::clipboard::get_clipboard_history,

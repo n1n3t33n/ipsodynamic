@@ -1,0 +1,95 @@
+import type { SettingsValues } from "../../core/settings/types";
+import type { MediaState } from "../media/types";
+import type { LyricLine, LyricsSettings, LyricsStatus } from "./types";
+
+/** Section of the media module's settings (`modules::media::settings_section`). */
+const SECTION = "media";
+export const DEFAULT_LYRICS_SETTINGS: LyricsSettings = { enabled: true, lines: "three", offsetMs: 0, plain: true };
+const MAX_OFFSET_MS = 3000;
+
+export function readLyricsSettings(values: SettingsValues): LyricsSettings {
+  const raw = values[SECTION] ?? {};
+  const d = DEFAULT_LYRICS_SETTINGS;
+  const offset = raw.lyricsOffset;
+  return {
+    enabled: typeof raw.lyrics === "boolean" ? raw.lyrics : d.enabled,
+    lines: raw.lyricsLines === "one" ? "one" : "three",
+    offsetMs: typeof offset === "number" && Number.isFinite(offset) ? Math.max(-MAX_OFFSET_MS, Math.min(MAX_OFFSET_MS, offset)) : d.offsetMs,
+    plain: typeof raw.lyricsPlain === "boolean" ? raw.lyricsPlain : d.plain,
+  };
+}
+
+/** Same song = same lyrics: a new lookup only when one of these changes. */
+export function trackKey(state: MediaState): string {
+  return `${state.title}\u0000${state.artist}\u0000${Math.round(state.durationMs / 1000)}`;
+}
+
+/** Index of the line being sung at `positionMs` (-1 before the first one). Binary search. */
+export function lineIndexAt(lines: readonly LyricLine[], positionMs: number): number {
+  let low = 0;
+  let high = lines.length - 1;
+  let found = -1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    if (lines[mid].timeMs <= positionMs) {
+      found = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return found;
+}
+
+/** Milliseconds until the next line starts; null after the last one. */
+export function msUntilNextLine(lines: readonly LyricLine[], positionMs: number): number | null {
+  const next = lines[lineIndexAt(lines, positionMs) + 1];
+  return next ? Math.max(0, next.timeMs - positionMs) : null;
+}
+
+export type LineRole = "previous" | "current" | "next";
+
+/** One shown line; `key` is its index in the lyrics, so a line keeps its identity as it moves up. */
+export interface WindowLine {
+  key: number;
+  role: LineRole;
+  /** null = instrumental gap. */
+  text: string | null;
+}
+
+/** The lines around `index` (only the current one in "one" mode); outside the lyrics = nothing. */
+export function lyricWindow(lines: readonly LyricLine[], index: number, mode: LyricsSettings["lines"]): WindowLine[] {
+  const slots: [number, LineRole][] = mode === "one" ? [[index, "current"]] : [[index - 1, "previous"], [index, "current"], [index + 1, "next"]];
+  return slots
+    .filter(([i, role]) => (i >= 0 && i < lines.length) || role === "current")
+    .map(([i, role]) => ({ key: i, role, text: i >= 0 && i < lines.length && lines[i].text !== "" ? lines[i].text : null }));
+}
+
+export const LYRICS_HEIGHT = { three: 78, one: 36, plain: 110, note: 30 } as const;
+
+/** What the media page shows below the player; null = nothing (and no space taken). */
+export type LyricsView =
+  | { kind: "synced"; lines: LyricLine[] }
+  | { kind: "plain"; lines: string[] }
+  | { kind: "note"; text: string };
+
+export function lyricsView(status: LyricsStatus, settings: LyricsSettings): LyricsView | null {
+  if (status.kind === "loading") return { kind: "note", text: "Recherche des paroles…" };
+  if (status.kind === "error") return { kind: "note", text: "Paroles indisponibles pour le moment" };
+  const { lyrics } = status;
+  switch (lyrics.kind) {
+    case "synced":
+      return { kind: "synced", lines: lyrics.lines };
+    case "plain":
+      return settings.plain ? { kind: "plain", lines: lyrics.lines } : { kind: "note", text: "Pas de paroles synchronisées" };
+    case "instrumental":
+      return { kind: "note", text: "Morceau instrumental" };
+    case "missing":
+      return null;
+  }
+}
+
+export function lyricsViewHeight(view: LyricsView, settings: LyricsSettings): number {
+  if (view.kind === "synced") return LYRICS_HEIGHT[settings.lines];
+  return view.kind === "plain" ? LYRICS_HEIGHT.plain : LYRICS_HEIGHT.note;
+}

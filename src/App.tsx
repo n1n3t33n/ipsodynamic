@@ -1,6 +1,7 @@
 import { useAgentsContent } from "./modules/agents/content";
 import { useClockContent } from "./modules/clock/content";
 import { useClipboardContent } from "./modules/clipboard/content";
+import { useLyricsContent } from "./modules/lyrics/content";
 import { useMediaContent } from "./modules/media/content";
 import { useNotificationsContent } from "./modules/notifications/content";
 import { useShelfContent } from "./modules/shelf/content";
@@ -27,6 +28,7 @@ export default function App() {
   const { ref, mode, onClick } = useIsland(settings.behavior, settings.position.edge);
   const modules = [
     useMediaContent({ bars: settings.compact.showVisualizer }),
+    useLyricsContent(),
     useAgentsContent(),
     useShelfContent(),
     useNotificationsContent(),
