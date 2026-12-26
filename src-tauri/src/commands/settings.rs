@@ -25,6 +25,9 @@ pub fn set_setting(app: AppHandle, section: String, key: String, value: Value) -
     if section == POSITION_SECTION {
         replace_island(&app);
     }
+    if section == island_window::CAPTURE_SECTION {
+        island_window::apply_capture_privacy(&app);
+    }
     notify_modules(&app, Some(&section));
     Ok(values)
 }
@@ -34,6 +37,9 @@ pub fn reset_settings(app: AppHandle, section: Option<String>) -> Result<Values,
     let values = preferences::reset(&app, section.as_deref())?;
     if section.as_deref().is_none_or(|id| id == POSITION_SECTION) {
         replace_island(&app);
+    }
+    if section.as_deref().is_none_or(|id| id == island_window::CAPTURE_SECTION) {
+        island_window::apply_capture_privacy(&app);
     }
     notify_modules(&app, section.as_deref());
     Ok(values)

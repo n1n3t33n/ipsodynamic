@@ -58,7 +58,7 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     début, molette ou balayage horizontal, ordre et choix des onglets affichés.
   - *Mouvement* : animations complètes, réduites ou aucune ; durée et rebond du ressort ; fondu avec
     flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
-  - *Comportement* : ouvrir au survol ; bouton Réglages (roue crantée) dans l'île ouverte ; gestes sur
+  - *Comportement* : ouvrir au survol ; masquer l'île des captures d'écran ; bouton Réglages (roue crantée) dans l'île ouverte ; gestes sur
     l'île fermée (clic : ouvrir ou lecture/pause avec double-clic pour ouvrir ; clic du milieu :
     lecture/pause ; molette : volume) ; fermeture automatique ou non, et son délai.
   Chaque réglage a un bouton « valeur par défaut » ; chaque section et l'ensemble peuvent être rétablis.

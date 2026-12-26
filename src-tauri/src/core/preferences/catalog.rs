@@ -312,6 +312,8 @@ fn behaviour() -> Section {
             ),
             field("Gestes sur l'île fermée", "pillWheel", "Molette", choice(&[("volume", "Règle le volume"), ("none", "Rien")]), json!("volume"))
                 .help("Ouverte, la molette change d'onglet (réglable dans Onglets)."),
+            field("Confidentialité", "hideFromCapture", "Masquer l'île des captures d'écran", FieldKind::Toggle, json!(false))
+                .help("Elle n'apparaît plus dans les captures, les enregistrements ni les partages d'écran."),
             field("Fermeture", "autoCollapse", "Fermer quand la souris s'en va", FieldKind::Toggle, json!(true))
                 .help("Sinon, l'île reste ouverte jusqu'au prochain clic."),
             field("Fermeture", "collapseDelay", "Fermer après", range(0.5, 6.0, 0.25, "s"), json!(1.5))

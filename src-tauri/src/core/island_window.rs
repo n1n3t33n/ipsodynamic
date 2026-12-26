@@ -13,6 +13,21 @@ pub const ISLAND_WINDOW_LABEL: &str = "island";
 pub const POINTER_EVENT: &str = "island:pointer";
 const HIT_TEST_INTERVAL: Duration = Duration::from_millis(33);
 
+/// Settings section and key of "hide from screenshots" (`catalog::behaviour`).
+pub const CAPTURE_SECTION: &str = "behavior";
+const HIDE_FROM_CAPTURE_KEY: &str = "hideFromCapture";
+
+/// "Masquer des captures" on: Windows leaves the island out of screenshots, recordings and
+/// screen sharing (Tauri's content protection). A failure is logged; the island still works.
+pub fn apply_capture_privacy(app: &AppHandle) {
+    let config = app.state::<IslandState>().config();
+    let values = super::preferences::effective(&super::preferences::sections(app), &config);
+    let hidden = values.get(CAPTURE_SECTION).and_then(|s| s.get(HIDE_FROM_CAPTURE_KEY)).and_then(serde_json::Value::as_bool).unwrap_or(false);
+    if let Err(e) = window(app).and_then(|w| w.set_content_protected(hidden).map_err(|e| e.to_string())) {
+        eprintln!("[island] cannot change the capture protection: {e}");
+    }
+}
+
 pub fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
     app.get_webview_window(ISLAND_WINDOW_LABEL)
         .ok_or_else(|| format!("window '{ISLAND_WINDOW_LABEL}' is missing from tauri.conf.json"))

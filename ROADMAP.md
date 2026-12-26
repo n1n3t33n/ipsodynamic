@@ -147,7 +147,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Option « Utiliser les vraies icônes » (désactivée par défaut) : icône Windows des programmes épinglés
 - [ ] Réglages restants dans la fenêtre : applis suivies (notifications)
 - [x] Indicateurs caméra/micro (pastilles verte et orange sur l'île fermée)
-- [ ] Liens épinglés (sites) dans Apps
+- [x] Liens épinglés (sites) dans Apps
+- [x] Option « Masquer l'île des captures d'écran » (désactivée par défaut)
 - [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
 
 ### Phase 9 — Qualité et livraison (2 jours)

@@ -41,6 +41,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     island_window::place(&window, &config)?;
     window.set_ignore_cursor_events(true)?;
     visibility::refresh(&handle)?;
+    island_window::apply_capture_privacy(&handle);
     island_window::spawn_hit_test_loop(handle.clone());
     visibility::spawn_fullscreen_watch(handle.clone());
 
