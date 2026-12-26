@@ -133,7 +133,10 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   réglages Musique (paroles) ; lien Genius quand aucune parole n'est trouvée
 - [x] Refonte, étapes 5-6 (suite) : choix de l'écran dans les réglages (synchronisé avec le menu
   de l'icône), section Notifications (niveau de détail) ; les modules peuvent réagir à leurs réglages
-- [ ] Réglages restants dans la fenêtre : applis suivies (notifications), dossier des raccourcis
+- [x] Apps épinglées à la place des dossiers de projets : grille, suggestions, ajout, dépôt de fichier,
+  rangement à la souris ou au clavier, retours visuels au lancement
+- [ ] Réglages restants dans la fenêtre : applis suivies (notifications) ; icônes réelles des apps (fonction
+  native Windows, à valider)
 - [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
 - [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
 

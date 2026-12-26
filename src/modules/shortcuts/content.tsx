@@ -1,19 +1,19 @@
 import type { IslandContent } from "../../shell/contents";
-import { SHORTCUTS_PRIORITY, shortcutsPanelHeight } from "./shortcuts";
-import { ShortcutsPanel } from "./ShortcutsViews";
-import { useShortcuts } from "./useShortcuts";
+import { APPS_PRIORITY, appsPanelHeight } from "./apps";
+import { AppsPanel } from "./AppsViews";
+import { useApps } from "./useApps";
 
-/** The shortcuts module's contribution: a toolbox panel at the bottom, no badge.
- *  Shown whenever the module is on, even with no project (the tool buttons stay useful). */
+/** The pinned apps' contribution: a grid at the bottom of the island, no badge.
+ *  Shown whenever the module is on, even with no tile (the "Ajouter" view stays reachable). */
 export function useShortcutsContent(): IslandContent | null {
-  const { state, opened, error, open } = useShortcuts();
-  if (!state.active) return null;
+  const apps = useApps();
+  if (!apps.state.active) return null;
   return {
     id: "shortcuts",
-    priority: SHORTCUTS_PRIORITY,
+    priority: APPS_PRIORITY,
     badge: null,
-    panel: <ShortcutsPanel projects={state.projects} opened={opened} error={error} onOpen={open} />,
-    panelHeight: shortcutsPanelHeight(state.projects.length),
+    panel: <AppsPanel apps={apps} />,
+    panelHeight: appsPanelHeight(apps.state.apps.length, apps.view),
     tab: "apps",
   };
 }

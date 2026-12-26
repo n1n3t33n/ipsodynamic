@@ -18,6 +18,13 @@ export function onPointerChange(handler: (inside: boolean) => void): Promise<Unl
   return listen<boolean>(POINTER_EVENT, (event) => handler(event.payload));
 }
 
+/** Who takes files dropped on the island (mirrors `core::drop_target::DropTarget`). */
+export type DropTarget = "shelf" | "apps";
+
+export function setDropTarget(target: DropTarget): Promise<void> {
+  return invoke("set_drop_target", { target });
+}
+
 const MODULES_CHANGED_EVENT = "modules:changed";
 
 /** Fired with the map of enabled modules each time one is turned on or off. */

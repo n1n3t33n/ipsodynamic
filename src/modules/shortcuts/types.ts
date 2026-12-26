@@ -1,14 +1,25 @@
-/** Mirrors `modules::shortcuts::model::ProjectView`: paths never leave Rust. */
-export interface Project {
-  id: number;
-  name: string;
+/** Mirrors `modules::shortcuts::model::TargetKind`. */
+export type TargetKind = "tool" | "web" | "protocol" | "file";
+
+/** Mirrors `AppView`: one tile of the grid. */
+export interface PinnedApp {
+  id: string;
+  label: string;
+  target: string;
+  kind: TargetKind;
 }
 
-/** Mirrors `ShortcutsState`. */
-export interface ShortcutsState {
+/** Mirrors `PresetView`: a ready-made tile offered by the "Ajouter" view. */
+export interface AppPreset {
+  label: string;
+  target: string;
+  kind: TargetKind;
+  pinned: boolean;
+}
+
+/** Mirrors `AppsState`. */
+export interface AppsState {
   active: boolean;
-  projects: Project[];
+  apps: PinnedApp[];
+  presets: AppPreset[];
 }
-
-/** What a button opens: a listed project, VS Code alone, or a terminal. */
-export type ShortcutTarget = { kind: "project"; id: number } | { kind: "editor" } | { kind: "terminal" };

@@ -1,4 +1,5 @@
 import type { IslandContent, Placement, TabId } from "./contents";
+import type { DropTarget } from "../core/ipc";
 import type { EnabledModules } from "./useEnabledModules";
 
 /** Tab logic of the open island (pure: no React). Labels and icons live in the view. */
@@ -79,6 +80,11 @@ export function availableTabs(contents: readonly IslandContent[], modules: Enabl
 /** The bell of the bar: shown while the notifications module is on and the user keeps it. */
 export function hasInbox(modules: EnabledModules, settings: TabSettings): boolean {
   return settings.enabled && settings.showInbox && modules[INBOX_MODULE] === true;
+}
+
+/** Dropped files pin apps only while the apps page is shown on its own; the shelf takes them otherwise. */
+export function dropTargetFor(page: Placement, expanded: boolean, settings: TabSettings): DropTarget {
+  return expanded && settings.enabled && page === "apps" ? "apps" : "shelf";
 }
 
 /** Contents of a page. Without tabs, everything is stacked on the single page. */

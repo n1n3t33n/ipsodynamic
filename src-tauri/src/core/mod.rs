@@ -5,6 +5,7 @@ pub mod apps;
 pub mod clock;
 pub mod config;
 pub mod dock;
+pub mod drop_target;
 pub mod fullscreen;
 pub mod geometry;
 pub mod island_window;

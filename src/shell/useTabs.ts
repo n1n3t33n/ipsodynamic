@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState, type WheelEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type WheelEvent } from "react";
+import { setDropTarget } from "../core/ipc";
 import type { IslandMode } from "../core/types";
 import type { IslandContent, Placement, TabId } from "./contents";
-import { availableTabs, direction, hasInbox, openingPage, resolvePage, showsTabBar, stepTab, tabCount, type TabSettings } from "./tabs";
+import { availableTabs, direction, dropTargetFor, hasInbox, openingPage, resolvePage, showsTabBar, stepTab, tabCount, type TabSettings } from "./tabs";
 import type { EnabledModules } from "./useEnabledModules";
 
 /** One wheel gesture = one tab: further notches are ignored for this long. */
@@ -37,6 +38,12 @@ export function useTabs(
 
   // A page that went away (module turned off, music stopped) falls back to the first tab.
   const current = resolvePage(chosen, available, inbox);
+
+  // Files dropped while the apps page is open pin apps instead of landing on the shelf.
+  const dropTarget = dropTargetFor(current, expanded, settings);
+  useEffect(() => {
+    setDropTarget(dropTarget).catch((e) => console.error("[tabs] cannot route the drops", e));
+  }, [dropTarget]);
 
   const go = useCallback((page: Placement, slideTo: number) => {
     setSlide(slideTo);

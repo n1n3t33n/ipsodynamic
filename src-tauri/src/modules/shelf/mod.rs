@@ -3,6 +3,7 @@
 
 pub mod model;
 
+use crate::core::drop_target::{self, DropTarget};
 use crate::core::island_window;
 use crate::core::module::IslandModule;
 use crate::core::sync::lock;
@@ -79,7 +80,8 @@ impl ShelfStore {
     }
 
     fn on_window_event(&self, app: &AppHandle, event: &WindowEvent) {
-        if !self.enabled.load(Ordering::Relaxed) {
+        // While the apps page is open, a drop pins an app instead (`core::drop_target`).
+        if !self.enabled.load(Ordering::Relaxed) || drop_target::current(app) != DropTarget::Shelf {
             return;
         }
         let WindowEvent::DragDrop(drag) = event else { return };

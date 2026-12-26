@@ -76,9 +76,13 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
     s'affiche : app, titre et début du texte, app et titre, ou nom de l'app seulement. Lecture seule : rien n'est supprimé ni modifié côté
     Windows, rien n'est enregistré sur le disque à part tes choix. Si les notifications sont désactivées
     dans Paramètres › Système › Notifications, Windows n'en produit plus et l'île n'a rien à montrer.
-  - **Raccourcis** : en bas de l'île ouverte, un bouton par sous-dossier de `~/school/VS_CODE` (12 au
-    plus) l'ouvre dans VS Code ; deux boutons ouvrent VS Code seul et un terminal (Windows Terminal, sinon
-    PowerShell). Autre dossier : `"moduleSettings": { "shortcuts": { "roots": ["D:\\code"] } }` dans `config.json`.
+  - **Apps épinglées** (onglet Apps) : une grille de 18 tuiles au plus. Une tuile ouvre une adresse web,
+    un lien d'app Windows (`ms-settings:`, `spotify:`…), un programme ou un raccourci que tu as choisi, ou
+    les outils intégrés (VS Code, terminal). « Ajouter » propose des suggestions et un champ nom + cible ;
+    déposer un `.exe`, `.lnk` ou `.url` sur l'île pendant que l'onglet Apps est ouvert l'épingle (sinon
+    le fichier va sur l'Étagère). Glisser une tuile la range (ou Alt + flèches), la croix la retire,
+    « Rétablir » remet les tuiles de départ. Aucun dossier n'est listé ni ouvert ; les cibles dangereuses
+    (`file:`, `javascript:`, `shell:`…) sont refusées.
   - Plusieurs modules actifs : l'île montre d'abord le plus important (Claude qui attend ton accord >
     musique en cours > Claude au travail > musique en pause), et les empile quand elle est ouverte.
   - **Suivi de Claude Code** : à l'activation, ajoute des hooks HTTP dans `~/.claude/settings.json`

@@ -34,6 +34,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let path = config_path(app);
     let config = load_config(path.as_ref());
     app.manage(IslandState::new(config.clone(), path));
+    app.manage(core::drop_target::DropRouter::default());
 
     let handle = app.handle().clone();
     let window = island_window::window(&handle)?;
@@ -80,10 +81,13 @@ pub fn run() {
             commands::shelf::shelf_remove,
             commands::shelf::shelf_clear,
             commands::notifications::get_notifications,
-            commands::shortcuts::get_shortcuts,
-            commands::shortcuts::shortcut_open_project,
-            commands::shortcuts::shortcut_open_editor,
-            commands::shortcuts::shortcut_open_terminal,
+            commands::shortcuts::get_apps,
+            commands::shortcuts::apps_open,
+            commands::shortcuts::apps_add,
+            commands::shortcuts::apps_remove,
+            commands::shortcuts::apps_reorder,
+            commands::shortcuts::apps_reset,
+            commands::shortcuts::set_drop_target,
             commands::settings::get_settings_schema,
             commands::settings::get_settings,
             commands::settings::set_setting,

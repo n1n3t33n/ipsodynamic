@@ -12,6 +12,7 @@ import {
   stepTab,
   tabCount,
   type TabSettings,
+  dropTargetFor,
 } from "./tabs";
 
 const SETTINGS: TabSettings = {
@@ -136,5 +137,14 @@ describe("stepping", () => {
     expect(showsTabBar(["overview"], false)).toBe(false);
     expect(showsTabBar(["overview"], true)).toBe(true);
     expect(showsTabBar(tabs, false)).toBe(true);
+  });
+});
+
+describe("dropTargetFor", () => {
+  it("lets the apps take drops only on their own open page", () => {
+    expect(dropTargetFor("apps", true, SETTINGS)).toBe("apps");
+    expect(dropTargetFor("apps", false, SETTINGS)).toBe("shelf");
+    expect(dropTargetFor("drop", true, SETTINGS)).toBe("shelf");
+    expect(dropTargetFor("apps", true, { ...SETTINGS, enabled: false })).toBe("shelf");
   });
 });
