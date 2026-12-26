@@ -9,6 +9,9 @@ export type TabId = "overview" | "media" | "system" | "drop" | "apps" | "agents"
 /** Where a content lives: a tab, or the notifications list opened from the bar's bell. */
 export type Placement = TabId | "notifications";
 
+/** Kinds of badge the user can hide from the closed island (settings section "compact"). */
+export type PillItem = "time" | "media" | "notifications" | "system" | "agents";
+
 /** What a module contributes to the island. Modules never touch the shell directly. */
 export interface IslandContent {
   id: string;
@@ -23,6 +26,10 @@ export interface IslandContent {
   tab: Placement;
   /** Number shown as a badge on its tab (e.g. files on the shelf); omitted = no badge. */
   count?: number;
+  /** Which "Île au repos" setting can hide the badge; omitted = always shown. */
+  pill?: PillItem;
+  /** The badge is short (the time): the closed island keeps its resting width. */
+  narrow?: boolean;
 }
 
 export const PANEL_GAP_PX = 14;

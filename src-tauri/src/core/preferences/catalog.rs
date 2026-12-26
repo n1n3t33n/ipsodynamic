@@ -9,7 +9,7 @@ use serde_json::json;
 const MAX_ISLAND_WIDTH_PX: f64 = 500.0;
 
 pub fn shell_sections() -> Vec<Section> {
-    vec![appearance(), shape(), position(), tabs(), motion(), behaviour()]
+    vec![appearance(), shape(), position(), compact(), tabs(), motion(), behaviour()]
 }
 
 fn appearance() -> Section {
@@ -101,6 +101,26 @@ fn position() -> Section {
             ),
             field("Emplacement", "horizontalOffset", "Décalage horizontal", range(-400.0, 400.0, 4.0, "px"), json!(0))
                 .help("Vers la gauche en négatif, vers la droite en positif. L'île reste toujours sur l'écran."),
+        ],
+    }
+}
+
+/// What the closed pill may show. A file dragged over the island always shows its drop hint.
+fn compact() -> Section {
+    let item = |key: &str, label: &str| field("Éléments affichés", key, label, FieldKind::Toggle, json!(true));
+    Section {
+        id: "compact".into(),
+        label: "Île au repos".into(),
+        icon: "rectangle-ellipsis".into(),
+        fields: vec![
+            item("showTime", "Heure").help("Quand rien d'autre n'est à afficher."),
+            item("showMedia", "Musique en cours").help("Pochette et titre pendant la lecture."),
+            item("showVisualizer", "Barres animées")
+                .help("Petites barres qui bougent pendant la lecture (décoratives, elles ne suivent pas le son).")
+                .when("showMedia", json!(true)),
+            item("showNotifications", "Nouvelles notifications").help("Aperçu de la notification qui vient d'arriver."),
+            item("showSystem", "Volume et luminosité").help("Le niveau quand vous le changez."),
+            item("showAgents", "Agents").help("L'état des agents en cours."),
         ],
     }
 }

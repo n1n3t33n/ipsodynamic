@@ -17,11 +17,25 @@ function Artwork({ src, size }: { src: string | null; size: "small" | "large" })
   );
 }
 
-export function MediaBadge({ state }: { state: MediaState }) {
+const BAR_COUNT = 4;
+
+/** Decorative bars: they move while a track plays, they do not follow the sound. */
+function Bars() {
+  return (
+    <span className="media-bars" aria-hidden>
+      {Array.from({ length: BAR_COUNT }, (_, i) => (
+        <span key={i} className="media-bars__bar" />
+      ))}
+    </span>
+  );
+}
+
+export function MediaBadge({ state, bars }: { state: MediaState; bars: boolean }) {
   return (
     <span className="media-badge">
       <Artwork src={state.artwork} size="small" />
       <span className="media-badge__text">{headline(state)}</span>
+      {bars && <Bars />}
     </span>
   );
 }

@@ -123,6 +123,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Capsule flottante (quatre coins arrondis) ou encoche ; bouton Réglages dans l'île
 - [x] Position : bord haut ou bas (au-dessus de la barre des tâches), décalage horizontal
 - [x] Réorganiser : ordre des onglets réglable (nouveau type de réglage « liste ordonnée »)
+- [x] Île au repos : choix des éléments de la pilule fermée (heure, musique, barres animées décoratives, notifications, volume, agents)
+- [ ] Plus tard : vrai spectre audio pour les barres (capture du son de Windows, à valider avant)
 - [ ] Plus tard : faire glisser l'île à la souris ; bords gauche et droit (île verticale)
 - [ ] Refonte, étape 4 : paroles synchronisées (LRCLIB, à activer) + égaliseur sur le vrai niveau audio
 - [ ] Refonte, étapes 5-6 : écran/position/décalage dans les réglages, styles au repos, gestes

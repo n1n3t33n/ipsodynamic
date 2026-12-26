@@ -14,5 +14,6 @@ export function useAgentsContent(): IslandContent | null {
     panel: <AgentsPanel sessions={sessions} />,
     panelHeight: agentsPanelHeight(sessions.length),
     tab: "agents",
+    pill: "agents",
   };
 }

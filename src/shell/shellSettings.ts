@@ -1,5 +1,6 @@
 import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
+import type { PillSettings } from "./pill";
 import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
 
 /**
@@ -37,6 +38,7 @@ export interface ShellSettings {
     openRadius: number;
   };
   position: { edge: DockEdge; horizontalOffset: number };
+  compact: PillSettings;
   tabs: TabSettings;
   motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
   behavior: { openOnHover: boolean; settingsButton: boolean; collapseDelay: number };
@@ -68,6 +70,14 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     openRadius: 30,
   },
   position: { edge: "top", horizontalOffset: 0 },
+  compact: {
+    showTime: true,
+    showMedia: true,
+    showVisualizer: true,
+    showNotifications: true,
+    showSystem: true,
+    showAgents: true,
+  },
   tabs: {
     enabled: true,
     defaultTab: "last",
@@ -131,6 +141,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule" },
     position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
+    compact: readSection(values, "compact"),
     tabs: {
       ...tabs,
       defaultTab: oneOf(DEFAULT_TABS, tabs.defaultTab, d.tabs.defaultTab),

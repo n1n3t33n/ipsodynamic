@@ -21,3 +21,10 @@
   font-size: var(--text-md);
   font-weight: var(--weight-medium);
 }
+
+.clock-badge {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

@@ -8,9 +8,10 @@ import { useShortcutsContent } from "./modules/shortcuts/content";
 import { useSystemContent } from "./modules/system/content";
 import { MotionConfig } from "motion/react";
 import { openSettings } from "./core/settings/ipc";
-import { badgeContent, orderContents, type IslandContent } from "./shell/contents";
+import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
+import { pillContent } from "./shell/pill";
 import { useIsland } from "./shell/useIsland";
 import { useEnabledModules } from "./shell/useEnabledModules";
 import { useShellSettings } from "./shell/useShellSettings";
@@ -25,7 +26,7 @@ export default function App() {
   const { settings, motion } = useShellSettings();
   const { ref, mode, onClick } = useIsland(settings.behavior, settings.position.edge);
   const modules = [
-    useMediaContent(),
+    useMediaContent({ bars: settings.compact.showVisualizer }),
     useAgentsContent(),
     useShelfContent(),
     useNotificationsContent(),
@@ -36,7 +37,8 @@ export default function App() {
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   const enabledModules = useEnabledModules();
-  const tabs = useTabs(contents, enabledModules, settings.tabs, mode, badgeContent(contents));
+  const pill = pillContent(contents, settings.compact);
+  const tabs = useTabs(contents, enabledModules, settings.tabs, mode, pill);
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
       <Island
@@ -44,6 +46,7 @@ export default function App() {
         mode={mode}
         onClick={onClick}
         contents={contents}
+        pill={pill}
         geometry={settings.island}
         edge={settings.position.edge}
         motionPrefs={motionPrefs(settings.motion, motion)}

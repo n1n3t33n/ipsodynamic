@@ -32,6 +32,8 @@ Plan complet et avancement : [ROADMAP.md](ROADMAP.md).
   - *Forme* : capsule flottante (quatre coins arrondis, écart réglable avec le haut de l'écran) ou
     encoche collée au bord ; largeur et hauteur au repos, avec activité, au survol et ouverte ; arrondi des coins.
   - *Position* : en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
+  - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
+    volume et luminosité, agents).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
     Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Apps, Agents, et une
     cloche pour la liste des notifications. Un onglet n'apparaît que si son module est activé.

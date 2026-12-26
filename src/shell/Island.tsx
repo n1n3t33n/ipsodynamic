@@ -1,7 +1,8 @@
 import type { Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
-import { badgeContent, expandedHeight, type IslandContent } from "./contents";
+import { expandedHeight, type IslandContent } from "./contents";
+import { widensPill } from "./pill";
 import type { DockEdge } from "../core/geometry";
 import { cornerRadii, islandGap, islandShape, type IslandGeometry } from "./islandShape";
 import { morphTransition, panelVariants, swapVariants, tabPageVariants, type MotionPrefs } from "./motion";
@@ -17,6 +18,8 @@ interface IslandProps {
   onClick: () => void;
   /** Module contents, already ordered by priority. */
   contents: IslandContent[];
+  /** What the closed island shows (already filtered by the "Île au repos" settings). */
+  pill: IslandContent | undefined;
   geometry: IslandGeometry;
   /** Screen edge the island hangs from: it grows away from it. */
   edge: DockEdge;
@@ -31,11 +34,10 @@ const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, onClick, contents, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
-  const top = badgeContent(contents);
+  const { islandRef, mode, onClick, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
-  const shape = islandShape(mode, Boolean(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry);
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);

@@ -16,5 +16,6 @@ export function useNotificationsContent(): IslandContent | null {
     panel: hint ? <NotificationsHint /> : <NotificationsPanel items={state.items} now={now} />,
     panelHeight: hint ? HINT_PANEL_HEIGHT : listPanelHeight(state.items),
     tab: "notifications",
+    pill: "notifications",
   };
 }
