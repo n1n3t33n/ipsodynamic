@@ -40,3 +40,14 @@ describe("closed-island alerts", () => {
     expect(outputIcon("Haut-parleurs (Realtek(R) Audio)")).toBe("speaker");
   });
 });
+
+describe("privacy dots", () => {
+  it("lists the devices in use and who uses them", async () => {
+    const { devicesInUse, privacyText } = await import("./privacy");
+    const state: SystemState = { ...EMPTY_STATE, camera: ["Zoom"], microphone: ["Zoom", "Teams"] };
+    expect(devicesInUse(state)).toEqual(["camera", "microphone"]);
+    expect(devicesInUse(EMPTY_STATE)).toEqual([]);
+    expect(privacyText("camera", state)).toBe("Caméra utilisée par Zoom");
+    expect(privacyText("microphone", state)).toBe("Micro utilisé par Zoom, Teams");
+  });
+});

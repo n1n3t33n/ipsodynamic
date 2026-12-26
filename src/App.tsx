@@ -17,7 +17,7 @@ import { controlSystem } from "./modules/system/ipc";
 import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
-import { pillContent } from "./shell/pill";
+import { pillContent, pillIndicators } from "./shell/pill";
 import { useIsland } from "./shell/useIsland";
 import { usePillGestures, type GestureTargets } from "./shell/usePillGestures";
 import { useEnabledModules } from "./shell/useEnabledModules";
@@ -58,6 +58,7 @@ export default function App() {
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   const pill = pillContent(contents, settings.compact);
+  const indicators = pillIndicators(contents, settings.compact);
   const cover = coverBackdrop(useMediaSettings(), contents.some((c) => c.id === "media"));
   const tabs = useTabs(contents, enabledModules, settings.tabs, mode, pill);
   return (
@@ -68,6 +69,7 @@ export default function App() {
         gestures={gestures}
         contents={contents}
         pill={pill}
+        indicators={indicators}
         geometry={settings.island}
         edge={settings.position.edge}
         motionPrefs={motionPrefs(settings.motion, motion)}

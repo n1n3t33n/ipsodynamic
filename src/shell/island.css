@@ -114,6 +114,22 @@ body {
   white-space: nowrap;
 }
 
+/* Camera / microphone dots: at the trailing edge, above the badge, never in the way of clicks. */
+.island__indicators {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.island__indicator {
+  display: flex;
+}
+
 .island__idle {
   font-weight: var(--weight-bold);
   letter-spacing: 0.01em;

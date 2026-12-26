@@ -14,6 +14,7 @@ pub mod model;
 mod outputs;
 #[cfg(windows)]
 mod power;
+mod privacy;
 #[cfg(windows)]
 mod stats;
 #[cfg(windows)]
@@ -138,6 +139,7 @@ mod worker {
     const STATS_EVERY: Duration = Duration::from_secs(1);
     /// Battery every second: plugging the charger must show at once.
     const BATTERY_EVERY: Duration = Duration::from_secs(1);
+    const PRIVACY_EVERY: Duration = Duration::from_secs(1);
     const SLOW_EVERY: Duration = Duration::from_secs(15);
     const HEALTH_EVERY: Duration = Duration::from_secs(600);
 
@@ -183,6 +185,7 @@ mod worker {
         audio: Option<Instant>,
         stats: Option<Instant>,
         battery: Option<Instant>,
+        privacy: Option<Instant>,
         slow: Option<Instant>,
         health: Option<Instant>,
     }
@@ -229,6 +232,10 @@ mod worker {
             }
             if due(&mut clock.slow, SLOW_EVERY, now) {
                 state.wifi = wifi.as_ref().and_then(wifi::WifiClient::read);
+            }
+            if due(&mut clock.privacy, PRIVACY_EVERY, now) {
+                state.camera = privacy::current_users(privacy::Capability::Camera);
+                state.microphone = privacy::current_users(privacy::Capability::Microphone);
             }
             if due(&mut clock.battery, BATTERY_EVERY, now) {
                 state.battery = power::read().map(|b| model::Battery { health, ..b });
@@ -368,5 +375,7 @@ mod live {
         let apps = mixer::Mixer::default().apps(true);
         println!("mixer: {:?}", apps.as_ref().map(|list| list.iter().map(|a| (a.name.clone(), a.icon.as_ref().map(String::len))).collect::<Vec<_>>()));
         println!("outputs: {:?}", outputs::list());
+        println!("camera: {:?}", privacy::current_users(privacy::Capability::Camera));
+        println!("microphone: {:?}", privacy::current_users(privacy::Capability::Microphone));
     }
 }

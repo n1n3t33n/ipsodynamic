@@ -41,6 +41,9 @@ export interface SystemState {
   stats: Stats | null;
   capsLock: boolean;
   numLock: boolean;
+  /** Apps using the camera or the microphone right now. */
+  camera: string[];
+  microphone: string[];
 }
 
 /** An audio output (speakers, headphones…). */

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { BatteryCharging, BatteryLow, BatteryMedium, Keyboard } from "lucide-react";
 import { ICON_MD, ICON_STROKE } from "../../shell/icons";
 import { alertText, alertTone, type SystemAlert } from "./alerts";
+import { devicesInUse, privacyText } from "./privacy";
 import { HardwareView } from "./HardwareView";
 import { availableViews, type SystemLayout, type SystemView } from "./layout";
 import { MixerView } from "./MixerView";
@@ -10,7 +11,7 @@ import { OutputsView } from "./OutputsView";
 import type { SystemSettings } from "./settings";
 import { BrightnessIcon, VolumeIcon } from "./SystemIcons";
 import { volumeLevel } from "./status";
-import type { Osd } from "./types";
+import type { Osd, SystemState } from "./types";
 import { usePeak, useSystemWatch, type SystemController } from "./useSystem";
 import "./system.css";
 
@@ -113,5 +114,16 @@ export function SystemPanel({ system, layout, settings, mixerCount }: PanelProps
       {layout.view === "outputs" && <OutputsView system={system} />}
       {layout.view === "hardware" && <HardwareView system={system} layout={layout} settings={settings} />}
     </div>
+  );
+}
+
+/** Closed-island dots: green while the camera is used, orange for the microphone. */
+export function PrivacyDots({ state }: { state: SystemState }) {
+  return (
+    <span className="privacy-dots" role="status">
+      {devicesInUse(state).map((device) => (
+        <span key={device} className={`privacy-dot privacy-dot--${device}`} title={privacyText(device, state)} aria-label={privacyText(device, state)} />
+      ))}
+    </span>
   );
 }

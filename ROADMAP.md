@@ -146,7 +146,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   rangement à la souris ou au clavier, retours visuels au lancement
 - [x] Option « Utiliser les vraies icônes » (désactivée par défaut) : icône Windows des programmes épinglés
 - [ ] Réglages restants dans la fenêtre : applis suivies (notifications)
-- [ ] Refonte, étape 7 : indicateurs caméra/micro, applis et liens épinglés
+- [x] Indicateurs caméra/micro (pastilles verte et orange sur l'île fermée)
+- [ ] Liens épinglés (sites) dans Apps
 - [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
 
 ### Phase 9 — Qualité et livraison (2 jours)

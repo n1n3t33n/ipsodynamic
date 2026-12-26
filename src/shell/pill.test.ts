@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IslandContent } from "./contents";
-import { pillContent, widensPill, type PillSettings } from "./pill";
+import { pillContent, pillIndicators, widensPill, type PillSettings } from "./pill";
 
 const ALL_ON: PillSettings = {
   showTime: true,
@@ -10,6 +10,7 @@ const ALL_ON: PillSettings = {
   showSystem: true,
   showTimers: true,
   showAgents: true,
+  showPrivacy: true,
 };
 
 const content = (id: string, priority: number, extra: Partial<IslandContent> = {}): IslandContent => ({
@@ -45,5 +46,14 @@ describe("pill content", () => {
     expect(widensPill(media)).toBe(true);
     expect(widensPill(clock)).toBe(false);
     expect(widensPill(undefined)).toBe(false);
+  });
+});
+
+describe("pill indicators", () => {
+  it("keeps the contents with a mark, unless turned off", () => {
+    const dots = content("system", 5, { indicator: "dot" });
+    expect(pillIndicators([media, dots, clock], ALL_ON)).toEqual([dots]);
+    expect(pillIndicators([media, dots], { ...ALL_ON, showPrivacy: false })).toEqual([]);
+    expect(pillIndicators([media, content("x", 1, { indicator: null })], ALL_ON)).toEqual([]);
   });
 });

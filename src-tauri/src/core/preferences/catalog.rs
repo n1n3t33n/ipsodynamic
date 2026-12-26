@@ -154,6 +154,8 @@ fn compact() -> Section {
             item("showSystem", "Volume et luminosité").help("Le niveau quand vous le changez."),
             item("showTimers", "Minuteurs").help("Le temps restant du minuteur en cours, puis l'alerte quand il se termine."),
             item("showAgents", "Agents").help("L'état des agents en cours."),
+            item("showPrivacy", "Caméra et micro utilisés")
+                .help("Une pastille verte (caméra) ou orange (micro) au bord de l'île, comme sur un téléphone. L'onglet Système doit être activé."),
         ],
     }
 }

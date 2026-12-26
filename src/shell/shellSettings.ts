@@ -82,6 +82,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showSystem: true,
     showTimers: true,
     showAgents: true,
+    showPrivacy: true,
   },
   tabs: {
     enabled: true,

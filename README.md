@@ -44,7 +44,8 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
   - *Position* : écran (la liste suit les écrans branchés, le même choix que dans le menu de l'icône) ;
     en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
-    volume et luminosité, agents).
+    volume et luminosité, agents) ; pastille verte quand une app utilise la caméra, orange pour le
+    micro (lu dans les enregistrements de confidentialité de Windows, sans rien modifier).
   - *Vue d'ensemble* : horloge numérique ou à aiguilles, secondes, date, anneau de batterie qui
     pulse pendant la charge, débit réseau descendant et montant (mesuré seulement vue ouverte).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou

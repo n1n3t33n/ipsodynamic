@@ -3,7 +3,8 @@ import { ALERT_PRIORITY } from "./alerts";
 import { mixerApps, systemLayout } from "./layout";
 import { useSystemSettings } from "./settings";
 import { hasAnyStatus, OSD_PRIORITY, STATUS_PRIORITY } from "./status";
-import { SystemAlertBadge, SystemOsd, SystemPanel } from "./SystemViews";
+import { devicesInUse } from "./privacy";
+import { PrivacyDots, SystemAlertBadge, SystemOsd, SystemPanel } from "./SystemViews";
 import { useSystem } from "./useSystem";
 
 /** The system module's contribution: its tab, sized to what it shows, plus the OSD badge. */
@@ -23,5 +24,6 @@ export function useSystemContent(islandWidth: number): IslandContent | null {
     panelHeight: layout.height,
     tab: "system",
     pill: "system",
+    indicator: devicesInUse(system.state).length > 0 ? <PrivacyDots state={system.state} /> : null,
   };
 }

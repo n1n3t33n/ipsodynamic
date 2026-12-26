@@ -34,6 +34,8 @@ interface IslandProps {
   contents: IslandContent[];
   /** What the closed island shows (already filtered by the "Île au repos" settings). */
   pill: IslandContent | undefined;
+  /** Contents with a mark for the closed island's edge (already filtered). */
+  indicators: IslandContent[];
   geometry: IslandGeometry;
   /** Screen edge the island hangs from: it grows away from it. */
   edge: DockEdge;
@@ -50,7 +52,7 @@ const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, gestures, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
+  const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
   const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top);
@@ -109,6 +111,16 @@ export function Island(props: IslandProps) {
           </motion.span>
         )}
       </AnimatePresence>
+
+      {!expanded && indicators.length > 0 && (
+        <span className="island__indicators">
+          {indicators.map((c) => (
+            <span key={c.id} className="island__indicator">
+              {c.indicator}
+            </span>
+          ))}
+        </span>
+      )}
 
       <AnimatePresence initial={false}>
         {expanded && (

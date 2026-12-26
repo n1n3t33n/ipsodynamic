@@ -7,7 +7,7 @@ export const OSD_PRIORITY = 90;
 /** The status row stays at the bottom of the expanded island. */
 export const STATUS_PRIORITY = 1;
 
-export const EMPTY_STATE: SystemState = { volume: null, brightness: null, battery: null, wifi: null, stats: null, capsLock: false, numLock: false };
+export const EMPTY_STATE: SystemState = { volume: null, brightness: null, battery: null, wifi: null, stats: null, capsLock: false, numLock: false, camera: [], microphone: [] };
 
 export function hasAnyStatus(state: SystemState): boolean {
   return state.volume !== null || state.brightness !== null || state.battery !== null || state.wifi !== null;

@@ -30,6 +30,8 @@ export interface IslandContent {
   pill?: PillItem;
   /** The badge is short (the time): the closed island keeps its resting width. */
   narrow?: boolean;
+  /** A small mark kept at the closed island's edge whatever badge shows (camera in use). */
+  indicator?: ReactNode | null;
 }
 
 export const PANEL_GAP_PX = 14;

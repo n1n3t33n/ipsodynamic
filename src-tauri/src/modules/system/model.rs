@@ -47,6 +47,9 @@ pub struct SystemState {
     /// Keyboard locks, for the "Verr. Maj" alert of the closed island.
     pub caps_lock: bool,
     pub num_lock: bool,
+    /// Apps using the camera or the microphone right now (privacy dots).
+    pub camera: Vec<String>,
+    pub microphone: Vec<String>,
 }
 
 /// An audio output (speakers, headphones…).
