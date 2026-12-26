@@ -1,3 +1,6 @@
+/* System tab (see DESIGN.md). Row heights match layout.ts so the island is exactly as tall
+   as its content: change one, change the other. */
+
 .system-osd {
   display: inline-flex;
   align-items: center;
@@ -23,39 +26,153 @@
   overflow: hidden;
 }
 
-/* scaleX instead of width: the bar follows the volume without re-layout. */
-.system-bar__fill {
+/* scaleX instead of width: bars follow their value without re-layout. */
+.system-bar__fill,
+.system-peak__fill,
+.system-tile__fill {
   display: block;
   height: 100%;
-  background: var(--fg);
   transform: scaleX(var(--ratio, 0));
   transform-origin: left center;
+}
+
+.system-bar__fill {
+  background: var(--fg);
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .system-panel {
-  display: grid;
-  gap: 10px;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
   font-size: var(--text-sm);
 }
 
-.system-volume {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 44px;
+/* Header: view switch + output level. */
+.system-header {
+  display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  height: 26px;
 }
 
-.system-volume__value {
-  text-align: right;
-  font-weight: var(--weight-regular);
+.system-header__title {
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.system-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--fill-1);
+}
+
+.system-switch__item {
+  position: relative;
+  height: 22px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.system-switch__item--on {
+  color: var(--fg);
+}
+
+.system-switch__thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill-3);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.system-switch__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.system-switch__count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--fg-muted);
+  font-size: 10px;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.system-peak {
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--fill-2);
+}
+
+.system-peak__fill {
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 55%, var(--status-warning)));
+  transition: transform 90ms linear;
+}
+
+/* Hardware: sliders, then tiles. */
+.system-hardware {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.system-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.system-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+}
+
+.system-row__lead {
+  width: 28px;
+  height: 28px;
+}
+
+.system-row__lead--icon {
+  display: inline-grid;
+  place-items: center;
   color: var(--fg-muted);
 }
 
-.system-mute {
-  width: 28px;
-  height: 28px;
+.system-row__value {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* Custom range: the filled part takes the accent, the thumb is a small bead. */
@@ -98,39 +215,188 @@
   box-shadow: var(--focus-ring);
 }
 
-.system-chips {
-  display: flex;
-  gap: 16px;
+.system-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+  grid-auto-rows: 60px;
+  gap: 8px;
+}
+
+.system-tile {
+  --tone: var(--accent);
+  display: grid;
+  grid-template-rows: 14px 1fr 12px;
+  gap: 2px;
   min-width: 0;
-  font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
+  padding: 7px 10px;
+  border-radius: var(--radius-tile);
+  background: var(--fill-1);
+  box-sizing: border-box;
+}
+
+.system-tile--busy {
+  --tone: var(--status-warning);
+}
+
+.system-tile--high {
+  --tone: var(--status-danger);
+}
+
+.system-tile--charging {
+  --tone: var(--status-success, var(--accent));
+}
+
+.system-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+.system-tile__label > svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--tone);
+}
+
+.system-tile__text,
+.system-tile__value,
+.system-tile__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.system-chip {
-  display: inline-flex;
+.system-tile__value {
+  align-self: center;
+  line-height: 16px;
+  color: var(--fg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.system-tile__detail {
+  color: var(--fg-faint);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+}
+
+.system-tile__gauge {
+  align-self: center;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--fill-2);
+}
+
+.system-tile__fill {
+  background: var(--tone);
+  transition: transform 400ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease;
+}
+
+/* Mixer: one row per app; more than five scroll inside the list. */
+.system-mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 188px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.system-app {
+  display: grid;
+  flex: none;
+  grid-template-columns: 22px minmax(0, 7.5rem) minmax(0, 1fr) 40px 28px;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
+  gap: 10px;
+  height: 36px;
+  padding: 0 4px 0 6px;
+  border-radius: 10px;
+  transition: background-color 140ms ease;
 }
 
-.system-chip--wifi {
-  overflow: hidden;
+.system-app__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--fill-2);
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
 }
 
-.system-chip__text {
+.system-app--active .system-app__avatar {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--fg);
+}
+
+.system-app__name {
   overflow: hidden;
+  color: var(--fg);
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.system-app:not(.system-app--active) .system-app__name {
+  color: var(--fg-muted);
+}
+
+.system-app__mute {
+  width: 28px;
+  height: 28px;
+}
+
+.system-mixer__empty {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  margin: 0;
+  color: var(--fg-muted);
 }
 
 .system-icon--warning {
   color: var(--status-danger);
 }
 
+/* Narrow island: two lines of tiles are handled by layout.ts; here the text just tightens. */
+@container (max-width: 360px) {
+  .system-app {
+    grid-template-columns: 22px minmax(0, 5.5rem) minmax(0, 1fr) 36px 28px;
+    gap: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .system-switch__item:hover:not(.system-switch__item--on) {
+    color: var(--fg);
+  }
+
+  .system-app:hover {
+    background: var(--fill-1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .system-bar__fill,
+  .system-peak__fill,
+  .system-tile__fill,
   .system-slider::-webkit-slider-thumb {
     transition: none;
   }
+}
+
+:root[data-motion="off"] .system-peak__fill,
+:root[data-motion="off"] .system-tile__fill {
+  transition: none;
 }

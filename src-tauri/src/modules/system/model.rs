@@ -23,6 +23,8 @@ pub struct Battery {
     pub percent: u8,
     pub charging: bool,
     pub plugged: bool,
+    /// Full charge capacity against the design capacity, when Windows reports both.
+    pub health: Option<u8>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -40,6 +42,47 @@ pub struct SystemState {
     pub brightness: Option<u8>,
     pub battery: Option<Battery>,
     pub wifi: Option<Wifi>,
+    /// Processor, memory and network: measured only while the system tab is open.
+    pub stats: Option<Stats>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum NetworkKind {
+    Wifi,
+    Ethernet,
+    Offline,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Network {
+    pub kind: NetworkKind,
+    pub down_bytes_per_sec: u64,
+    pub up_bytes_per_sec: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Stats {
+    /// None until two processor samples were taken.
+    pub cpu_percent: Option<u8>,
+    pub memory_used_mb: u32,
+    pub memory_total_mb: u32,
+    pub network: Option<Network>,
+}
+
+/// One app of the volume mixer: every audio session of the same program, grouped.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppAudio {
+    /// The program path in lower case, or "system" for Windows sounds.
+    pub id: String,
+    pub name: String,
+    pub percent: u8,
+    pub muted: bool,
+    /// Playing right now (an app can keep a silent session open).
+    pub active: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -58,13 +101,17 @@ pub struct Osd {
 }
 
 /// Commands the UI may send; the payload is validated by deserialization.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum SystemAction {
     SetVolume { percent: u8 },
     /// Relative change, e.g. the mouse wheel over the closed island (+5 / -5).
     StepVolume { delta: i8 },
     ToggleMute,
+    SetBrightness { percent: u8 },
+    /// `id` is an `AppAudio::id` of the mixer.
+    SetAppVolume { id: String, percent: u8 },
+    ToggleAppMute { id: String },
 }
 
 /// Volume after a relative step, kept within 0–100 %.
@@ -94,6 +141,7 @@ pub fn battery_from_raw(ac_line_status: u8, battery_flag: u8, life_percent: u8) 
         percent: life_percent.min(100),
         charging: battery_flag & BATTERY_FLAG_CHARGING != 0,
         plugged: ac_line_status == AC_ONLINE,
+        health: None,
     })
 }
 

@@ -8,9 +8,9 @@ describe("system status", () => {
   });
 
   it("labels the battery", () => {
-    expect(batteryLabel({ percent: 76, charging: true, plugged: true })).toBe("76 % · en charge");
-    expect(batteryLabel({ percent: 100, charging: false, plugged: true })).toBe("100 % · branché");
-    expect(batteryLabel({ percent: 30, charging: false, plugged: false })).toBe("30 %");
+    expect(batteryLabel({ percent: 76, charging: true, plugged: true, health: null })).toBe("76 % · en charge");
+    expect(batteryLabel({ percent: 100, charging: false, plugged: true, health: null })).toBe("100 % · branché");
+    expect(batteryLabel({ percent: 30, charging: false, plugged: false, health: null })).toBe("30 %");
   });
 
   it("labels Wi-Fi with or without a visible network name", () => {
@@ -36,10 +36,10 @@ describe("status levels", () => {
   });
 
   it("maps battery and Wi-Fi to their glyphs", () => {
-    expect(batteryLevel({ percent: 10, charging: true, plugged: true })).toBe("charging");
-    expect(batteryLevel({ percent: 15, charging: false, plugged: false })).toBe("low");
-    expect(batteryLevel({ percent: 50, charging: false, plugged: false })).toBe("mid");
-    expect(batteryLevel({ percent: 95, charging: false, plugged: true })).toBe("full");
+    expect(batteryLevel({ percent: 10, charging: true, plugged: true, health: null })).toBe("charging");
+    expect(batteryLevel({ percent: 15, charging: false, plugged: false, health: null })).toBe("low");
+    expect(batteryLevel({ percent: 50, charging: false, plugged: false, health: null })).toBe("mid");
+    expect(batteryLevel({ percent: 95, charging: false, plugged: true, health: null })).toBe("full");
     expect([wifiLevel(10), wifiLevel(50), wifiLevel(90)]).toEqual(["weak", "fair", "strong"]);
   });
 });

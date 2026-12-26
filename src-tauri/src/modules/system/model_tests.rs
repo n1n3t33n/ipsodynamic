@@ -21,8 +21,8 @@ fn converts_volume_levels_both_ways() {
 
 #[test]
 fn reads_battery_status() {
-    assert_eq!(battery_from_raw(1, 8, 80), Some(Battery { percent: 80, charging: true, plugged: true }));
-    assert_eq!(battery_from_raw(0, 1, 42), Some(Battery { percent: 42, charging: false, plugged: false }));
+    assert_eq!(battery_from_raw(1, 8, 80), Some(Battery { percent: 80, charging: true, plugged: true, health: None }));
+    assert_eq!(battery_from_raw(0, 1, 42), Some(Battery { percent: 42, charging: false, plugged: false, health: None }));
     assert_eq!(battery_from_raw(1, 128, 255), None, "desktop without battery");
     assert_eq!(battery_from_raw(1, 255, 50), None, "unknown status");
     assert_eq!(battery_from_raw(0, 1, 255), None, "unknown percentage");

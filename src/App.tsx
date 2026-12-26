@@ -50,7 +50,7 @@ export default function App() {
     useShelfContent(),
     useNotificationsContent(),
     useClipboardContent(),
-    useSystemContent(),
+    useSystemContent(settings.island.expandedWidth),
     useTimersContent(enabledModules.timers === true),
     useNotesContent(enabledModules.notes === true),
     useShortcutsContent(),

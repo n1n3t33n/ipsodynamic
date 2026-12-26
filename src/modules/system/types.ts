@@ -8,6 +8,8 @@ export interface Battery {
   percent: number;
   charging: boolean;
   plugged: boolean;
+  /** Full charge against design capacity, when Windows reports it. */
+  health: number | null;
 }
 
 export interface Wifi {
@@ -15,11 +17,28 @@ export interface Wifi {
   signal: number;
 }
 
+export type NetworkKind = "wifi" | "ethernet" | "offline";
+
+export interface Network {
+  kind: NetworkKind;
+  downBytesPerSec: number;
+  upBytesPerSec: number;
+}
+
+/** Measured only while the system tab is open. */
+export interface Stats {
+  cpuPercent: number | null;
+  memoryUsedMb: number;
+  memoryTotalMb: number;
+  network: Network | null;
+}
+
 export interface SystemState {
   volume: Volume | null;
   brightness: number | null;
   battery: Battery | null;
   wifi: Wifi | null;
+  stats: Stats | null;
 }
 
 export type OsdKind = "volume" | "brightness";
@@ -30,4 +49,19 @@ export interface Osd {
   muted: boolean;
 }
 
-export type SystemAction = { type: "setVolume"; percent: number } | { type: "stepVolume"; delta: number } | { type: "toggleMute" };
+/** One program of the volume mixer (all its audio sessions). */
+export interface AppAudio {
+  id: string;
+  name: string;
+  percent: number;
+  muted: boolean;
+  active: boolean;
+}
+
+export type SystemAction =
+  | { type: "setVolume"; percent: number }
+  | { type: "stepVolume"; delta: number }
+  | { type: "toggleMute" }
+  | { type: "setBrightness"; percent: number }
+  | { type: "setAppVolume"; id: string; percent: number }
+  | { type: "toggleAppMute"; id: string };

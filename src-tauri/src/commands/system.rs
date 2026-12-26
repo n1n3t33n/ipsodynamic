@@ -1,17 +1,34 @@
-use crate::modules::system::model::{SystemAction, SystemState};
+use crate::modules::system::model::{AppAudio, SystemAction, SystemState};
 use crate::modules::system::SystemRemote;
 use std::sync::Arc;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, State};
+
+fn remote(app: &AppHandle) -> Result<State<'_, Arc<SystemRemote>>, String> {
+    app.try_state::<Arc<SystemRemote>>().ok_or_else(|| "the system module is off".to_owned())
+}
 
 /// Last known system state (all fields empty while the module is off).
 #[tauri::command]
 pub fn get_system_state(app: AppHandle) -> SystemState {
-    app.try_state::<Arc<SystemRemote>>().map(|remote| remote.state()).unwrap_or_default()
+    remote(&app).map(|r| r.state()).unwrap_or_default()
 }
 
-/// Set the volume or toggle mute. Validated by deserialization, run on the system worker.
+/// Volume, brightness and mixer changes. Validated by deserialization, run on the system worker.
 #[tauri::command]
 pub fn system_control(app: AppHandle, action: SystemAction) -> Result<(), String> {
-    let remote = app.try_state::<Arc<SystemRemote>>().ok_or("the system module is off")?;
-    remote.send(action)
+    remote(&app)?.send(action)
+}
+
+/// The system tab opened or closed: detailed measures run only while it is open.
+#[tauri::command]
+pub fn system_watch(app: AppHandle, watching: bool) {
+    if let Ok(remote) = remote(&app) {
+        remote.watch(watching);
+    }
+}
+
+/// The per-app volume mixer (async: it waits for the worker without blocking the UI thread).
+#[tauri::command]
+pub async fn get_audio_apps(app: AppHandle) -> Result<Vec<AppAudio>, String> {
+    remote(&app)?.mixer()
 }

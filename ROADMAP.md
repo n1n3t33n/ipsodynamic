@@ -79,6 +79,11 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 ### Phase 4 — Module Système (2 jours) ✅
 - [x] Volume (Core Audio), luminosité (WMI, écran intégré), batterie, Wi-Fi
 - [x] Affichage maison (OSD) lors des changements de volume/luminosité
+- [x] Onglet Système façon Obsidian Island : luminosité réglable, processeur, mémoire, santé de la
+  batterie, réseau et débit, vumètre de sortie, mixeur par application ; hauteur calculée d'après
+  ce qui est affiché (plus de défilement inutile)
+- [ ] Choix de la sortie audio (casque, haut-parleurs) en un clic
+- [ ] Alertes façon Dynamic Island : chargeur branché/débranché, batterie faible, Verr. Maj
 - Masquer l'OSD natif de Windows : **non prévu** — on ne touche pas aux fonctions natives de Windows sans demande explicite
 - Critère : changer le volume affiche l'île (en plus de l'OSD Windows, laissé intact).
 

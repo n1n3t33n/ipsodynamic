@@ -1,18 +1,24 @@
 import type { IslandContent } from "../../shell/contents";
+import { mixerApps, systemLayout } from "./layout";
+import { useSystemSettings } from "./settings";
 import { hasAnyStatus, OSD_PRIORITY, STATUS_PRIORITY } from "./status";
-import { SYSTEM_PANEL_HEIGHT, SystemOsd, SystemPanel } from "./SystemViews";
+import { SystemOsd, SystemPanel } from "./SystemViews";
 import { useSystem } from "./useSystem";
 
-/** The system module's contribution: a status row, plus a badge only while an OSD is shown. */
-export function useSystemContent(): IslandContent | null {
-  const { state, osd, control } = useSystem();
-  if (!hasAnyStatus(state)) return null;
+/** The system module's contribution: its tab, sized to what it shows, plus the OSD badge. */
+export function useSystemContent(islandWidth: number): IslandContent | null {
+  const system = useSystem();
+  const settings = useSystemSettings();
+  if (!hasAnyStatus(system.state)) return null;
+  const mixerCount = mixerApps(system.apps, settings.mixerSilent).length;
+  const layout = systemLayout(system.state, settings, system.view, mixerCount, islandWidth);
+  if (layout.height === 0) return null;
   return {
     id: "system",
-    priority: osd ? OSD_PRIORITY : STATUS_PRIORITY,
-    badge: osd ? <SystemOsd osd={osd} /> : null,
-    panel: <SystemPanel state={state} onControl={control} />,
-    panelHeight: SYSTEM_PANEL_HEIGHT,
+    priority: system.osd ? OSD_PRIORITY : STATUS_PRIORITY,
+    badge: system.osd ? <SystemOsd osd={system.osd} /> : null,
+    panel: <SystemPanel system={system} layout={layout} settings={settings} mixerCount={mixerCount} />,
+    panelHeight: layout.height,
     tab: "system",
     pill: "system",
   };

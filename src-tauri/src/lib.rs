@@ -72,6 +72,8 @@ pub fn run() {
             commands::media::open_lyrics_search,
             commands::system::get_system_state,
             commands::system::system_control,
+            commands::system::system_watch,
+            commands::system::get_audio_apps,
             commands::clipboard::get_clipboard_history,
             commands::clipboard::clipboard_copy,
             commands::clipboard::clipboard_remove,

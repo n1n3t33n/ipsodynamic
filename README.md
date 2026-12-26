@@ -71,8 +71,15 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     texte non synchronisé en repli. Si rien n'est trouvé, un bouton ouvre la recherche Genius dans le
     navigateur (Genius ne propose ni paroles synchronisées ni API de paroles : rien n'y est lu).
   - **Système** : quand le volume ou la luminosité change, l'île affiche un indicateur pendant ~1,6 s.
-    Ouverte, elle montre une ligne d'état : volume réglable (curseur + couper le son), luminosité de
-    l'écran intégré, batterie, Wi-Fi (le nom du réseau n'apparaît que si Windows l'autorise).
+    L'onglet Système a deux vues. *Matériel* : curseurs de volume (et couper le son) et de luminosité
+    de l'écran intégré, puis des tuiles processeur, mémoire, batterie (charge et santé) et réseau
+    (Wi-Fi, Ethernet ou hors ligne, débit descendant et montant). *Mixeur* : le volume de chaque app
+    qui a du son ouvert, avec couper le son par app. Un vumètre suit le niveau de sortie (il lit le
+    niveau, jamais le son). La hauteur de l'onglet suit exactement ce qui est affiché : sans batterie
+    ni luminosité (PC fixe), il rapetisse ; pas de barre de défilement sauf au-delà de 5 apps dans
+    le mixeur. Les mesures détaillées ne tournent que pendant que l'onglet est ouvert.
+    Réglages › Système : chaque curseur, tuile et le mixeur s'affichent ou non, débit en octets ou
+    en bits, apps silencieuses visibles ou non.
     L'OSD natif de Windows s'affiche toujours en parallèle.
   - **Presse-papier** : l'île ouverte montre tes dernières copies de texte ; un clic en recopie une,
     la croix en oublie une, « Tout effacer » vide tout. L'historique reste en mémoire uniquement
