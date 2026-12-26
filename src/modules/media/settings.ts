@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { SettingsValues } from "../../core/settings/types";
+import type { CoverBackdrop } from "../../shell/Island";
 import { useSettingsValues } from "../../shell/useSettings";
 
 /** Section of the media module's settings (`modules::media::settings_section`). */
@@ -38,6 +39,12 @@ export function readMediaSettings(values: SettingsValues): MediaSettings {
     backdropIntensity: percent(raw.backdropIntensity, 5, 70, d.backdropIntensity),
     backdropSaturation: percent(raw.backdropSaturation, 50, 220, d.backdropSaturation),
   };
+}
+
+/** The cover behind the open island, or null when it is off or nothing plays. */
+export function coverBackdrop(settings: MediaSettings, hasMedia: boolean): CoverBackdrop | null {
+  if (!settings.backdrop || !hasMedia) return null;
+  return { opacity: settings.backdropIntensity, saturation: settings.backdropSaturation };
 }
 
 /** Controller: the player settings, kept in sync with the settings window. */

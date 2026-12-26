@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { keyedPosition, positionAt, ratioAt, SEEK_HOLD_MS, SEEK_KEY_STEP_MS, withPendingSeek } from "./seek";
-import { readMediaSettings, DEFAULT_MEDIA_SETTINGS } from "./settings";
+import { coverBackdrop, readMediaSettings, DEFAULT_MEDIA_SETTINGS } from "./settings";
 import type { MediaState } from "./types";
 
 const reported: MediaState = {
@@ -72,5 +72,13 @@ describe("readMediaSettings", () => {
   it("reads the saved values and turns percents into ratios", () => {
     const read = readMediaSettings({ media: { barStyle: "wave", backdrop: false, backdropIntensity: 50, backdropSaturation: 999 } });
     expect(read).toEqual({ barStyle: "wave", backdrop: false, backdropIntensity: 0.5, backdropSaturation: 2.2 });
+  });
+});
+
+describe("coverBackdrop", () => {
+  it("tints the island only when on and something plays", () => {
+    expect(coverBackdrop(DEFAULT_MEDIA_SETTINGS, true)).toEqual({ opacity: 0.3, saturation: 1.4 });
+    expect(coverBackdrop(DEFAULT_MEDIA_SETTINGS, false)).toBeNull();
+    expect(coverBackdrop({ ...DEFAULT_MEDIA_SETTINGS, backdrop: false }, true)).toBeNull();
   });
 });

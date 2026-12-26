@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { expandedHeight, type IslandContent } from "./contents";
@@ -12,6 +12,18 @@ import { pageContents, TAB_BAR_PX, type TabSettings } from "./tabs";
 import type { TabsController } from "./useTabs";
 import type { PillHandlers } from "./usePillGestures";
 import "./island.css";
+
+/** Blurred cover behind the open island (set by the media module). */
+export interface CoverBackdrop {
+  /** 0-1. */
+  opacity: number;
+  /** 1 = the cover's own colours. */
+  saturation: number;
+}
+
+/** The cover fades in after the island has started to open, and out quickly. */
+const COVER_IN = { duration: 0.6, ease: [0.23, 1, 0.32, 1] } as const;
+const COVER_OUT = { duration: 0.2, ease: "easeOut" } as const;
 
 interface IslandProps {
   islandRef: Ref<HTMLDivElement>;
@@ -30,13 +42,15 @@ interface IslandProps {
   tabSettings: TabSettings;
   /** Given = the bar shows a gear that opens the settings window. */
   onOpenSettings?: () => void;
+  /** Given = the cover tints the open island. */
+  cover: CoverBackdrop | null;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, gestures, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings } = props;
+  const { islandRef, mode, gestures, contents, pill: top, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
   const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0), geometry, !top);
@@ -73,6 +87,19 @@ export function Island(props: IslandProps) {
       {...gestures}
     >
       <span className="island__backdrop" aria-hidden />
+      <AnimatePresence initial={false}>
+        {expanded && cover && (
+          <motion.span
+            key="cover"
+            className="island__cover"
+            aria-hidden
+            style={{ "--cover-saturation": cover.saturation } as CSSProperties}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: cover.opacity, transition: COVER_IN }}
+            exit={{ opacity: 0, transition: COVER_OUT }}
+          />
+        )}
+      </AnimatePresence>
       <span className="island__sheen" aria-hidden />
 
       <AnimatePresence mode="popLayout" initial={false}>

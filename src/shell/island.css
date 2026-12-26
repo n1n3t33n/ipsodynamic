@@ -57,6 +57,36 @@ body {
   pointer-events: none;
 }
 
+/* The cover, blurred, behind the open island: it tints every material, not only glass.
+   It drifts slowly while motion is full, like light moving across a sleeve. */
+.island__cover {
+  position: absolute;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  width: 140%;
+  aspect-ratio: 1;
+  background: var(--artwork-image, none) center / cover no-repeat;
+  filter: blur(40px) saturate(var(--cover-saturation, 1.4));
+  transform: translate(-50%, -50%) scale(1.1);
+  pointer-events: none;
+}
+
+:root[data-motion="full"] .island__cover {
+  animation: island-cover-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes island-cover-drift {
+  from { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); }
+  to { transform: translate(-46%, -54%) scale(1.25) rotate(14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island__cover {
+    animation: none !important;
+  }
+}
+
 .island__sheen {
   position: absolute;
   z-index: -1;

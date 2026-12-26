@@ -10,6 +10,7 @@ import { useSystemContent } from "./modules/system/content";
 import { MotionConfig } from "motion/react";
 import { openSettings } from "./core/settings/ipc";
 import { controlMedia } from "./modules/media/ipc";
+import { coverBackdrop, useMediaSettings } from "./modules/media/settings";
 import { controlSystem } from "./modules/system/ipc";
 import { orderContents, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
@@ -53,6 +54,7 @@ export default function App() {
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   const enabledModules = useEnabledModules();
   const pill = pillContent(contents, settings.compact);
+  const cover = coverBackdrop(useMediaSettings(), contents.some((c) => c.id === "media"));
   const tabs = useTabs(contents, enabledModules, settings.tabs, mode, pill);
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
@@ -68,6 +70,7 @@ export default function App() {
         tabs={tabs}
         tabSettings={settings.tabs}
         onOpenSettings={settings.behavior.settingsButton ? openSettingsWindow : undefined}
+        cover={cover}
       />
     </MotionConfig>
   );
