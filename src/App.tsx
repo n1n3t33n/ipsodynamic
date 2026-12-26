@@ -54,7 +54,7 @@ export default function App() {
     useTimersContent(enabledModules.timers === true),
     useNotesContent(enabledModules.notes === true),
     useShortcutsContent(),
-    useClockContent(),
+    useClockContent(enabledModules.system === true),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
   const pill = pillContent(contents, settings.compact);

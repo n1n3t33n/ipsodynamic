@@ -45,6 +45,8 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     en haut ou en bas de l'écran (au-dessus de la barre des tâches) ; décalage horizontal.
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
     volume et luminosité, agents).
+  - *Vue d'ensemble* : horloge numérique ou à aiguilles, secondes, date, anneau de batterie qui
+    pulse pendant la charge, débit réseau descendant et montant (mesuré seulement vue ouverte).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
     Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Minuteurs, Note, Apps,
     Agents, et une cloche pour la liste des notifications. « Onglets affichés » est le seul endroit à

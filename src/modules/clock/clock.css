@@ -1,10 +1,38 @@
 .clock {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.clock--side {
+  justify-content: space-between;
+}
+
+.clock__main {
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 100%;
+  min-width: 0;
+}
+
+.clock--side .clock__main {
+  align-items: flex-start;
+}
+
+/* A dial and its date sit side by side, so the panel keeps its height. */
+.clock__main--analog {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.clock--side .clock__main--analog {
+  align-items: center;
 }
 
 .clock__time {
@@ -13,13 +41,212 @@
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock__seconds {
+  margin-left: 2px;
+  color: var(--fg-muted);
+  font-size: 0.42em;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
 }
 
 .clock__date {
   margin: 0;
+  overflow: hidden;
   color: var(--fg-muted);
   font-size: var(--text-md);
   font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Analog dial: hairline marks, solid hands, an accent second hand. */
+.clock-dial {
+  flex: none;
+}
+
+.clock-dial__face {
+  fill: var(--fill-1);
+  stroke: var(--fill-2);
+}
+
+.clock-dial__tick {
+  stroke: var(--fg-muted);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.clock-dial__tick--major {
+  stroke: var(--fg);
+  stroke-width: 1.75;
+}
+
+.clock-dial__hour,
+.clock-dial__minute {
+  stroke: var(--fg);
+  stroke-linecap: round;
+}
+
+.clock-dial__hour {
+  stroke-width: 3;
+}
+
+.clock-dial__minute {
+  stroke-width: 2;
+}
+
+.clock-dial__second {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.clock-dial__pin {
+  fill: var(--accent);
+}
+
+/* Indicators on the right: rates, then the battery ring. */
+.clock__side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+}
+
+.overview-rates {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-rates__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overview-rates dt {
+  display: inline-flex;
+}
+
+.overview-rates dd {
+  min-width: 7ch;
+  margin: 0;
+  color: var(--fg);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.overview-rates__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.overview-ring {
+  --tone: var(--fg);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: var(--tone);
+}
+
+.overview-ring--charging {
+  --tone: var(--status-success);
+}
+
+.overview-ring--low {
+  --tone: var(--status-danger);
+}
+
+.overview-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.overview-ring__track {
+  fill: none;
+  stroke: var(--fill-1);
+  stroke-width: 4;
+}
+
+.overview-ring__level {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 400ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.overview-ring__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* While charging, a soft halo breathes around the ring. */
+.overview-ring--charging::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 1px var(--tone);
+  content: "";
+  opacity: 0;
+  animation: overview-charge 2.4s ease-in-out infinite;
+}
+
+@keyframes overview-charge {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.06);
+  }
+}
+
+/* A narrow island keeps the clock and the ring, and drops the rates. */
+@container (max-width: 300px) {
+  .overview-rates {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-ring--charging::after {
+    animation: none;
+    opacity: 0.35;
+    transform: none;
+  }
+
+  .overview-ring__level {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduced"] .overview-ring--charging::after,
+:root[data-motion="off"] .overview-ring--charging::after {
+  animation: none;
+  opacity: 0.35;
+  transform: none;
 }
 
 .clock-badge {

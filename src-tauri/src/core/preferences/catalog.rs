@@ -19,7 +19,7 @@ pub struct Screen {
 /// `screens` fills the "Écran" choice; it changes when a screen is plugged in or out.
 /// `legacy_monitor` is the screen chosen before this setting existed: it stays the default.
 pub fn shell_sections(screens: &[Screen], legacy_monitor: usize) -> Vec<Section> {
-    vec![appearance(), shape(), position(screens, legacy_monitor), compact(), tabs(), motion(), behaviour()]
+    vec![appearance(), shape(), position(screens, legacy_monitor), compact(), overview(), tabs(), motion(), behaviour()]
 }
 
 /// Values are the OS index as text ("0", "1"…), the same index the tray menu uses.
@@ -154,6 +154,25 @@ fn compact() -> Section {
             item("showSystem", "Volume et luminosité").help("Le niveau quand vous le changez."),
             item("showTimers", "Minuteurs").help("Le temps restant du minuteur en cours, puis l'alerte quand il se termine."),
             item("showAgents", "Agents").help("L'état des agents en cours."),
+        ],
+    }
+}
+
+/// The first tab when no music plays: clock, battery ring, network rates.
+fn overview() -> Section {
+    let toggle = |group: &str, key: &str, label: &str, default: bool| field(group, key, label, FieldKind::Toggle, json!(default));
+    Section {
+        id: "overview".into(),
+        label: "Vue d'ensemble".into(),
+        icon: "clock".into(),
+        fields: vec![
+            field("Horloge", "clockStyle", "Style", choice(&[("digital", "Numérique"), ("analog", "À aiguilles")]), json!("digital")),
+            toggle("Horloge", "showSeconds", "Secondes", false).help("Une aiguille ou des chiffres qui avancent chaque seconde."),
+            toggle("Horloge", "showDate", "Date", true),
+            toggle("Indicateurs", "showBattery", "Anneau de batterie", true)
+                .help("Il pulse pendant la charge. L'onglet Système doit être activé."),
+            toggle("Indicateurs", "showNetwork", "Débit réseau", true)
+                .help("Descendant et montant, mesurés seulement pendant que la vue est ouverte."),
         ],
     }
 }
