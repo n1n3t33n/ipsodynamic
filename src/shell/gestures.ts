@@ -15,7 +15,7 @@ export type GestureAction = "island" | "playPause" | "none";
 /** Wait this long after a click before playing/pausing, in case it is a double-click. */
 export const DOUBLE_CLICK_MS = 260;
 /** One wheel notch (100 px of scroll) = this many volume points. */
-export const VOLUME_STEP = 5;
+const VOLUME_STEP = 5;
 const WHEEL_NOTCH_PX = 100;
 
 const isOpen = (mode: IslandMode) => mode === "expanded";

@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import "@fontsource-variable/inter";
+import "./fonts.css";
 import "./shell/theme.css";
 
 /** One bundle, two windows: the label chosen in Rust decides which view loads. */

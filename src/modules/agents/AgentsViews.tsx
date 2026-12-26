@@ -2,7 +2,7 @@ import { statusLabel } from "./summary";
 import type { AgentSession, AgentsSummary } from "./types";
 import "./agents.css";
 
-export const MAX_ROWS = 3;
+const MAX_ROWS = 3;
 const ROW_HEIGHT_PX = 16;
 const ROW_GAP_PX = 10;
 

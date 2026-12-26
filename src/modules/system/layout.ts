@@ -12,20 +12,20 @@ export type TileId = "cpu" | "memory" | "battery" | "network";
 export const HEADER_PX = 26;
 export const SECTION_GAP_PX = 12;
 export const SLIDER_ROW_PX = 30;
-export const SLIDER_GAP_PX = 6;
+const SLIDER_GAP_PX = 6;
 export const TILE_ROW_PX = 60;
-export const TILE_GAP_PX = 8;
+const TILE_GAP_PX = 8;
 const MIN_TILE_PX = 92;
 export const MIXER_ROW_PX = 36;
-export const MIXER_GAP_PX = 2;
+const MIXER_GAP_PX = 2;
 /** More apps than this scroll inside the mixer, the island stays a sensible height. */
-export const MIXER_VISIBLE_ROWS = 5;
+const MIXER_VISIBLE_ROWS = 5;
 export const MIXER_EMPTY_PX = 44;
-export const OUTPUT_ROW_PX = 36;
-export const OUTPUT_GAP_PX = 2;
+const OUTPUT_ROW_PX = 36;
+const OUTPUT_GAP_PX = 2;
 
 /** The island panel's horizontal padding (island.css `.island__panel`). */
-export const PANEL_INSET_PX = 56;
+const PANEL_INSET_PX = 56;
 
 export interface SystemLayout {
   view: SystemView;
@@ -47,14 +47,14 @@ export function tileColumns(tiles: number, contentWidth: number): number {
   return Math.ceil(tiles / rows);
 }
 
-export function sliderIds(state: SystemState, settings: SystemSettings): SliderId[] {
+function sliderIds(state: SystemState, settings: SystemSettings): SliderId[] {
   const ids: SliderId[] = [];
   if (state.volume) ids.push("volume");
   if (settings.showBrightness && state.brightness !== null) ids.push("brightness");
   return ids;
 }
 
-export function tileIds(state: SystemState, settings: SystemSettings): TileId[] {
+function tileIds(state: SystemState, settings: SystemSettings): TileId[] {
   const ids: TileId[] = [];
   if (settings.showCpu) ids.push("cpu");
   if (settings.showMemory) ids.push("memory");
@@ -69,7 +69,7 @@ export function mixerApps(apps: readonly AppAudio[], silent: boolean): AppAudio[
 }
 
 /** Visible mixer rows: more scroll inside the mixer. */
-export function mixerRows(count: number): number {
+function mixerRows(count: number): number {
   return Math.min(count, MIXER_VISIBLE_ROWS);
 }
 

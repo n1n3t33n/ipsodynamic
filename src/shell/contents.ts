@@ -34,8 +34,8 @@ export interface IslandContent {
   indicator?: ReactNode | null;
 }
 
-export const PANEL_GAP_PX = 14;
-export const PANEL_PADDING_PX = 22;
+const PANEL_GAP_PX = 14;
+const PANEL_PADDING_PX = 22;
 export const MIN_EXPANDED_HEIGHT_PX = 110;
 /** Must stay below the window height (tauri.conf.json); taller content scrolls. */
 export const MAX_EXPANDED_HEIGHT_PX = 440;

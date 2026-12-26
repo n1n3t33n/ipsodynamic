@@ -23,7 +23,7 @@ const SHOW_KEY: Record<PillItem, keyof PillSettings> = {
 };
 
 /** Untagged contents (e.g. the drop hint while a file is dragged) are always allowed. */
-export function pillAllows(content: IslandContent, settings: PillSettings): boolean {
+function pillAllows(content: IslandContent, settings: PillSettings): boolean {
   return content.pill === undefined || settings[SHOW_KEY[content.pill]];
 }
 

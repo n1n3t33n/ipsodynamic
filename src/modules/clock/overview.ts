@@ -2,7 +2,7 @@
 import type { Battery } from "../system/types";
 
 /** Low enough to colour the ring as a warning. */
-export const LOW_BATTERY_PERCENT = 20;
+const LOW_BATTERY_PERCENT = 20;
 
 export type BatteryTone = "charging" | "low" | "normal";
 

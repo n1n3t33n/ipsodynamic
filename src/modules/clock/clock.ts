@@ -3,8 +3,8 @@
 /** Below every other module: the clock is the overview's backdrop, never the news. */
 export const CLOCK_PRIORITY = -1;
 /** Panel heights: an analog dial or a time with its date, or a lone digital time. */
-export const CLOCK_PANEL_HEIGHT = 84;
-export const CLOCK_PANEL_TIME_ONLY = 60;
+const CLOCK_PANEL_HEIGHT = 84;
+const CLOCK_PANEL_TIME_ONLY = 60;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

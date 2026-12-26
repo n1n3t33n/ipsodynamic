@@ -24,8 +24,8 @@ export const MINUTE_MS = 60_000;
 export const PRESET_MINUTES = [1, 5, 15, 25] as const;
 export const EXTEND_MS = MINUTE_MS;
 export const MAX_TIMERS = 6;
-export const MIN_CUSTOM_MINUTES = 1;
-export const MAX_CUSTOM_MINUTES = 180;
+const MIN_CUSTOM_MINUTES = 1;
+const MAX_CUSTOM_MINUTES = 180;
 export const IDLE_STOPWATCH: Stopwatch = { startedAt: null, elapsedMs: 0 };
 
 /** Shown first while a timer just ended; above the music, below an agent waiting for you. */
@@ -125,7 +125,7 @@ function formatClock(totalSeconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-export function clampMinutes(minutes: number): number {
+function clampMinutes(minutes: number): number {
   return Math.min(MAX_CUSTOM_MINUTES, Math.max(MIN_CUSTOM_MINUTES, Math.round(minutes)));
 }
 
