@@ -35,6 +35,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let config = load_config(path.as_ref());
     app.manage(IslandState::new(config.clone(), path));
     app.manage(core::drop_target::DropRouter::default());
+    app.manage(std::sync::Arc::new(modules::weather::WeatherService::default()));
 
     let handle = app.handle().clone();
     let window = island_window::window(&handle)?;
@@ -76,6 +77,7 @@ pub fn run() {
             commands::system::system_watch,
             commands::system::get_audio_apps,
             commands::system::get_audio_outputs,
+            commands::weather::get_weather,
             commands::clipboard::get_clipboard_history,
             commands::clipboard::clipboard_copy,
             commands::clipboard::clipboard_remove,

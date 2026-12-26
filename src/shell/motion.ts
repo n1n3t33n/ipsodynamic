@@ -1,5 +1,5 @@
 import type { Transition, Variants } from "motion/react";
-import type { MotionLevel, ShellSettings } from "./shellSettings";
+import type { MotionLevel, MotionPreset, ShellSettings } from "./shellSettings";
 
 /** Motion choices, already resolved against the Windows preference. */
 export interface MotionPrefs {
@@ -10,8 +10,18 @@ export interface MotionPrefs {
   stagger: number;
 }
 
+/** Ready-made springs; "custom" keeps the two sliders. */
+const PRESET_SPRINGS: Record<Exclude<MotionPreset, "custom">, { springDuration: number; bounce: number }> = {
+  spring: { springDuration: 0.42, bounce: 0.18 },
+  smooth: { springDuration: 0.5, bounce: 0 },
+  snappy: { springDuration: 0.26, bounce: 0.04 },
+  elastic: { springDuration: 0.56, bounce: 0.34 },
+};
+
 export function motionPrefs(settings: ShellSettings["motion"], level: MotionLevel): MotionPrefs {
-  return { ...settings, level };
+  const { preset, ...rest } = settings;
+  const spring = preset === "custom" ? {} : PRESET_SPRINGS[preset];
+  return { ...rest, ...spring, level };
 }
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;

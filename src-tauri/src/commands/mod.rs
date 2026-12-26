@@ -9,4 +9,5 @@ pub mod settings;
 pub mod shelf;
 pub mod shortcuts;
 pub mod system;
+pub mod weather;
 pub mod island;

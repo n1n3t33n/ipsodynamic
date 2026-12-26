@@ -10,6 +10,8 @@ pub mod shelf;
 pub mod shortcuts;
 pub mod system;
 pub mod timers;
+/// A service for the overview hub, not an island module (absent from `all()`).
+pub mod weather;
 
 use crate::core::module::IslandModule;
 

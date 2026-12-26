@@ -5,6 +5,7 @@ import { CLOCK_PRIORITY, clockPanelHeight } from "./clock";
 import { ClockBadge, OverviewPanel } from "./ClockViews";
 import { useOverviewSettings } from "./settings";
 import { useClock } from "./useClock";
+import { useWeather } from "./useWeather";
 
 /** The overview: clock, battery ring and network rates; its time also fills the closed
  *  island when nothing else shows. `systemOn`: the system module runs (battery, network). */
@@ -15,6 +16,7 @@ export function useClockContent(systemOn: boolean): IslandContent {
   const wantsSystem = systemOn && (settings.showBattery || settings.showNetwork);
   const system = useLiveSystemState(wantsSystem);
   const showNetwork = systemOn && settings.showNetwork;
+  const weather = useWeather(settings.showWeather);
   return {
     id: "clock",
     priority: CLOCK_PRIORITY,
@@ -26,6 +28,8 @@ export function useClockContent(systemOn: boolean): IslandContent {
         showNetwork={showNetwork}
         network={system.stats?.network ?? null}
         rateUnit={rateUnit}
+        weather={weather.weather}
+        onRefreshWeather={weather.refresh}
       />
     ),
     panelHeight: clockPanelHeight(settings.clockStyle, settings.showDate),

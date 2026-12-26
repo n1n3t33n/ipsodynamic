@@ -1,4 +1,19 @@
-import { ArrowDown, ArrowUp, BatteryCharging } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  BatteryCharging,
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Moon,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
 import { ICON_SM, ICON_STROKE } from "../../shell/icons";
 import { formatRate } from "../system/format";
 import type { RateUnit } from "../system/settings";
@@ -8,6 +23,7 @@ import { formatDate, formatSeconds, formatTime, handAngles, ringOffset } from ".
 import { batteryTone } from "./overview";
 import type { OverviewSettings } from "./settings";
 import { useClock } from "./useClock";
+import { formatTemperature, weatherText, type Sky, type Weather } from "./weather";
 import "./clock.css";
 
 const iconProps = { size: ICON_SM, strokeWidth: ICON_STROKE, "aria-hidden": true } as const;
@@ -98,6 +114,38 @@ function BatteryRing({ battery }: { battery: Battery }) {
   );
 }
 
+const SKY_ICONS: Record<Sky, LucideIcon> = {
+  clear: Sun,
+  "partly-cloudy": CloudSun,
+  cloudy: Cloud,
+  fog: CloudFog,
+  drizzle: CloudDrizzle,
+  rain: CloudRain,
+  snow: CloudSnow,
+  storm: CloudLightning,
+};
+
+function skyIcon(w: Weather): LucideIcon {
+  if (w.isDay) return SKY_ICONS[w.sky];
+  if (w.sky === "clear") return Moon;
+  return w.sky === "partly-cloudy" ? CloudMoon : SKY_ICONS[w.sky];
+}
+
+/** Display only: temperature and sky; a click asks for a fresh reading. */
+function WeatherCard({ weather, onRefresh }: { weather: Weather; onRefresh: () => void }) {
+  const Icon = skyIcon(weather);
+  const text = weatherText(weather);
+  return (
+    <button type="button" className="overview-weather" onClick={onRefresh} title={`${text} — cliquer pour actualiser`} aria-label={`Météo : ${text}. Actualiser`}>
+      <Icon size={20} strokeWidth={ICON_STROKE} aria-hidden />
+      <span className="overview-weather__text">
+        <span className="overview-weather__temp">{formatTemperature(weather.temperatureC)}</span>
+        <span className="overview-weather__sky">{weather.city || weather.label}</span>
+      </span>
+    </button>
+  );
+}
+
 /** Display only: download and upload rates; the measures run while it is shown. */
 function NetworkRates({ network, unit }: { network: Network | null; unit: RateUnit }) {
   useSystemWatch();
@@ -128,13 +176,16 @@ export interface OverviewPanelProps {
   showNetwork: boolean;
   network: Network | null;
   rateUnit: RateUnit;
+  /** Null while the option is off or before the first answer. */
+  weather: Weather | null;
+  onRefreshWeather: () => void;
 }
 
 /** Display only: clock, date and the optional indicators. It ticks by itself. */
-export function OverviewPanel({ settings, battery, showNetwork, network, rateUnit }: OverviewPanelProps) {
+export function OverviewPanel({ settings, battery, showNetwork, network, rateUnit, weather, onRefreshWeather }: OverviewPanelProps) {
   const now = useClock(settings.showSeconds);
   const ring = settings.showBattery && battery !== null;
-  const side = ring || showNetwork;
+  const side = ring || showNetwork || weather !== null;
   return (
     <div className={`clock${side ? " clock--side" : ""}`}>
       <div className={`clock__main clock__main--${settings.clockStyle}`}>
@@ -143,6 +194,7 @@ export function OverviewPanel({ settings, battery, showNetwork, network, rateUni
       </div>
       {side && (
         <div className="clock__side">
+          {weather && <WeatherCard weather={weather} onRefresh={onRefreshWeather} />}
           {showNetwork && <NetworkRates network={network} unit={rateUnit} />}
           {ring && battery && <BatteryRing battery={battery} />}
         </div>

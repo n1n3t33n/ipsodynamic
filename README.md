@@ -47,7 +47,9 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     volume et luminosité, agents) ; pastille verte quand une app utilise la caméra, orange pour le
     micro (lu dans les enregistrements de confidentialité de Windows, sans rien modifier).
   - *Vue d'ensemble* : horloge numérique ou à aiguilles, secondes, date, anneau de batterie qui
-    pulse pendant la charge, débit réseau descendant et montant (mesuré seulement vue ouverte).
+    pulse pendant la charge, débit réseau descendant et montant (mesuré seulement vue ouverte),
+    météo en option (désactivée par défaut : l’adresse IP part chez geojs.io pour trouver la ville,
+    la position chez open-meteo.com, au plus une fois par demi-heure ; un clic actualise).
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
     Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Minuteurs, Note, Apps,
     Agents, et une cloche pour la liste des notifications. « Onglets affichés » est le seul endroit à
@@ -56,7 +58,8 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     Réglable : page unique, onglet à l'ouverture (dernier utilisé, premier, le plus important),
     Média séparé ou à la place d'Aperçu, libellés, barre en haut ou en bas, flèches, retour au
     début, molette ou balayage horizontal, ordre et choix des onglets affichés.
-  - *Mouvement* : animations complètes, réduites ou aucune ; durée et rebond du ressort ; fondu avec
+  - *Mouvement* : animations complètes, réduites ou aucune ; style Ressort, Fluide, Vif, Élastique ou
+    Personnalisé (durée et rebond réglables) ; fondu avec
     flou ; décalage entre sections. La préférence Windows « effets d'animation » limite au mode réduit.
   - *Comportement* : ouvrir au survol ; masquer l'île des captures d'écran ; bouton Réglages (roue crantée) dans l'île ouverte ; gestes sur
     l'île fermée (clic : ouvrir ou lecture/pause avec double-clic pour ouvrir ; clic du milieu :

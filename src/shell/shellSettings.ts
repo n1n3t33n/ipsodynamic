@@ -11,6 +11,7 @@ import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
 export type Material = "graphite" | "ink" | "porcelain" | "glass";
 export type Accent = "azure" | "mint" | "amber" | "coral" | "lilac" | "artwork" | "custom";
 export type MotionLevel = "full" | "reduced" | "off";
+export type MotionPreset = "spring" | "smooth" | "snappy" | "elastic" | "custom";
 /** "capsule": floats below the screen edge, every corner rounded; "notch": hangs from the edge. */
 export type IslandStyle = "capsule" | "notch";
 
@@ -43,7 +44,7 @@ export interface ShellSettings {
   position: { edge: DockEdge; horizontalOffset: number };
   compact: PillSettings;
   tabs: TabSettings;
-  motion: { level: MotionLevel; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
+  motion: { level: MotionLevel; preset: MotionPreset; springDuration: number; bounce: number; contentBlur: boolean; stagger: number };
   behavior: { openOnHover: boolean; settingsButton: boolean; autoCollapse: boolean; collapseDelay: number } & GestureSettings;
 }
 
@@ -102,7 +103,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showInbox: true,
     order: [...DEFAULT_TAB_ORDER],
   },
-  motion: { level: "full", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
+  motion: { level: "full", preset: "spring", springDuration: 0.42, bounce: 0.18, contentBlur: true, stagger: 0.04 },
   behavior: {
     openOnHover: false,
     settingsButton: true,
@@ -131,6 +132,7 @@ function readSection<K extends keyof ShellSettings>(values: SettingsValues, id: 
 const MATERIALS: readonly Material[] = ["graphite", "ink", "porcelain", "glass"];
 const ACCENTS: readonly Accent[] = ["azure", "mint", "amber", "coral", "lilac", "artwork", "custom"];
 const LEVELS: readonly MotionLevel[] = ["full", "reduced", "off"];
+const PRESETS: readonly MotionPreset[] = ["spring", "smooth", "snappy", "elastic", "custom"];
 const DEFAULT_TABS: readonly TabSettings["defaultTab"][] = ["last", "first", "auto"];
 const MEDIA_SLOTS: readonly TabSettings["mediaSlot"][] = ["replace", "separate"];
 const LABELS: readonly TabSettings["labels"][] = ["icons", "active", "all"];
@@ -170,7 +172,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       labels: oneOf(LABELS, tabs.labels, d.tabs.labels),
       position: oneOf(POSITIONS, tabs.position, d.tabs.position),
     },
-    motion: { ...motion, level: oneOf(LEVELS, motion.level, d.motion.level) },
+    motion: { ...motion, level: oneOf(LEVELS, motion.level, d.motion.level), preset: oneOf(PRESETS, motion.preset, d.motion.preset) },
     behavior: {
       ...behavior,
       clickAction: oneOf(CLICK_ACTIONS, behavior.clickAction, d.behavior.clickAction),

@@ -175,6 +175,9 @@ fn overview() -> Section {
                 .help("Il pulse pendant la charge. L'onglet Système doit être activé."),
             toggle("Indicateurs", "showNetwork", "Débit réseau", true)
                 .help("Descendant et montant, mesurés seulement pendant que la vue est ouverte."),
+            toggle("Indicateurs", "showWeather", "Météo", false).help(
+                "Température et ciel du lieu de votre connexion. Votre adresse IP est envoyée à geojs.io pour trouver la ville, puis la position à open-meteo.com, au plus une fois par demi-heure.",
+            ),
         ],
     }
 }
@@ -274,10 +277,24 @@ fn motion() -> Section {
                 json!("full"),
             )
             .help("Le réglage Windows « Effets d'animation » désactivé force le mode réduit."),
-            field("Ressort", "springDuration", "Durée de la morphose", range(0.2, 0.8, 0.02, "s"), json!(0.42)).when("level", json!("full")),
+            field(
+                "Ressort",
+                "preset",
+                "Style",
+                choice(&[
+                    ("spring", "Ressort"),
+                    ("smooth", "Fluide"),
+                    ("snappy", "Vif"),
+                    ("elastic", "Élastique"),
+                    ("custom", "Personnalisé"),
+                ]),
+                json!("spring"),
+            )
+            .when("level", json!("full")),
+            field("Ressort", "springDuration", "Durée de la morphose", range(0.2, 0.8, 0.02, "s"), json!(0.42)).when("preset", json!("custom")),
             field("Ressort", "bounce", "Rebond", range(0.0, 0.4, 0.02, ""), json!(0.18))
                 .help("0 : aucun dépassement ; 0,4 : très élastique.")
-                .when("level", json!("full")),
+                .when("preset", json!("custom")),
             field("Contenu", "contentBlur", "Fondu avec flou", FieldKind::Toggle, json!(true))
                 .help("Le texte de la pilule apparaît en sortant d'un flou.")
                 .when("level", json!("full")),

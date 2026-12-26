@@ -83,7 +83,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
   batterie, réseau et débit, vumètre de sortie, mixeur par application ; hauteur calculée d'après
   ce qui est affiché (plus de défilement inutile)
 - [x] Choix de la sortie audio (casque, haut-parleurs) en un clic (vue Sorties)
-- [x] Vue d'ensemble : horloge numérique ou à aiguilles, anneau de batterie, débit réseau
+- [x] Vue d'ensemble : horloge numérique ou à aiguilles, anneau de batterie, débit réseau, météo (option)
+- [x] Styles de mouvement tout faits (Ressort, Fluide, Vif, Élastique) ou réglage libre
 - [x] Alertes façon Dynamic Island : chargeur branché/débranché, batterie faible (seuil réglable), Verr. Maj
 - Masquer l'OSD natif de Windows : **non prévu** — on ne touche pas aux fonctions natives de Windows sans demande explicite
 - Critère : changer le volume affiche l'île (en plus de l'OSD Windows, laissé intact).

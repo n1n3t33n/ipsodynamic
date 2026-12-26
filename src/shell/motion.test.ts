@@ -5,8 +5,15 @@ import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 const base = DEFAULT_SHELL_SETTINGS.motion;
 
 describe("motion", () => {
+  it("a ready-made style overrides the sliders", () => {
+    const snappy = motionPrefs({ ...base, preset: "snappy", springDuration: 0.8, bounce: 0.4 }, "full");
+    expect(snappy.springDuration).toBeLessThan(base.springDuration);
+    expect(motionPrefs({ ...base, preset: "smooth" }, "full").bounce).toBe(0);
+    expect(motionPrefs({ ...base, preset: "elastic" }, "full").bounce).toBeGreaterThan(base.bounce);
+  });
+
   it("uses the chosen spring when motion is full", () => {
-    const t = morphTransition(motionPrefs({ ...base, springDuration: 0.5, bounce: 0.3 }, "full"));
+    const t = morphTransition(motionPrefs({ ...base, preset: "custom", springDuration: 0.5, bounce: 0.3 }, "full"));
     expect(t).toMatchObject({ type: "spring", visualDuration: 0.5, bounce: 0.3 });
   });
 

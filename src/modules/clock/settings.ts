@@ -12,6 +12,7 @@ export interface OverviewSettings {
   showDate: boolean;
   showBattery: boolean;
   showNetwork: boolean;
+  showWeather: boolean;
 }
 
 export const DEFAULT_OVERVIEW_SETTINGS: OverviewSettings = {
@@ -20,10 +21,11 @@ export const DEFAULT_OVERVIEW_SETTINGS: OverviewSettings = {
   showDate: true,
   showBattery: true,
   showNetwork: true,
+  showWeather: false,
 };
 
 type Flag = Exclude<keyof OverviewSettings, "clockStyle">;
-const FLAGS: readonly Flag[] = ["showSeconds", "showDate", "showBattery", "showNetwork"];
+const FLAGS: readonly Flag[] = ["showSeconds", "showDate", "showBattery", "showNetwork", "showWeather"];
 
 export function readOverviewSettings(values: SettingsValues): OverviewSettings {
   const raw = values[SECTION] ?? {};
