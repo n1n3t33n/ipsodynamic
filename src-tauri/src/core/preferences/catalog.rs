@@ -51,16 +51,25 @@ fn appearance() -> Section {
                 "Matière",
                 "material",
                 "Matière",
-                choice(&[("graphite", "Graphite"), ("ink", "Encre"), ("porcelain", "Porcelaine"), ("glass", "Verre")]),
+                choice(&[
+                    ("graphite", "Graphite (sombre)"),
+                    ("porcelain", "Porcelaine (clair)"),
+                    ("ink", "Encre (noir OLED)"),
+                    ("glass", "Verre"),
+                    ("neon", "Néon"),
+                    ("silk", "Soie"),
+                ]),
                 json!("graphite"),
             )
-            .help("Encre : noir pur pour écrans OLED. Verre : effet « liquid glass » simulé."),
+            .help("Encre : noir pur pour écrans OLED. Verre : effet « liquid glass » simulé. Néon : contour lumineux de la couleur d'accent. Soie : fond teinté par l'accent."),
             field("Matière", "glassTint", "Densité du verre", range(80.0, 98.0, 1.0, "%"), json!(90))
                 .help("Plus bas, le bureau transparaît davantage (sans flou).")
                 .when("material", json!("glass")),
             field("Matière", "glassGlow", "Lueur de la pochette", range(0.0, 60.0, 2.0, "%"), json!(34)).when("material", json!("glass")),
             field("Matière", "grain", "Grain", range(0.0, 12.0, 1.0, "%"), json!(7)).when("material", json!("glass")),
             field("Matière", "shadow", "Ombre portée", FieldKind::Toggle, json!(true)),
+            field("Matière", "highContrast", "Contraste élevé", FieldKind::Toggle, json!(false))
+                .help("Textes secondaires plus marqués."),
             field(
                 "Couleur",
                 "accent",
@@ -78,7 +87,25 @@ fn appearance() -> Section {
             )
             .help("« Pochette » reprend la couleur dominante de la musique en cours."),
             field("Couleur", "customAccent", "Couleur personnalisée", FieldKind::Color, json!("#4ba3ff")).when("accent", json!("custom")),
-            field("Texte", "font", "Police", choice(&[("inter", "Inter"), ("system", "Segoe UI (système)")]), json!("inter")),
+            field(
+                "Texte",
+                "font",
+                "Police",
+                choice(&[
+                    ("inter", "Inter"),
+                    ("system", "Segoe UI (système)"),
+                    ("spaceGrotesk", "Space Grotesk"),
+                    ("rajdhani", "Rajdhani"),
+                    ("orbitron", "Orbitron"),
+                    ("audiowide", "Audiowide"),
+                    ("spaceMono", "Space Mono"),
+                    ("dotMatrix", "Matrice de points"),
+                    ("segments", "Afficheur 7 segments"),
+                    ("retro", "Rétro années 80"),
+                ]),
+                json!("inter"),
+            )
+            .help("Les polices d'affichage (matrice, 7 segments, rétro) se lisent moins bien en petit."),
             field("Texte", "textScale", "Taille du texte", range(90.0, 110.0, 5.0, "%"), json!(100))
                 .help("Les hauteurs des sections restent fixes : au-delà de 110 %, le texte serait coupé."),
         ],
@@ -178,6 +205,9 @@ fn overview() -> Section {
             toggle("Indicateurs", "showWeather", "Météo", false).help(
                 "Température et ciel du lieu de votre connexion. Votre adresse IP est envoyée à geojs.io pour trouver la ville, puis la position à open-meteo.com, au plus une fois par demi-heure.",
             ),
+            toggle("Indicateurs", "weatherInPill", "Température dans l'île fermée", true)
+                .help("À côté de l'heure.")
+                .when("showWeather", json!(true)),
         ],
     }
 }

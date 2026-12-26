@@ -13,6 +13,8 @@ export interface OverviewSettings {
   showBattery: boolean;
   showNetwork: boolean;
   showWeather: boolean;
+  /** The temperature next to the time in the closed island. */
+  weatherInPill: boolean;
 }
 
 export const DEFAULT_OVERVIEW_SETTINGS: OverviewSettings = {
@@ -22,10 +24,11 @@ export const DEFAULT_OVERVIEW_SETTINGS: OverviewSettings = {
   showBattery: true,
   showNetwork: true,
   showWeather: false,
+  weatherInPill: true,
 };
 
 type Flag = Exclude<keyof OverviewSettings, "clockStyle">;
-const FLAGS: readonly Flag[] = ["showSeconds", "showDate", "showBattery", "showNetwork", "showWeather"];
+const FLAGS: readonly Flag[] = ["showSeconds", "showDate", "showBattery", "showNetwork", "showWeather", "weatherInPill"];
 
 export function readOverviewSettings(values: SettingsValues): OverviewSettings {
   const raw = values[SECTION] ?? {};

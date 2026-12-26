@@ -38,17 +38,18 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
   l'étagère · ✅ clic droit sur la pilule : lecture, muet, ne pas déranger · 🔒 raccourcis globaux
 
 ## Apparence
-- ⬜ Thèmes en un clic (clair, sombre, verre opaque, néon, ambre, noir OLED) · ✅ clair / sombre
-- ⬜ Polices au choix (afficheur 7 segments, matrice de points, géométriques, mono…) · ✅ Inter / système
+- ✅ Thèmes : graphite (sombre), porcelaine (clair), encre (noir OLED), verre, néon, soie
+- ✅ Polices au choix : Inter, système, Space Grotesk, Rajdhani, Orbitron, Audiowide, Space Mono,
+  matrice de points, afficheur 7 segments, rétro
 - ⬜ Fonds animés (shaders WebGL) avec intensité réglable et éditeur personnalisé
 - ✅ Couleur d'accent, y compris d'après la pochette
-- ⬜ Style de la barre de progression : lueur, vague, barres d'égaliseur, segments
+- ✅ Style de la barre de progression : lueur, vague, barres d'égaliseur, segments
 - ✅ Lueur de la pochette · ⬜ force de la lueur et richesse des couleurs · ⬜ économie GPU au repos
-  · ⬜ contraste élevé
+  · ✅ contraste élevé
 - ✅ Paroles synchronisées automatiques
 
 ## Widgets et applications
-- ✅ Météo (vue d'ensemble) · ⬜ météo aussi dans la pilule fermée
+- ✅ Météo (vue d'ensemble) · ✅ météo aussi dans la pilule fermée
 - ⬜ Nom et force du Wi-Fi (option, Windows peut demander l'accès à la position)
 - ✅ Applications épinglées · ⬜ ajout par nom + lien, propositions toutes prêtes
 - ⬜ Petits widgets scriptables (JavaScript isolé, lecture seule)

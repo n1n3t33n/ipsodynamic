@@ -1,0 +1,146 @@
+/* Extra fonts of the « Police » setting, Latin only. A face is downloaded only once the
+   setting uses it, so the default (Inter) start costs nothing more. Licence: SIL OFL 1.1. */
+
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/orbitron/files/orbitron-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/orbitron/files/orbitron-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Audiowide";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/audiowide/files/audiowide-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/space-mono/files/space-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Rajdhani";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Doto";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/doto/files/doto-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Doto";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("../node_modules/@fontsource/doto/files/doto-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Doto";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("../node_modules/@fontsource/doto/files/doto-latin-800-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Rubik 80s Fade";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/rubik-80s-fade/files/rubik-80s-fade-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DSEG7 Classic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/dseg7-classic/files/dseg7-classic-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DSEG7 Classic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../node_modules/@fontsource/dseg7-classic/files/dseg7-classic-latin-700-normal.woff2") format("woff2");
+}

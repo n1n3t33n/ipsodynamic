@@ -38,4 +38,16 @@ describe("themeAttributes", () => {
     expect(vars["--glass-tint"]).toBe("0.85");
     expect(vars["--font-ui"]).toContain("Segoe UI");
   });
+
+  it("keeps the theme font for Inter and marks high contrast", () => {
+    const appearance = { ...DEFAULT_SHELL_SETTINGS.appearance, highContrast: true };
+    const { data, vars } = themeAttributes(appearance, "full");
+    expect(data.contrast).toBe("high");
+    expect(vars["--font-ui"]).toBeUndefined();
+  });
+
+  it("an unknown saved font falls back to Inter", () => {
+    expect(readShellSettings({ appearance: { font: "comic" } }).appearance.font).toBe("inter");
+    expect(readShellSettings({ appearance: { font: "orbitron" } }).appearance.font).toBe("orbitron");
+  });
 });

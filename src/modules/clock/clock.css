@@ -298,6 +298,11 @@
   transform: none;
 }
 
+.clock-badge__weather {
+  margin-left: 8px;
+  color: var(--fg-muted);
+}
+
 .clock-badge {
   font-size: var(--text-md);
   font-weight: var(--weight-medium);

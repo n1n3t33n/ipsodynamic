@@ -162,7 +162,7 @@ mod tests {
         let config = AppConfig::default();
         assert!(with_value(&config, &shell(), "nope", "material", &json!("glass")).is_err());
         assert!(with_value(&config, &shell(), "appearance", "nope", &json!("glass")).is_err());
-        assert!(with_value(&config, &shell(), "appearance", "material", &json!("neon")).is_err());
+        assert!(with_value(&config, &shell(), "appearance", "material", &json!("plasma")).is_err());
     }
 
     #[test]

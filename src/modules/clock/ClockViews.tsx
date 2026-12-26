@@ -29,11 +29,12 @@ import "./clock.css";
 const iconProps = { size: ICON_SM, strokeWidth: ICON_STROKE, "aria-hidden": true } as const;
 
 /** Display only: the time in the closed island. */
-export function ClockBadge({ now }: { now: Date }) {
+export function ClockBadge({ now, temperature }: { now: Date; temperature: string | null }) {
   return (
-    <time className="clock-badge" dateTime={now.toISOString()}>
-      {formatTime(now)}
-    </time>
+    <span className="clock-badge">
+      <time dateTime={now.toISOString()}>{formatTime(now)}</time>
+      {temperature && <span className="clock-badge__weather">{temperature}</span>}
+    </span>
   );
 }
 

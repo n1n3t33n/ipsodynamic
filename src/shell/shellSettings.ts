@@ -8,7 +8,7 @@ import { DEFAULT_TAB_ORDER, normalizeTabOrder, type TabSettings } from "./tabs";
  * Typed view of the island's own settings (sections of `core::preferences::catalog`).
  * Rust already validates; this layer only guards the UI against a missing or odd value.
  */
-export type Material = "graphite" | "ink" | "porcelain" | "glass";
+export type Material = "graphite" | "ink" | "porcelain" | "glass" | "neon" | "silk";
 export type Accent = "azure" | "mint" | "amber" | "coral" | "lilac" | "artwork" | "custom";
 export type MotionLevel = "full" | "reduced" | "off";
 /** A horizontal swipe on the island changes tab, or dismisses the island. */
@@ -24,9 +24,10 @@ export interface ShellSettings {
     glassGlow: number;
     grain: number;
     shadow: boolean;
+    highContrast: boolean;
     accent: Accent;
     customAccent: string;
-    font: "inter" | "system";
+    font: FontId;
     textScale: number;
   };
   island: {
@@ -67,6 +68,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     glassGlow: 34,
     grain: 7,
     shadow: true,
+    highContrast: false,
     accent: "azure",
     customAccent: "#4ba3ff",
     font: "inter",
@@ -144,7 +146,7 @@ function readSection<K extends keyof ShellSettings>(values: SettingsValues, id: 
   return Object.fromEntries(entries) as SectionOf<K>;
 }
 
-const MATERIALS: readonly Material[] = ["graphite", "ink", "porcelain", "glass"];
+const MATERIALS: readonly Material[] = ["graphite", "ink", "porcelain", "glass", "neon", "silk"];
 const ACCENTS: readonly Accent[] = ["azure", "mint", "amber", "coral", "lilac", "artwork", "custom"];
 const LEVELS: readonly MotionLevel[] = ["full", "reduced", "off"];
 const PRESETS: readonly MotionPreset[] = ["spring", "smooth", "snappy", "elastic", "custom"];
@@ -174,7 +176,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       material: oneOf(MATERIALS, appearance.material, d.appearance.material),
       accent: oneOf(ACCENTS, appearance.accent, d.appearance.accent),
       customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
-      font: appearance.font === "system" ? "system" : "inter",
+      font: oneOf(FONT_IDS, appearance.font, d.appearance.font),
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule", idleStyle: island.idleStyle === "line" ? "line" : "pill" },
     position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
@@ -203,7 +205,21 @@ export function effectiveMotion(level: MotionLevel, systemReduced: boolean): Mot
   return level === "full" && systemReduced ? "reduced" : level;
 }
 
-const SYSTEM_FONT = '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif';
+/** Typefaces of the « Police » setting; Inter is the theme default (no override). */
+const FONT_STACKS = {
+  inter: null,
+  system: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif',
+  orbitron: '"Orbitron", "Inter Variable", sans-serif',
+  audiowide: '"Audiowide", "Inter Variable", sans-serif',
+  spaceMono: '"Space Mono", ui-monospace, monospace',
+  spaceGrotesk: '"Space Grotesk", "Inter Variable", sans-serif',
+  rajdhani: '"Rajdhani", "Inter Variable", sans-serif',
+  dotMatrix: '"Doto", ui-monospace, monospace',
+  retro: '"Rubik 80s Fade", "Inter Variable", sans-serif',
+  segments: '"DSEG7 Classic", "Inter Variable", sans-serif',
+} as const;
+export type FontId = keyof typeof FONT_STACKS;
+const FONT_IDS = Object.keys(FONT_STACKS) as FontId[];
 
 /** Root attributes and CSS variables that theme.css reads. */
 export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLevel) {
@@ -212,6 +228,7 @@ export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLe
     accent: s.accent,
     motion,
     shadow: s.shadow ? "on" : "off",
+    contrast: s.highContrast ? "high" : "normal",
   };
   const vars: Record<string, string> = {
     "--glass-tint": String(s.glassTint / 100),
@@ -220,7 +237,8 @@ export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLe
     "--custom-accent": s.customAccent,
     "--text-scale": String(s.textScale / 100),
   };
-  if (s.font === "system") vars["--font-ui"] = SYSTEM_FONT;
+  const stack = FONT_STACKS[s.font];
+  if (stack) vars["--font-ui"] = stack;
   return { data, vars };
 }
 
