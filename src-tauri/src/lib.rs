@@ -74,6 +74,7 @@ pub fn run() {
             commands::system::system_control,
             commands::system::system_watch,
             commands::system::get_audio_apps,
+            commands::system::get_audio_outputs,
             commands::clipboard::get_clipboard_history,
             commands::clipboard::clipboard_copy,
             commands::clipboard::clipboard_remove,

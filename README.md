@@ -78,8 +78,11 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     niveau, jamais le son). La hauteur de l'onglet suit exactement ce qui est affiché : sans batterie
     ni luminosité (PC fixe), il rapetisse ; pas de barre de défilement sauf au-delà de 5 apps dans
     le mixeur. Les mesures détaillées ne tournent que pendant que l'onglet est ouvert.
-    Réglages › Système : chaque curseur, tuile et le mixeur s'affichent ou non, débit en octets ou
-    en bits, apps silencieuses visibles ou non.
+    *Sorties* : les sorties audio (haut-parleurs, casque…) ; un clic choisit celle de toutes les apps,
+    comme dans les paramètres de son de Windows. Île fermée : une courte alerte quand le chargeur est
+    branché ou débranché, quand la batterie passe sous le seuil choisi, et pour Verr. Maj.
+    Réglages › Système : chaque curseur, tuile, vue et alerte s'affiche ou non, débit en octets ou
+    en bits, apps silencieuses visibles ou non, seuil de batterie faible.
     L'OSD natif de Windows s'affiche toujours en parallèle.
   - **Presse-papier** : l'île ouverte montre tes dernières copies de texte ; un clic en recopie une,
     la croix en oublie une, « Tout effacer » vide tout. L'historique reste en mémoire uniquement

@@ -365,6 +365,80 @@
   color: var(--fg-muted);
 }
 
+/* Outputs: one button per device, the default one ticked. */
+.system-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.system-output {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.system-output:active:not(.system-output--on) {
+  transform: scale(0.98);
+}
+
+.system-output--on {
+  background: var(--fill-1);
+  color: var(--fg);
+  cursor: default;
+}
+
+.system-output__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.system-output__check {
+  color: var(--accent);
+}
+
+/* Closed-island alert (charger, battery, Caps Lock). */
+.system-alert {
+  --tone: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.system-alert--success {
+  --tone: var(--status-success);
+}
+
+.system-alert--danger {
+  --tone: var(--status-danger);
+}
+
+.system-alert__text {
+  overflow: hidden;
+  color: var(--fg);
+  text-overflow: ellipsis;
+}
+
 .system-icon--warning {
   color: var(--status-danger);
 }
@@ -382,8 +456,13 @@
     color: var(--fg);
   }
 
-  .system-app:hover {
+  .system-app:hover,
+  .system-output:hover:not(.system-output--on) {
     background: var(--fill-1);
+  }
+
+  .system-output:hover {
+    color: var(--fg);
   }
 }
 

@@ -1,7 +1,7 @@
 /** Bridge to the Rust system module. */
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { AppAudio, Osd, SystemAction, SystemState } from "./types";
+import type { AppAudio, Osd, OutputDevice, SystemAction, SystemState } from "./types";
 
 export function getSystemState(): Promise<SystemState> {
   return invoke<SystemState>("get_system_state");
@@ -18,6 +18,10 @@ export function watchSystem(watching: boolean): Promise<void> {
 
 export function getAudioApps(): Promise<AppAudio[]> {
   return invoke<AppAudio[]>("get_audio_apps");
+}
+
+export function getAudioOutputs(): Promise<OutputDevice[]> {
+  return invoke<OutputDevice[]>("get_audio_outputs");
 }
 
 export function onSystemState(handler: (state: SystemState) => void): Promise<UnlistenFn> {

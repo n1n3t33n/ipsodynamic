@@ -39,6 +39,15 @@ export interface SystemState {
   battery: Battery | null;
   wifi: Wifi | null;
   stats: Stats | null;
+  capsLock: boolean;
+  numLock: boolean;
+}
+
+/** An audio output (speakers, headphones…). */
+export interface OutputDevice {
+  id: string;
+  name: string;
+  default: boolean;
 }
 
 export type OsdKind = "volume" | "brightness";
@@ -64,4 +73,5 @@ export type SystemAction =
   | { type: "toggleMute" }
   | { type: "setBrightness"; percent: number }
   | { type: "setAppVolume"; id: string; percent: number }
-  | { type: "toggleAppMute"; id: string };
+  | { type: "toggleAppMute"; id: string }
+  | { type: "setOutput"; id: string };

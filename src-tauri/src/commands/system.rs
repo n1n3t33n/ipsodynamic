@@ -1,4 +1,4 @@
-use crate::modules::system::model::{AppAudio, SystemAction, SystemState};
+use crate::modules::system::model::{AppAudio, OutputDevice, SystemAction, SystemState};
 use crate::modules::system::SystemRemote;
 use std::sync::Arc;
 use tauri::{AppHandle, Manager, State};
@@ -25,6 +25,12 @@ pub fn system_watch(app: AppHandle, watching: bool) {
     if let Ok(remote) = remote(&app) {
         remote.watch(watching);
     }
+}
+
+/// The audio outputs, the default one marked (async, like the mixer).
+#[tauri::command]
+pub async fn get_audio_outputs(app: AppHandle) -> Result<Vec<OutputDevice>, String> {
+    remote(&app)?.outputs()
 }
 
 /// The per-app volume mixer (async: it waits for the worker without blocking the UI thread).

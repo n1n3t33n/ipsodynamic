@@ -48,3 +48,11 @@ export function batteryDetail(battery: Battery): string | null {
 export function percentText(percent: number, muted = false): string {
   return muted ? "Muet" : `${Math.round(percent)} %`;
 }
+
+const HEADPHONE_WORDS = ["casque", "headphone", "headset", "écouteur", "earbud", "airpods", "buds"];
+
+/** Which glyph an output gets, from its name (Windows gives no reliable form factor here). */
+export function outputIcon(name: string): "headphones" | "speaker" {
+  const lower = name.toLowerCase();
+  return HEADPHONE_WORDS.some((word) => lower.includes(word)) ? "headphones" : "speaker";
+}

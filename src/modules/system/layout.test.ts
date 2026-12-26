@@ -17,7 +17,7 @@ const app = (id: string, active: boolean): AppAudio => ({ id, name: id, percent:
 
 describe("system tab size", () => {
   it("fits a laptop exactly: header, two sliders, one line of four tiles", () => {
-    const layout = systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", 0, 480);
+    const layout = systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", { mixer: 0, outputs: 1 }, 480);
     expect(layout.sliders).toEqual(["volume", "brightness"]);
     expect(layout.tiles).toEqual(["cpu", "memory", "battery", "network"]);
     expect(layout.columns).toBe(4);
@@ -25,15 +25,15 @@ describe("system tab size", () => {
   });
 
   it("shrinks when the PC has fewer things to show", () => {
-    const desktop = systemLayout(DESKTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", 0, 480);
+    const desktop = systemLayout(DESKTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", { mixer: 0, outputs: 1 }, 480);
     expect(desktop.sliders).toEqual(["volume"]);
     expect(desktop.tiles).toEqual(["cpu", "memory", "network"]);
-    expect(desktop.height).toBeLessThan(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", 0, 480).height);
+    expect(desktop.height).toBeLessThan(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "hardware", { mixer: 0, outputs: 1 }, 480).height);
   });
 
   it("drops the header and the tiles the user turned off", () => {
-    const settings = { ...DEFAULT_SYSTEM_SETTINGS, showMixer: false, showPeak: false, showCpu: false, showMemory: false, showBattery: false, showNetwork: false };
-    const layout = systemLayout(LAPTOP, settings, "mixer", 3, 480);
+    const settings = { ...DEFAULT_SYSTEM_SETTINGS, showMixer: false, showOutputs: false, showPeak: false, showCpu: false, showMemory: false, showBattery: false, showNetwork: false };
+    const layout = systemLayout(LAPTOP, settings, "mixer", { mixer: 3, outputs: 1 }, 480);
     expect(layout.view).toBe("hardware");
     expect(layout.header).toBe(false);
     expect(layout.height).toBe(2 * SLIDER_ROW_PX + 6);
@@ -47,9 +47,9 @@ describe("system tab size", () => {
   });
 
   it("sizes the mixer to its apps, five at most", () => {
-    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", 0, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + MIXER_EMPTY_PX);
-    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", 2, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + 2 * MIXER_ROW_PX + 2);
-    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", 9, 480).height).toBe(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", 5, 480).height);
+    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 0, outputs: 1 }, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + MIXER_EMPTY_PX);
+    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 2, outputs: 1 }, 480).height).toBe(HEADER_PX + SECTION_GAP_PX + 2 * MIXER_ROW_PX + 2);
+    expect(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 9, outputs: 1 }, 480).height).toBe(systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "mixer", { mixer: 5, outputs: 1 }, 480).height);
   });
 
   it("can hide silent apps", () => {
@@ -78,5 +78,13 @@ describe("system wording", () => {
   it("reads the options with defaults", () => {
     expect(readSystemSettings({})).toEqual(DEFAULT_SYSTEM_SETTINGS);
     expect(readSystemSettings({ system: { showCpu: false, rateUnit: "bits", showPeak: "x" } })).toMatchObject({ showCpu: false, rateUnit: "bits", showPeak: true });
+  });
+});
+
+describe("outputs view", () => {
+  it("sizes to the outputs and can be turned off", () => {
+    const outputs = systemLayout(LAPTOP, DEFAULT_SYSTEM_SETTINGS, "outputs", { mixer: 0, outputs: 3 }, 480);
+    expect(outputs.height).toBe(HEADER_PX + SECTION_GAP_PX + 3 * 36 + 2 * 2);
+    expect(systemLayout(LAPTOP, { ...DEFAULT_SYSTEM_SETTINGS, showOutputs: false }, "outputs", { mixer: 0, outputs: 3 }, 480).view).toBe("hardware");
   });
 });

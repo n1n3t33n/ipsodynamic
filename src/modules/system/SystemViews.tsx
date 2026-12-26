@@ -1,8 +1,12 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { motion } from "motion/react";
+import { BatteryCharging, BatteryLow, BatteryMedium, Keyboard } from "lucide-react";
+import { ICON_MD, ICON_STROKE } from "../../shell/icons";
+import { alertText, alertTone, type SystemAlert } from "./alerts";
 import { HardwareView } from "./HardwareView";
-import type { SystemLayout, SystemView } from "./layout";
+import { availableViews, type SystemLayout, type SystemView } from "./layout";
 import { MixerView } from "./MixerView";
+import { OutputsView } from "./OutputsView";
 import type { SystemSettings } from "./settings";
 import { BrightnessIcon, VolumeIcon } from "./SystemIcons";
 import { volumeLevel } from "./status";
@@ -12,10 +16,20 @@ import "./system.css";
 
 const ratio = (percent: number) => ({ "--ratio": percent / 100 }) as CSSProperties;
 const VIEW_SWAP = { type: "spring", duration: 0.32, bounce: 0.12 } as const;
-const VIEWS: { id: SystemView; label: string }[] = [
-  { id: "hardware", label: "Matériel" },
-  { id: "mixer", label: "Mixeur" },
-];
+const VIEW_LABELS: Record<SystemView, string> = { hardware: "Matériel", mixer: "Mixeur", outputs: "Sorties" };
+const alertIconProps = { size: ICON_MD, strokeWidth: ICON_STROKE, "aria-hidden": true } as const;
+const ALERT_ICONS = { charging: BatteryCharging, unplugged: BatteryMedium, lowBattery: BatteryLow, capsOn: Keyboard, capsOff: Keyboard } as const;
+
+/** Closed-island alert: charger, low battery, Caps Lock. */
+export function SystemAlertBadge({ alert }: { alert: SystemAlert }) {
+  const Icon = ALERT_ICONS[alert.kind];
+  return (
+    <span className={`system-alert system-alert--${alertTone(alert.kind)}`} role="status">
+      <Icon {...alertIconProps} />
+      <span className="system-alert__text">{alertText(alert)}</span>
+    </span>
+  );
+}
 
 /** Compact OSD shown for a moment after a volume or brightness change. */
 export function SystemOsd({ osd }: { osd: Osd }) {
@@ -41,22 +55,29 @@ function PeakMeter() {
   );
 }
 
-function ViewSwitch({ view, count, onChange }: { view: SystemView; count: number; onChange: (view: SystemView) => void }) {
+interface SwitchProps {
+  views: SystemView[];
+  view: SystemView;
+  count: number;
+  onChange: (view: SystemView) => void;
+}
+
+function ViewSwitch({ views, view, count, onChange }: SwitchProps) {
   return (
-    <div className="system-switch" role="tablist" aria-label="Matériel ou mixeur">
-      {VIEWS.map((v) => (
+    <div className="system-switch" role="tablist" aria-label="Vue de l'onglet Système">
+      {views.map((id) => (
         <button
-          key={v.id}
+          key={id}
           type="button"
           role="tab"
-          aria-selected={view === v.id}
-          className={`system-switch__item${view === v.id ? " system-switch__item--on" : ""}`}
-          onClick={() => onChange(v.id)}
+          aria-selected={view === id}
+          className={`system-switch__item${view === id ? " system-switch__item--on" : ""}`}
+          onClick={() => onChange(id)}
         >
-          {view === v.id && <motion.span layoutId="system-switch" className="system-switch__thumb" transition={VIEW_SWAP} />}
+          {view === id && <motion.span layoutId="system-switch" className="system-switch__thumb" transition={VIEW_SWAP} />}
           <span className="system-switch__label">
-            {v.label}
-            {v.id === "mixer" && count > 0 && <span className="system-switch__count">{count}</span>}
+            {VIEW_LABELS[id]}
+            {id === "mixer" && count > 0 && <span className="system-switch__count">{count}</span>}
           </span>
         </button>
       ))}
@@ -75,23 +96,22 @@ interface PanelProps {
 export function SystemPanel({ system, layout, settings, mixerCount }: PanelProps) {
   useSystemWatch();
   const stop = (event: MouseEvent) => event.stopPropagation(); // controls must not collapse the island
+  const views = availableViews(settings);
   return (
     <div className="system-panel" onClick={stop} style={{ height: layout.height }}>
       {layout.header && (
         <div className="system-header">
-          {settings.showMixer ? (
-            <ViewSwitch view={layout.view} count={mixerCount} onChange={system.setView} />
+          {views.length > 1 ? (
+            <ViewSwitch views={views} view={layout.view} count={mixerCount} onChange={system.setView} />
           ) : (
             <span className="system-header__title">Matériel</span>
           )}
           {settings.showPeak && system.state.volume && <PeakMeter />}
         </div>
       )}
-      {layout.view === "mixer" ? (
-        <MixerView system={system} silent={settings.mixerSilent} />
-      ) : (
-        <HardwareView system={system} layout={layout} settings={settings} />
-      )}
+      {layout.view === "mixer" && <MixerView system={system} silent={settings.mixerSilent} />}
+      {layout.view === "outputs" && <OutputsView system={system} />}
+      {layout.view === "hardware" && <HardwareView system={system} layout={layout} settings={settings} />}
     </div>
   );
 }

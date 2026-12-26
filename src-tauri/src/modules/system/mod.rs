@@ -11,6 +11,8 @@ pub mod metrics;
 mod mixer;
 pub mod model;
 #[cfg(windows)]
+mod outputs;
+#[cfg(windows)]
 mod power;
 #[cfg(windows)]
 mod stats;
@@ -18,11 +20,11 @@ mod stats;
 mod wifi;
 
 use crate::core::module::IslandModule;
-use crate::core::preferences::schema::build::{choice, field};
+use crate::core::preferences::schema::build::{choice, field, range};
 use crate::core::preferences::schema::{FieldKind, Section};
 use serde_json::json;
 use crate::core::sync::lock;
-use model::{AppAudio, SystemAction, SystemState};
+use model::{AppAudio, OutputDevice, SystemAction, SystemState};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
@@ -42,6 +44,7 @@ const MIXER_TIMEOUT: Duration = Duration::from_secs(2);
 pub enum Request {
     Action(SystemAction),
     Mixer(Sender<Result<Vec<AppAudio>, String>>),
+    Outputs(Sender<Result<Vec<OutputDevice>, String>>),
 }
 
 /// Shared with the commands: how to reach the worker, and the last state it saw.
@@ -72,6 +75,12 @@ impl SystemRemote {
         let (reply, answer) = mpsc::channel();
         self.request(Request::Mixer(reply))?;
         answer.recv_timeout(MIXER_TIMEOUT).map_err(|_| "the mixer did not answer".to_owned())?
+    }
+
+    pub fn outputs(&self) -> Result<Vec<OutputDevice>, String> {
+        let (reply, answer) = mpsc::channel();
+        self.request(Request::Outputs(reply))?;
+        answer.recv_timeout(MIXER_TIMEOUT).map_err(|_| "the audio outputs did not answer".to_owned())?
     }
 
     /// The system tab opened (true) or closed (false).
@@ -112,6 +121,12 @@ mod worker {
     use std::sync::mpsc::{Receiver, RecvTimeoutError};
     use std::time::Instant;
     use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CAPITAL, VK_NUMLOCK};
+
+    /// A lock key is on when the low bit of its state is set.
+    fn lock_on(key: i32) -> bool {
+        unsafe { GetKeyState(key) & 1 != 0 }
+    }
 
     /// Volume is read every tick so the OSD feels immediate; the level meter ticks faster.
     const TICK: Duration = Duration::from_millis(150);
@@ -143,6 +158,12 @@ mod worker {
             SystemAction::SetBrightness { percent } => devices.wmi.as_ref().ok_or("brightness unavailable")?.set_brightness(percent),
             SystemAction::SetAppVolume { id, percent } => devices.mixer.set_percent(&id, percent),
             SystemAction::ToggleAppMute { id } => devices.mixer.toggle_mute(&id),
+            SystemAction::SetOutput { id } => {
+                outputs::set_default(&id)?;
+                // Follow the new output right away (volume, meter, mixer).
+                devices.audio = audio::Audio::open().ok();
+                Ok(())
+            }
         }
     }
 
@@ -186,6 +207,9 @@ mod worker {
                 Ok(Request::Mixer(reply)) => {
                     let _ = reply.send(devices.mixer.apps());
                 }
+                Ok(Request::Outputs(reply)) => {
+                    let _ = reply.send(outputs::list());
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
@@ -194,6 +218,8 @@ mod worker {
                 devices.audio = audio::Audio::open().ok();
             }
             state.volume = devices.audio.as_ref().and_then(audio::Audio::read);
+            state.caps_lock = lock_on(i32::from(VK_CAPITAL.0));
+            state.num_lock = lock_on(i32::from(VK_NUMLOCK.0));
             if due(&mut clock.brightness, BRIGHTNESS_EVERY, now) {
                 state.brightness = devices.wmi.as_ref().and_then(brightness::RootWmi::brightness);
             }
@@ -291,6 +317,8 @@ impl IslandModule for SystemModule {
             fields: vec![
                 toggle("Commandes", "showBrightness", "Curseur de luminosité")
                     .help("Écran intégré des portables ; absent sur un écran externe."),
+                toggle("Commandes", "showOutputs", "Choix de la sortie audio")
+                    .help("Une vue Sorties pour passer des haut-parleurs au casque en un clic."),
                 toggle("Commandes", "showPeak", "Niveau de sortie audio")
                     .help("Un vumètre à côté des onglets Matériel / Mixeur. Il lit le niveau, jamais le son."),
                 toggle("Mesures", "showCpu", "Processeur"),
@@ -299,6 +327,12 @@ impl IslandModule for SystemModule {
                 toggle("Mesures", "showNetwork", "Réseau et débit"),
                 field("Mesures", "rateUnit", "Unité du débit", choice(&[("bytes", "Octets (Mo/s)"), ("bits", "Bits (Mb/s)")]), json!("bytes"))
                     .when("showNetwork", json!(true)),
+                toggle("Alertes", "alertCharging", "Chargeur branché ou débranché")
+                    .help("L'île fermée l'annonce un instant, avec le niveau de la batterie."),
+                toggle("Alertes", "alertLowBattery", "Batterie faible"),
+                field("Alertes", "lowBatteryAt", "Seuil de batterie faible", range(5.0, 30.0, 5.0, "%"), json!(20))
+                    .when("alertLowBattery", json!(true)),
+                toggle("Alertes", "alertCapsLock", "Verrouillage des majuscules"),
                 toggle("Mixeur", "showMixer", "Mixeur par application")
                     .help("Le volume de chaque app qui joue du son, comme le mélangeur de Windows."),
                 toggle("Mixeur", "mixerSilent", "Afficher les apps silencieuses").when("showMixer", json!(true)),
@@ -328,5 +362,6 @@ mod live {
         let audio = audio::Audio::open();
         println!("volume: {:?} peak {:?}", audio.as_ref().ok().and_then(|a| a.read()), audio.as_ref().ok().and_then(|a| a.peak()));
         println!("mixer: {:?}", mixer::Mixer::default().apps());
+        println!("outputs: {:?}", outputs::list());
     }
 }

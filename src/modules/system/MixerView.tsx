@@ -4,7 +4,7 @@ import { VolumeIcon } from "./SystemIcons";
 import { clampPercent, volumeLevel } from "./status";
 import type { AppAudio } from "./types";
 import { mixerApps } from "./layout";
-import { useMixerRefresh, type SystemController } from "./useSystem";
+import { useListRefresh, type SystemController } from "./useSystem";
 import { useSliderValue } from "./useSliderValue";
 
 const ratio = (value: number) => ({ "--ratio": value }) as CSSProperties;
@@ -47,7 +47,7 @@ function AppRow({ app, control }: { app: AppAudio; control: SystemController["co
 
 /** One row per app that has sound open, playing ones first. */
 export function MixerView({ system, silent }: { system: SystemController; silent: boolean }) {
-  useMixerRefresh(system.refreshApps);
+  useListRefresh(system.refreshApps);
   const apps = mixerApps(system.apps, silent);
   if (apps.length === 0) {
     return <p className="system-mixer__empty">Aucune app ne joue de son pour l'instant.</p>;

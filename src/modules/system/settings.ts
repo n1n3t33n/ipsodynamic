@@ -17,6 +17,12 @@ export interface SystemSettings {
   rateUnit: RateUnit;
   showMixer: boolean;
   mixerSilent: boolean;
+  showOutputs: boolean;
+  alertCharging: boolean;
+  alertLowBattery: boolean;
+  /** Percent at or below which the battery alert shows. */
+  lowBatteryAt: number;
+  alertCapsLock: boolean;
 }
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
@@ -29,10 +35,29 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   rateUnit: "bytes",
   showMixer: true,
   mixerSilent: true,
+  showOutputs: true,
+  alertCharging: true,
+  alertLowBattery: true,
+  lowBatteryAt: 20,
+  alertCapsLock: true,
 };
 
-type Flag = Exclude<keyof SystemSettings, "rateUnit">;
-const FLAGS: readonly Flag[] = ["showBrightness", "showPeak", "showCpu", "showMemory", "showBattery", "showNetwork", "showMixer", "mixerSilent"];
+type Flag = Exclude<keyof SystemSettings, "rateUnit" | "lowBatteryAt">;
+const FLAGS: readonly Flag[] = [
+  "showBrightness",
+  "showPeak",
+  "showCpu",
+  "showMemory",
+  "showBattery",
+  "showNetwork",
+  "showMixer",
+  "mixerSilent",
+  "showOutputs",
+  "alertCharging",
+  "alertLowBattery",
+  "alertCapsLock",
+];
+const LOW_BATTERY_RANGE = [5, 30] as const;
 
 export function readSystemSettings(values: SettingsValues): SystemSettings {
   const raw = values[SECTION] ?? {};
@@ -43,7 +68,9 @@ export function readSystemSettings(values: SettingsValues): SystemSettings {
     }),
   ) as Record<Flag, boolean>;
   const rateUnit: RateUnit = raw.rateUnit === "bits" ? "bits" : "bytes";
-  return { ...flags, rateUnit };
+  const low = typeof raw.lowBatteryAt === "number" && Number.isFinite(raw.lowBatteryAt) ? raw.lowBatteryAt : DEFAULT_SYSTEM_SETTINGS.lowBatteryAt;
+  const lowBatteryAt = Math.min(LOW_BATTERY_RANGE[1], Math.max(LOW_BATTERY_RANGE[0], Math.round(low)));
+  return { ...flags, rateUnit, lowBatteryAt };
 }
 
 /** Controller: the system tab's options, kept in sync with the settings window. */

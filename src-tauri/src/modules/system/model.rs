@@ -44,6 +44,18 @@ pub struct SystemState {
     pub wifi: Option<Wifi>,
     /// Processor, memory and network: measured only while the system tab is open.
     pub stats: Option<Stats>,
+    /// Keyboard locks, for the "Verr. Maj" alert of the closed island.
+    pub caps_lock: bool,
+    pub num_lock: bool,
+}
+
+/// An audio output (speakers, headphones…).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OutputDevice {
+    pub id: String,
+    pub name: String,
+    pub default: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -112,6 +124,8 @@ pub enum SystemAction {
     /// `id` is an `AppAudio::id` of the mixer.
     SetAppVolume { id: String, percent: u8 },
     ToggleAppMute { id: String },
+    /// `id` is an `OutputDevice::id`.
+    SetOutput { id: String },
 }
 
 /// Volume after a relative step, kept within 0–100 %.

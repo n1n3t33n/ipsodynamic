@@ -82,8 +82,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Onglet Système façon Obsidian Island : luminosité réglable, processeur, mémoire, santé de la
   batterie, réseau et débit, vumètre de sortie, mixeur par application ; hauteur calculée d'après
   ce qui est affiché (plus de défilement inutile)
-- [ ] Choix de la sortie audio (casque, haut-parleurs) en un clic
-- [ ] Alertes façon Dynamic Island : chargeur branché/débranché, batterie faible, Verr. Maj
+- [x] Choix de la sortie audio (casque, haut-parleurs) en un clic (vue Sorties)
+- [x] Alertes façon Dynamic Island : chargeur branché/débranché, batterie faible (seuil réglable), Verr. Maj
 - Masquer l'OSD natif de Windows : **non prévu** — on ne touche pas aux fonctions natives de Windows sans demande explicite
 - Critère : changer le volume affiche l'île (en plus de l'OSD Windows, laissé intact).
 

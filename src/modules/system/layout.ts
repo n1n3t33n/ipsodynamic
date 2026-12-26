@@ -5,7 +5,7 @@
 import type { SystemSettings } from "./settings";
 import type { AppAudio, SystemState } from "./types";
 
-export type SystemView = "hardware" | "mixer";
+export type SystemView = "hardware" | "mixer" | "outputs";
 export type SliderId = "volume" | "brightness";
 export type TileId = "cpu" | "memory" | "battery" | "network";
 
@@ -21,6 +21,9 @@ export const MIXER_GAP_PX = 2;
 /** More apps than this scroll inside the mixer, the island stays a sensible height. */
 export const MIXER_VISIBLE_ROWS = 5;
 export const MIXER_EMPTY_PX = 44;
+export const OUTPUT_ROW_PX = 36;
+export const OUTPUT_GAP_PX = 2;
+
 /** The island panel's horizontal padding (island.css `.island__panel`). */
 export const PANEL_INSET_PX = 56;
 
@@ -70,18 +73,36 @@ export function mixerRows(count: number): number {
   return Math.min(count, MIXER_VISIBLE_ROWS);
 }
 
+/** The views the switch offers (the hardware view is always there). */
+export function availableViews(settings: SystemSettings): SystemView[] {
+  const views: SystemView[] = ["hardware"];
+  if (settings.showMixer) views.push("mixer");
+  if (settings.showOutputs) views.push("outputs");
+  return views;
+}
+
+export interface SystemCounts {
+  mixer: number;
+  outputs: number;
+}
+
 export function systemLayout(
   state: SystemState,
   settings: SystemSettings,
   wanted: SystemView,
-  mixerCount: number,
+  counts: SystemCounts,
   islandWidth: number,
 ): SystemLayout {
-  const view: SystemView = settings.showMixer ? wanted : "hardware";
-  const header = settings.showMixer || settings.showPeak;
+  const views = availableViews(settings);
+  const view: SystemView = views.includes(wanted) ? wanted : "hardware";
+  const header = views.length > 1 || settings.showPeak;
   const top = header ? HEADER_PX + SECTION_GAP_PX : 0;
+  if (view === "outputs") {
+    const body = block(Math.max(1, counts.outputs), OUTPUT_ROW_PX, OUTPUT_GAP_PX);
+    return { view, header, sliders: [], tiles: [], columns: 1, height: top + body };
+  }
   if (view === "mixer") {
-    const rows = mixerRows(mixerCount);
+    const rows = mixerRows(counts.mixer);
     const body = rows === 0 ? MIXER_EMPTY_PX : block(rows, MIXER_ROW_PX, MIXER_GAP_PX);
     return { view, header, sliders: [], tiles: [], columns: 1, height: top + body };
   }
