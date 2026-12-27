@@ -46,7 +46,7 @@ export function useIsland({ openOnHover, autoCollapse, collapseDelay, escapeClos
     const report = () => {
       const rect = toIslandRect(element.getBoundingClientRect());
       if (!rect) return;
-      setIslandRect(reachEdge(rect, edge, window.innerHeight)).catch((e) => console.error("[island] cannot report bounds", e));
+      setIslandRect(reachEdge(rect, edge, { width: window.innerWidth, height: window.innerHeight })).catch((e) => console.error("[island] cannot report bounds", e));
     };
 
     const observer = new ResizeObserver(report);

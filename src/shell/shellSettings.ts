@@ -1,6 +1,6 @@
 import { CHARACTER_IDS, type CharacterId } from "../modules/companion/mood";
 import { BACKGROUND_IDS, CUSTOM_SHADER_EXAMPLE, type BackgroundId } from "./shader/shaders";
-import type { DockEdge } from "../core/geometry";
+import { DOCK_EDGES, type DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
 import type { GestureSettings } from "./gestures";
 import type { PillSettings } from "./pill";
@@ -203,7 +203,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       companion: oneOf(COMPANION_CHOICES, appearance.companion, d.appearance.companion),
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule", idleStyle: island.idleStyle === "line" ? "line" : "pill" },
-    position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
+    position: { ...position, edge: oneOf(DOCK_EDGES, position.edge, d.position.edge) },
     compact: readSection(values, "compact"),
     tabs: {
       ...tabs,

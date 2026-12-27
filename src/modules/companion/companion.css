@@ -141,6 +141,7 @@
   pointer-events: none;
 }
 
+/* Logical padding: at the start of the text, so on a vertical pill it is at the top. */
 .island--with-companion .island__label {
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }

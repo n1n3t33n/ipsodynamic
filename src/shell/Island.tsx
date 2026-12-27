@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { expandedHeight, type IslandContent } from "./contents";
 import { widensPill } from "./pill";
-import type { DockEdge } from "../core/geometry";
+import { isSideEdge, type DockEdge } from "../core/geometry";
 import { cornerRadii, islandGap, islandShape, type IslandGeometry } from "./islandShape";
 import { morphTransition, panelVariants, swapVariants, tabPageVariants, type MotionPrefs } from "./motion";
 import { EmptyPage } from "./EmptyPage";
@@ -57,13 +57,21 @@ interface IslandProps {
 
 const IDLE_LABEL = "ipsodynamic";
 
+/** Where the island sits in its window, for each screen edge (gap = space to the edge). */
+const PLACEMENT: Record<DockEdge, (gap: number) => CSSProperties> = {
+  top: (gap) => ({ marginTop: gap }),
+  bottom: (gap) => ({ marginBottom: gap, alignSelf: "flex-end" }),
+  left: (gap) => ({ marginLeft: gap, marginRight: "auto", alignSelf: "center" }),
+  right: (gap) => ({ marginRight: gap, marginLeft: "auto", alignSelf: "center" }),
+};
+
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
   const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover, background, companion, companionEdge } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
   const sections = useSectionHeights();
-  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0, sections.heights), geometry, !top && indicators.length === 0 && !companion);
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0, sections.heights), geometry, !top && indicators.length === 0 && !companion, isSideEdge(edge));
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
@@ -75,24 +83,25 @@ export function Island(props: IslandProps) {
   const barAtBottom = tabSettings.position === "bottom";
   const corners = cornerRadii(shape, geometry, edge);
   const gap = islandGap(geometry);
-  // The window spans the edge: a bottom island sits at its foot and grows upward.
-  const placement = edge === "top" ? { marginTop: gap } : { marginBottom: gap, alignSelf: "flex-end" as const };
+  // The island sits against its edge of the window and grows away from it.
+  const placement = PLACEMENT[edge](gap);
 
   return (
     <motion.div
       ref={islandRef}
       className={`island island--${mode}${besideActivity ? " island--with-companion" : ""}`}
       data-mode={mode}
+      data-edge={edge}
       initial={false}
       style={placement}
       // A capsule rounds all four corners; a notch meets its screen edge with square corners.
       animate={{
         width: shape.width,
         height: shape.height,
-        borderTopLeftRadius: corners.top,
-        borderTopRightRadius: corners.top,
-        borderBottomLeftRadius: corners.bottom,
-        borderBottomRightRadius: corners.bottom,
+        borderTopLeftRadius: corners.topLeft,
+        borderTopRightRadius: corners.topRight,
+        borderBottomLeftRadius: corners.bottomLeft,
+        borderBottomRightRadius: corners.bottomRight,
       }}
       transition={morphTransition(motionPrefs)}
       {...gestures}

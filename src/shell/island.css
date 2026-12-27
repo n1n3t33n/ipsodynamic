@@ -265,3 +265,29 @@ body {
   font: 500 11px/1.3 ui-monospace, monospace;
   pointer-events: none;
 }
+
+/* Side edges: the closed pill stands up. Its badge reads top to bottom (images stay upright);
+   the marks and the companion move to the ends of the pill. The open island is unchanged. */
+.island[data-edge="left"]:not(.island--expanded) .island__label,
+.island[data-edge="right"]:not(.island--expanded) .island__label {
+  writing-mode: vertical-rl;
+  max-width: none;
+  max-height: 100%;
+}
+
+.island[data-edge="left"]:not(.island--expanded) .island__indicators,
+.island[data-edge="right"]:not(.island--expanded) .island__indicators {
+  top: auto;
+  right: auto;
+  bottom: 12px;
+  left: 50%;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.island[data-edge="left"] .island__companion-edge,
+.island[data-edge="right"] .island__companion-edge {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}

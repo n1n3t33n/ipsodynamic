@@ -26,6 +26,8 @@ impl DockSettings {
         let section = config.module_setting(POSITION_SECTION);
         let edge = match section.and_then(|s| s.get("edge")).and_then(Value::as_str) {
             Some("bottom") => DockEdge::Bottom,
+            Some("left") => DockEdge::Left,
+            Some("right") => DockEdge::Right,
             _ => DockEdge::Top,
         };
         let horizontal_offset = section

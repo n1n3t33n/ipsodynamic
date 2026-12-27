@@ -193,11 +193,16 @@ fn position(screens: &[Screen], legacy_monitor: usize) -> Section {
                 "Emplacement",
                 "edge",
                 "Bord de l'écran",
-                choice(&[("top", "En haut"), ("bottom", "En bas, au-dessus de la barre des tâches")]),
+                choice(&[
+                    ("top", "En haut"),
+                    ("bottom", "En bas, au-dessus de la barre des tâches"),
+                    ("left", "À gauche (pilule verticale)"),
+                    ("right", "À droite (pilule verticale)"),
+                ]),
                 json!("top"),
             ),
-            field("Emplacement", "horizontalOffset", "Décalage horizontal", range(-400.0, 400.0, 4.0, "px"), json!(0))
-                .help("Vers la gauche en négatif, vers la droite en positif. L'île reste toujours sur l'écran."),
+            field("Emplacement", "horizontalOffset", "Décalage le long du bord", range(-400.0, 400.0, 4.0, "px"), json!(0))
+                .help("En haut ou en bas : vers la gauche en négatif. À gauche ou à droite : vers le haut en négatif. L'île reste toujours sur l'écran."),
         ],
     }
 }

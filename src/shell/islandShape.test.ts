@@ -5,6 +5,12 @@ import { DEFAULT_SHELL_SETTINGS } from "./shellSettings";
 const g = DEFAULT_SHELL_SETTINGS.island;
 
 describe("islandShape", () => {
+  it("stands the closed pill up on a side edge, keeps the open island as is", () => {
+    const flat = islandShape("compact", true, 200, g);
+    expect(islandShape("compact", true, 200, g, false, true)).toEqual({ width: flat.height, height: flat.width, radius: flat.radius });
+    expect(islandShape("expanded", true, 236, g, false, true)).toEqual(islandShape("expanded", true, 236, g));
+  });
+
   it("keeps pills as capsules", () => {
     for (const mode of ["compact", "hover"] as const) {
       const shape = islandShape(mode, false, 200, g);
@@ -40,9 +46,11 @@ describe("islandShape", () => {
   it("rounds the top corners and floats only as a capsule", () => {
     const shape = islandShape("compact", false, 200, g);
     const r = shape.radius;
-    expect(cornerRadii(shape, { ...g, style: "capsule" }, "top")).toEqual({ top: r, bottom: r });
-    expect(cornerRadii(shape, { ...g, style: "notch" }, "top")).toEqual({ top: 0, bottom: r });
-    expect(cornerRadii(shape, { ...g, style: "notch" }, "bottom")).toEqual({ top: r, bottom: 0 });
+    expect(cornerRadii(shape, { ...g, style: "capsule" }, "left")).toEqual({ topLeft: r, topRight: r, bottomLeft: r, bottomRight: r });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "top")).toEqual({ topLeft: 0, topRight: 0, bottomLeft: r, bottomRight: r });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "bottom")).toEqual({ topLeft: r, topRight: r, bottomLeft: 0, bottomRight: 0 });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "left")).toEqual({ topLeft: 0, topRight: r, bottomLeft: 0, bottomRight: r });
+    expect(cornerRadii(shape, { ...g, style: "notch" }, "right")).toEqual({ topLeft: r, topRight: 0, bottomLeft: r, bottomRight: 0 });
     expect(islandGap({ ...g, style: "capsule", topGap: 10 })).toBe(10);
     expect(islandGap({ ...g, style: "notch", topGap: 10 })).toBe(0);
   });

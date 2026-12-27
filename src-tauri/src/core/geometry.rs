@@ -61,16 +61,22 @@ pub struct MonitorArea {
 pub enum DockEdge {
     Top,
     Bottom,
+    Left,
+    Right,
 }
 
-/// Top-left position (physical px) of the island window: centered on the edge, moved by
-/// `offset_x` (physical px, kept on the monitor), `edge_offset` px away from the edge.
-pub fn dock_position(area: MonitorArea, window: (u32, u32), edge: DockEdge, offset_x: i32, edge_offset: i32) -> (i32, i32) {
-    let free_x = (i64::from(area.width) - i64::from(window.0)).max(0);
-    let x = (free_x / 2 + i64::from(offset_x)).clamp(0, free_x) + i64::from(area.x);
-    let y = match edge {
-        DockEdge::Top => i64::from(area.y) + i64::from(edge_offset),
-        DockEdge::Bottom => i64::from(area.y) + i64::from(area.height) - i64::from(window.1) - i64::from(edge_offset),
+/// Top-left position (physical px) of the island window: centered on the edge, moved along it
+/// by `offset` (physical px, kept on the monitor), `edge_offset` px away from the edge.
+pub fn dock_position(area: MonitorArea, window: (u32, u32), edge: DockEdge, offset: i32, edge_offset: i32) -> (i32, i32) {
+    let along = |free: i64, start: i32| (free.max(0) / 2 + i64::from(offset)).clamp(0, free.max(0)) + i64::from(start);
+    let free_x = i64::from(area.width) - i64::from(window.0);
+    let free_y = i64::from(area.height) - i64::from(window.1);
+    let gap = i64::from(edge_offset);
+    let (x, y) = match edge {
+        DockEdge::Top => (along(free_x, area.x), i64::from(area.y) + gap),
+        DockEdge::Bottom => (along(free_x, area.x), i64::from(area.y) + free_y - gap),
+        DockEdge::Left => (i64::from(area.x) + gap, along(free_y, area.y)),
+        DockEdge::Right => (i64::from(area.x) + free_x - gap, along(free_y, area.y)),
     };
     (x as i32, y as i32)
 }
@@ -156,6 +162,15 @@ mod tests {
         assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, 300, 0), (1000, 0));
         assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, -5000, 0), (0, 0));
         assert_eq!(dock_position(monitor, (520, 460), DockEdge::Top, 5000, 0), (1400, 0));
+    }
+
+    #[test]
+    fn side_edges_center_vertically_and_move_along_the_edge() {
+        let monitor = MonitorArea { x: 0, y: 0, width: 1920, height: 1032 };
+        assert_eq!(dock_position(monitor, (520, 700), DockEdge::Left, 0, 0), (0, 166));
+        assert_eq!(dock_position(monitor, (520, 700), DockEdge::Right, 0, 0), (1400, 166));
+        assert_eq!(dock_position(monitor, (520, 700), DockEdge::Right, -100, 0), (1400, 66));
+        assert_eq!(dock_position(monitor, (520, 700), DockEdge::Left, 5000, 0), (0, 332));
     }
 
     #[test]

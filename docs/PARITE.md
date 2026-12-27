@@ -6,7 +6,7 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 🔒 demande un accord (touche à Windows, au réseau ou au clavier global).
 
 ## Position et ancrage
-- ✅ Bord haut ou bas · ⬜ bords gauche et droite (pilule verticale qui s'ouvre vers l'intérieur)
+- ✅ Bord haut ou bas · ✅ bords gauche et droite (pilule verticale qui s'ouvre vers l'intérieur)
 - ✅ Style au repos : capsule flottante, encoche collée au bord, fine ligne
 - ✅ Compagnon animé (trois personnages originaux) qui réagit à la musique, aux minuteurs, à la batterie
   faible, à l’heure et au survol
