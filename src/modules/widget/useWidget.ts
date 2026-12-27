@@ -41,7 +41,12 @@ export function useWidget(code: string, interval: number, enabled: boolean, snap
     };
 
     const tick = () => {
-      worker ??= start();
+      try {
+        worker ??= start();
+      } catch (error) {
+        setResult({ ok: false, error: `impossible de lancer le code (${String(error)})` });
+        return;
+      }
       const running = worker;
       deadline = window.setTimeout(() => {
         running.terminate();
