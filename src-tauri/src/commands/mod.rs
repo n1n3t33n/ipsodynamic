@@ -7,6 +7,7 @@ pub mod notes;
 pub mod notifications;
 pub mod settings;
 pub mod shelf;
+pub mod assistants;
 pub mod shortcuts;
 pub mod system;
 pub mod weather;

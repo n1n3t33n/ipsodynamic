@@ -2,6 +2,7 @@
 //! gets its own sub-folder here and one line in `all()`.
 
 pub mod agents;
+pub mod assistants;
 pub mod clipboard;
 pub mod media;
 pub mod notes;
@@ -26,5 +27,6 @@ pub fn all() -> Vec<Box<dyn IslandModule>> {
         Box::new(timers::TimersModule),
         Box::new(notes::NotesModule),
         Box::new(shortcuts::ShortcutsModule::default()),
+        Box::new(assistants::AssistantsModule),
     ]
 }

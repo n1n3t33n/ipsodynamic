@@ -95,6 +95,8 @@ pub fn run() {
             commands::notifications::get_notifications,
             commands::notes::get_note,
             commands::notes::set_note,
+            commands::assistants::get_assistants,
+            commands::assistants::assistant_toggle,
             commands::shortcuts::get_apps,
             commands::shortcuts::apps_open,
             commands::shortcuts::apps_add,

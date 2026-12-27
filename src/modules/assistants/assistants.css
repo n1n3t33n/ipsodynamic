@@ -1,0 +1,23 @@
+/* Assistants tab: the apps tiles, in a fixed grid of four. */
+.assistants {
+  display: grid;
+  grid-template-rows: 22px auto;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+.assistants__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  grid-auto-rows: 62px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistants__monogram {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+  letter-spacing: 0.02em;
+}

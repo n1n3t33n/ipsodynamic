@@ -11,6 +11,7 @@ import {
   Settings2,
   StickyNote,
   SlidersHorizontal,
+  MessagesSquare,
   Timer,
   type LucideIcon,
 } from "lucide-react";
@@ -28,6 +29,7 @@ export const TAB_META: Record<TabId, { label: string; icon: LucideIcon }> = {
   timers: { label: "Minuteurs", icon: Timer },
   notes: { label: "Note", icon: StickyNote },
   apps: { label: "Apps", icon: LayoutGrid },
+  assistants: { label: "Assistants", icon: MessagesSquare },
   agents: { label: "Agents", icon: Bot },
 };
 

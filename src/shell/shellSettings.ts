@@ -133,6 +133,7 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     showTimers: true,
     showNotes: true,
     showApps: true,
+    showAssistants: true,
     showAgents: true,
     showInbox: true,
     order: [...DEFAULT_TAB_ORDER],

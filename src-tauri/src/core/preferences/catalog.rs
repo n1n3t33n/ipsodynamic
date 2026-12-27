@@ -309,9 +309,10 @@ fn tabs() -> Section {
                     ("timers", "Minuteurs"),
                     ("notes", "Note"),
                     ("apps", "Apps"),
+                    ("assistants", "Assistants"),
                     ("agents", "Agents"),
                 ]),
-                json!(["lead", "system", "drop", "timers", "notes", "apps", "agents"]),
+                json!(["lead", "system", "drop", "timers", "notes", "apps", "assistants", "agents"]),
             )
             .help("De gauche à droite dans la barre.")
             .when("enabled", on()),
@@ -326,6 +327,9 @@ fn tabs() -> Section {
                 .when("enabled", on()),
             field("Onglets affichés", "showNotes", "Note rapide", FieldKind::Toggle, json!(true)).when("enabled", on()),
             field("Onglets affichés", "showApps", "Apps épinglées", FieldKind::Toggle, json!(true)).when("enabled", on()),
+            field("Onglets affichés", "showAssistants", "Assistants", FieldKind::Toggle, json!(true))
+                .help("Vos assistants web, chacun dans un tiroir à côté de l'île (réglages : section Assistants).")
+                .when("enabled", on()),
             field("Onglets affichés", "showAgents", "Agents", FieldKind::Toggle, json!(true))
                 .help("Suit Claude Code : l'activer ajoute les hooks de l'île aux réglages de Claude Code.")
                 .when("enabled", on()),

@@ -14,6 +14,7 @@ pub const TAB_TOGGLES: &[(&str, &[&str])] = &[
     ("showTimers", &["timers"]),
     ("showNotes", &["notes"]),
     ("showApps", &["shortcuts"]),
+    ("showAssistants", &["assistants"]),
     ("showAgents", &["agents"]),
     ("showInbox", &["notifications"]),
 ];

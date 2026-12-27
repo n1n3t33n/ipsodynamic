@@ -12,6 +12,7 @@ const EMPTY_TEXT: Record<Placement, string> = {
   timers: "Aucun minuteur en cours.",
   notes: "La note rapide arrive.",
   apps: "Aucune app épinglée pour l'instant.",
+  assistants: "Ajoutez des assistants dans les réglages (section Assistants).",
   agents: "Aucun agent en cours.",
   notifications: "Aucune notification.",
 };

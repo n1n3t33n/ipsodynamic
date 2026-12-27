@@ -56,8 +56,8 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ⬜ Petits widgets scriptables (JavaScript isolé, lecture seule)
 
 ## Assistants IA et hooks
-- 🟡 Assistants web : proposés dans les applis épinglées (HTTPS, ouverts dans le navigateur) · ⬜ onglet
-  dédié qui les ouvre en tiroir dans l'île
+- ✅ Assistants web : proposés dans les applis épinglées (HTTPS, ouverts dans le navigateur) · ✅ onglet
+  dédié qui les ouvre en tiroir à côté de l'île (liste modifiable, HTTPS seulement, sans accès à l'île)
 - ✅ Suivi des agents de code · ✅ alerte quand un agent a fini · ⬜ connecteurs supplémentaires
   · ✅ notification de test (Réglages › À propos)
 

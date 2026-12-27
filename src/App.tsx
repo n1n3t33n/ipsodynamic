@@ -22,6 +22,7 @@ import { hideIsland, openQuickMenu } from "./shell/quickMenu";
 import { DiagnosticsOverlay } from "./shell/DiagnosticsOverlay";
 import { useDiagnostics } from "./shell/useDiagnostics";
 import { ShaderBackground } from "./shell/shader/ShaderBackground";
+import { useAssistantsContent } from "./modules/assistants/content";
 import { Companion } from "./modules/companion/Companion";
 import { useCompanion } from "./modules/companion/useCompanion";
 import { useIsland } from "./shell/useIsland";
@@ -70,6 +71,7 @@ export default function App() {
     useTimersContent(enabledModules.timers === true),
     useNotesContent(enabledModules.notes === true),
     useShortcutsContent(),
+    useAssistantsContent(enabledModules.assistants === true),
     useClockContent(enabledModules.system === true),
   ];
   const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
