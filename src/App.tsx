@@ -14,7 +14,7 @@ import { openSettings } from "./core/settings/ipc";
 import { controlMedia } from "./modules/media/ipc";
 import { coverBackdrop, useMediaSettings } from "./modules/media/settings";
 import { controlSystem } from "./modules/system/ipc";
-import { orderContents, type IslandContent } from "./shell/contents";
+import { orderContents, signalsOf, type IslandContent } from "./shell/contents";
 import { Island } from "./shell/Island";
 import { motionPrefs } from "./shell/motion";
 import { mutedItems, pillContent, pillIndicators } from "./shell/pill";
@@ -23,6 +23,7 @@ import { DiagnosticsOverlay } from "./shell/DiagnosticsOverlay";
 import { useDiagnostics } from "./shell/useDiagnostics";
 import { ShaderBackground } from "./shell/shader/ShaderBackground";
 import { useAssistantsContent } from "./modules/assistants/content";
+import { useWidgetContent } from "./modules/widget/content";
 import { Companion } from "./modules/companion/Companion";
 import { useCompanion } from "./modules/companion/useCompanion";
 import { useIsland } from "./shell/useIsland";
@@ -74,7 +75,9 @@ export default function App() {
     useAssistantsContent(enabledModules.assistants === true),
     useClockContent(enabledModules.system === true),
   ];
-  const contents = orderContents(modules.filter((c): c is IslandContent => c !== null));
+  const present = modules.filter((c): c is IslandContent => c !== null);
+  const widget = useWidgetContent(signalsOf(present), enabledModules.system === true);
+  const contents = orderContents(widget ? [...present, widget] : present);
   const pill = pillContent(contents, settings.compact, mutedItems(settings.behavior));
   const indicators = pillIndicators(contents, settings.compact);
   const cover = coverBackdrop(useMediaSettings(), contents.some((c) => c.id === "media"));

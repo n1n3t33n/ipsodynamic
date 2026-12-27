@@ -40,6 +40,11 @@ export interface IslandContent {
   signal?: AmbientSignal;
 }
 
+/** Signals the modules give (music playing, timer running, alert), without duplicates. */
+export function signalsOf(contents: readonly IslandContent[]): AmbientSignal[] {
+  return [...new Set(contents.flatMap((c) => (c.signal ? [c.signal] : [])))];
+}
+
 const PANEL_GAP_PX = 14;
 const PANEL_PADDING_PX = 22;
 export const MIN_EXPANDED_HEIGHT_PX = 110;

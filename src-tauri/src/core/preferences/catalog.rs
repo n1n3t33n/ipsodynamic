@@ -41,6 +41,16 @@ fn monitor_field(screens: &[Screen], legacy_monitor: usize) -> Field {
         .help("Aussi dans le menu de l'icône. Un écran débranché laisse la place à l'écran principal.")
 }
 
+/// Longest widget code accepted.
+const MAX_WIDGET_CHARS: usize = 4000;
+/// Starting point of the scriptable widget (same as `WIDGET_EXAMPLE` in src/modules/widget/sandbox.ts).
+const WIDGET_EXAMPLE: &str = r#"// render(data) renvoie le texte à afficher (80 caractères au plus).
+// data : time, date, hour, minute, weekday, music, timer, alert, battery { percent, charging }
+function render(data) {
+  const left = 18 - data.hour;
+  if (left > 0) return `Encore ${left} h avant 18 h`;
+  return data.music ? "Bonne écoute" : "Bonne soirée";
+}"#;
 /// Longest custom background accepted (a shader is a few lines).
 const MAX_SHADER_CHARS: usize = 8000;
 /// Starting point of the custom background; the island draws the same as the settings show.
@@ -251,6 +261,16 @@ fn overview() -> Section {
             toggle("Indicateurs", "weatherInPill", "Température dans l'île fermée", true)
                 .help("À côté de l'heure.")
                 .when("showWeather", json!(true)),
+            toggle("Widget", "widgetEnabled", "Widget scriptable", false).help(
+                "Une ligne de texte calculée par votre propre code JavaScript. Il tourne à part (Web Worker), ne reçoit que l'heure, la batterie et ce que l'île affiche, et n'a ni accès au réseau, ni à vos fichiers, ni aux commandes de l'île.",
+            ),
+            field("Widget", "widgetCode", "Code", text(MAX_WIDGET_CHARS, TextSyntax::Javascript), json!(WIDGET_EXAMPLE))
+                .help("Définissez render(data) et renvoyez un texte. Un calcul de plus d'une seconde est arrêté.")
+                .when("widgetEnabled", json!(true)),
+            field("Widget", "widgetInterval", "Rafraîchir toutes les", range(1.0, 60.0, 1.0, "s"), json!(5)).when("widgetEnabled", json!(true)),
+            toggle("Widget", "widgetInPill", "Dans l'île fermée", false)
+                .help("Son texte remplace l'heure quand rien d'autre n'est affiché.")
+                .when("widgetEnabled", json!(true)),
         ],
     }
 }

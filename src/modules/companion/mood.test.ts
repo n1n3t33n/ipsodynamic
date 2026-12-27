@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { moodFor } from "./mood";
-import { signalsOf } from "./useCompanion";
-import type { IslandContent } from "../../shell/contents";
+import { signalsOf, type IslandContent } from "../../shell/contents";
 
 const content = (id: string, signal?: IslandContent["signal"]): IslandContent => ({ id, priority: 0, badge: null, panel: null, panelHeight: 0, tab: "overview", signal });
 

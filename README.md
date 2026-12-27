@@ -40,23 +40,30 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
     teinté par l’accent) ; ombre ; contraste élevé ; économie GPU au repos ; accent Azur, Menthe, Ambre,
     Corail, Lilas, couleur de la pochette ou couleur personnalisée ; police Inter, Segoe UI, Space Grotesk,
     Rajdhani, Orbitron, Audiowide, Space Mono, matrice de points, afficheur 7 segments ou rétro (polices
-    libres SIL OFL, chargées seulement si choisies) ; taille du texte.
+    libres SIL OFL, chargées seulement si choisies) ; taille du texte ; *fond animé* dessiné par la
+    carte graphique (aurore, plasma, vagues, nébuleuse, ou votre propre shader GLSL, vérifié pendant la
+    frappe), avec son intensité ; *compagnon* : un petit personnage (pousse, nuage ou robot) dans l’île
+    fermée, qui danse avec la musique, se concentre pendant un minuteur, s’inquiète quand la batterie
+    est faible, somnole la nuit et se réjouit quand on survole l’île.
   - *Forme* : capsule flottante (quatre coins arrondis, écart réglable avec le haut de l'écran) ou
     encoche collée au bord ; pilule ou trait fin quand rien n'est affiché ; largeur et hauteur au repos,
     avec activité, au survol et ouverte ; arrondi des coins.
   - *Position* : écran (la liste suit les écrans branchés, le même choix que dans le menu de l'icône) ;
-    suivre la souris d’un écran à l’autre ; en haut ou en bas de l'écran (au-dessus de la barre des
-    tâches) ; décalage horizontal.
+    suivre la souris d’un écran à l’autre ; en haut, en bas (au-dessus de la barre des tâches), à gauche
+    ou à droite de l'écran (pilule verticale qui s’ouvre vers l’intérieur) ; décalage le long du bord.
   - *Île au repos* : ce que montre la pilule fermée (heure, musique, barres animées, notifications,
     volume et luminosité, agents) ; pastille verte quand une app utilise la caméra, orange pour le
     micro (lu dans les enregistrements de confidentialité de Windows, sans rien modifier).
   - *Vue d'ensemble* : horloge numérique ou à aiguilles, secondes, date, anneau de batterie qui
     pulse pendant la charge, débit réseau descendant et montant (mesuré seulement vue ouverte),
     météo en option (désactivée par défaut : l’adresse IP part chez geojs.io pour trouver la ville,
-    la position chez open-meteo.com, au plus une fois par demi-heure ; un clic actualise).
+    la position chez open-meteo.com, au plus une fois par demi-heure ; un clic actualise) ;
+    *widget scriptable* : une ligne calculée par votre code JavaScript (`render(data)`), exécuté à part
+    dans un Web Worker sans réseau, sans fichiers ni commandes de l’île, arrêté s’il dépasse une seconde ;
+    il peut remplacer l’heure dans l’île fermée.
   - *Onglets* : île ouverte en onglets, à la manière d'Obsidian Island : Aperçu (heure, date) ou
     Média pendant la lecture, puis Système, Dépôt (étagère, presse-papier), Minuteurs, Note, Apps,
-    Agents, et une cloche pour la liste des notifications. « Onglets affichés » est le seul endroit à
+    Assistants, Agents, et une cloche pour la liste des notifications. « Onglets affichés » est le seul endroit à
     régler : activer un onglet démarre aussi son module, et l'interrupteur reste éteint tant que le
     module est coupé (le menu de l'icône, › Modules, reste synchronisé).
     Réglable : page unique, onglet à l'ouverture (dernier utilisé, premier, le plus important),
@@ -79,6 +86,10 @@ Fermer puis rouvrir VS Code (ou le terminal) suffit ; dans le terminal déjà ou
   Les valeurs sont vérifiées côté Rust ; une valeur abîmée dans `config.json` revient à sa valeur par défaut.
 - Décalage vertical : `topOffset` dans `config.json` (dossier `%APPDATA%\dev.ipsodynamic.app`).
 - **Modules** (menu de l'icône) : tous désactivés par défaut.
+  - **Assistants** : vos assistants web (Réglages › Assistants, une ligne « Nom | https://… » chacun,
+    12 au maximum). Chacun s’ouvre dans son propre tiroir à côté de l’île ; un second clic le cache sans
+    fermer la conversation. Les tiroirs n’ouvrent que des adresses https de la liste et n’ont aucun
+    accès à l’île ni à vos fichiers.
   - **Lecture en cours** : titre, artiste, pochette et progression du lecteur que Windows considère
     actif (Spotify, navigateur, lecteur Windows…), avec lecture/pause, précédent, suivant. Rien n'est
     modifié en dehors du lecteur lui-même.

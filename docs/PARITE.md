@@ -53,7 +53,7 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Météo (vue d'ensemble) · ✅ météo aussi dans la pilule fermée
 - ⬜ Nom et force du Wi-Fi (option, Windows peut demander l'accès à la position)
 - ✅ Applications épinglées · ✅ ajout par nom + lien, propositions toutes prêtes
-- ⬜ Petits widgets scriptables (JavaScript isolé, lecture seule)
+- ✅ Petit widget scriptable (JavaScript isolé dans un Web Worker, lecture seule, sans réseau)
 
 ## Assistants IA et hooks
 - ✅ Assistants web : proposés dans les applis épinglées (HTTPS, ouverts dans le navigateur) · ✅ onglet

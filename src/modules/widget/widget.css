@@ -1,0 +1,40 @@
+.widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--radius-tile);
+  background: var(--fill-1);
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+
+.widget > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget svg {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.widget--waiting {
+  color: var(--fg-faint);
+}
+
+.widget--error,
+.widget--error svg {
+  color: var(--status-warning);
+}
+
+.widget-badge {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

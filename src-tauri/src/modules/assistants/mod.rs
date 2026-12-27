@@ -24,7 +24,7 @@ const DEFAULT_HEIGHT: f64 = 620.0;
 /// past the closed pill, so the pill stays visible and clickable.
 const DRAWER_INSET: f64 = 56.0;
 
-fn setting<'a>(app: &'a AppHandle) -> Option<Value> {
+fn setting(app: &AppHandle) -> Option<Value> {
     app.state::<IslandState>().config().module_setting(MODULE_ID).cloned()
 }
 

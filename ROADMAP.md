@@ -137,7 +137,8 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Réorganiser : ordre des onglets réglable (nouveau type de réglage « liste ordonnée »)
 - [x] Île au repos : choix des éléments de la pilule fermée (heure, musique, barres animées décoratives, notifications, volume, agents)
 - [ ] Plus tard : vrai spectre audio pour les barres (capture du son de Windows, à valider avant)
-- [ ] Plus tard : faire glisser l'île à la souris ; bords gauche et droit (île verticale)
+- [ ] Plus tard : faire glisser l'île à la souris
+- [x] Bords gauche et droit (pilule verticale qui s'ouvre vers l'intérieur)
 - [x] Refonte, étape 4 : paroles synchronisées (LRCLIB, cache disque, décalage, 1 ou 3 lignes, texte seul en repli)
 - [ ] Égaliseur sur le vrai niveau audio (capture du son de Windows, à valider avant)
 - [x] Refonte, étapes 5-6 (partie 1) : gestes sur l'île fermée (clic, double-clic, clic du milieu,
@@ -153,11 +154,15 @@ Ajouter une fonctionnalité = ajouter un dossier, sans toucher au reste.
 - [x] Liens épinglés (sites) dans Apps
 - [x] Option « Masquer l'île des captures d'écran » (désactivée par défaut)
 - [ ] Idées : état des builds ; raccourci clavier global pour ouvrir/fermer l'île (plus tard)
+- [x] v1 : fonds animés WebGL et éditeur de shader, compagnon animé, onglet Assistants (tiroirs),
+  widget scriptable (JavaScript isolé dans un Web Worker, lecture seule)
+- [ ] Après la v1 : connecteurs d'agents supplémentaires (ils modifient la configuration d'autres
+  logiciels : à valider avant)
 
 ### Phase 9 — Qualité et livraison (2 jours)
 - [ ] Tests : unitaires Rust par module, tests des services TS (objectif 80 %)
 - [ ] Revue sécurité (serveur local, fichiers de config modifiés)
-- [ ] Installeur Tauri (MSI/NSIS), puis paquet MSIX local si besoin des notifications
+- [x] Installeur Tauri (NSIS) · [ ] paquet MSIX local si besoin des notifications
 - Critère : installation propre, démarrage auto, désinstallation qui retire les hooks.
 
 ## Améliorations par rapport à l'original (repérées à l'analyse)

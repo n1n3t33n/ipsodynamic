@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import type { AmbientSignal, IslandContent } from "../../shell/contents";
+import { signalsOf, type IslandContent } from "../../shell/contents";
 import { moodFor, PET_MS, type Mood } from "./mood";
 
 const HOUR_CHECK_MS = 60_000;
-
-/** Signals the modules give (music playing, timer running, alert), without duplicates. */
-export function signalsOf(contents: readonly IslandContent[]): AmbientSignal[] {
-  return [...new Set(contents.flatMap((c) => (c.signal ? [c.signal] : [])))];
-}
 
 /** Controller: the companion's mood from the island's contents; hovering the island pats it. */
 export function useCompanion(contents: readonly IslandContent[], hovered: boolean): { mood: Mood; pet: () => void } {
