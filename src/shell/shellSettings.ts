@@ -1,3 +1,4 @@
+import { CHARACTER_IDS, type CharacterId } from "../modules/companion/mood";
 import { BACKGROUND_IDS, CUSTOM_SHADER_EXAMPLE, type BackgroundId } from "./shader/shaders";
 import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
@@ -33,6 +34,10 @@ export interface ShellSettings {
     /** Opacity of that background, 5-80 %. */
     backgroundIntensity: number;
     customShader: string;
+    /** Little character of the closed island; none = no companion. */
+    companion: CompanionChoice;
+    /** It stays at the left edge while an activity shows. */
+    companionBeside: boolean;
     accent: Accent;
     customAccent: string;
     font: FontId;
@@ -83,6 +88,8 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     background: "none",
     backgroundIntensity: 35,
     customShader: CUSTOM_SHADER_EXAMPLE,
+    companion: "none",
+    companionBeside: true,
     accent: "azure",
     customAccent: "#4ba3ff",
     font: "inter",
@@ -193,6 +200,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
       font: oneOf(FONT_IDS, appearance.font, d.appearance.font),
       background: oneOf(BACKGROUND_IDS, appearance.background, d.appearance.background),
+      companion: oneOf(COMPANION_CHOICES, appearance.companion, d.appearance.companion),
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule", idleStyle: island.idleStyle === "line" ? "line" : "pill" },
     position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },
@@ -238,6 +246,9 @@ export type FontId = keyof typeof FONT_STACKS;
 const FONT_IDS = Object.keys(FONT_STACKS) as FontId[];
 
 /** Root attributes and CSS variables that theme.css reads. */
+export type CompanionChoice = "none" | CharacterId;
+const COMPANION_CHOICES: readonly CompanionChoice[] = ["none", ...CHARACTER_IDS];
+
 export function themeAttributes(s: ShellSettings["appearance"], motion: MotionLevel) {
   const data: Record<string, string> = {
     theme: s.material,

@@ -94,6 +94,16 @@ fn appearance() -> Section {
             field("Fond animé", "customShader", "Shader personnalisé (GLSL)", text(MAX_SHADER_CHARS, TextSyntax::Glsl), json!(CUSTOM_SHADER))
                 .help("Écrivez une fonction vec3 shade(vec2 uv, float t) : uv va de 0 à 1, t compte les secondes, u_accent donne la couleur d'accent. Il tourne seulement dans la carte graphique, sans accès à vos fichiers.")
                 .when("background", json!("custom")),
+            field(
+                "Compagnon",
+                "companion",
+                "Compagnon",
+                choice(&[("none", "Aucun"), ("pip", "Pousse"), ("nimbus", "Nuage"), ("bolt", "Robot")]),
+                json!("none"),
+            )
+            .help("Un petit personnage dans l'île au repos : il danse avec la musique, se concentre pendant un minuteur, s'inquiète quand la batterie est faible, somnole la nuit et se réjouit quand vous survolez l'île."),
+            field("Compagnon", "companionBeside", "Rester à côté d'une activité", FieldKind::Toggle, json!(true))
+                .help("Il se tient au bord gauche quand l'île affiche la musique ou un minuteur ; sinon il n'apparaît que quand l'île est vide. Sans effet si aucun compagnon n'est choisi."),
             field("Matière", "gpuSaver", "Économie GPU au repos", FieldKind::Toggle, json!(false))
                 .help("Île fermée : plus de reflet flou de la pochette ni d'animation de fond."),
             field(

@@ -21,5 +21,6 @@ export function useMediaContent({ bars, systemOn }: { bars: boolean; systemOn: b
     panelHeight: MEDIA_PANEL_HEIGHT,
     tab: "media",
     pill: "media",
+    signal: state.status === "playing" ? "music" : undefined,
   };
 }

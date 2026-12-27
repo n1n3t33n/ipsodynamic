@@ -12,6 +12,10 @@ export type Placement = TabId | "notifications";
 /** Kinds of badge the user can hide from the closed island (settings section "compact"). */
 export type PillItem = "time" | "media" | "notifications" | "system" | "timers" | "agents";
 
+/** What is going on, for things that react to it (the companion): music playing, a timer
+ *  running, an alert to see. */
+export type AmbientSignal = "music" | "timer" | "alert";
+
 /** What a module contributes to the island. Modules never touch the shell directly. */
 export interface IslandContent {
   id: string;
@@ -32,6 +36,8 @@ export interface IslandContent {
   narrow?: boolean;
   /** A small mark kept at the closed island's edge whatever badge shows (camera in use). */
   indicator?: ReactNode | null;
+  /** What this content says is happening right now; omitted = nothing in particular. */
+  signal?: AmbientSignal;
 }
 
 const PANEL_GAP_PX = 14;

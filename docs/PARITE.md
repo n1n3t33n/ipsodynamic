@@ -8,7 +8,8 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 ## Position et ancrage
 - ✅ Bord haut ou bas · ⬜ bords gauche et droite (pilule verticale qui s'ouvre vers l'intérieur)
 - ✅ Style au repos : capsule flottante, encoche collée au bord, fine ligne
-- ⬜ Compagnon animé (trois personnages au choix) qui vit dans l'île et réagit à la musique, aux
+- ✅ Compagnon animé (trois personnages originaux) qui réagit à la musique, aux minuteurs, à la batterie
+  faible, à l’heure et au survol
   minuteurs, à la batterie et aux clics
 - ✅ Largeur et épaisseur de la pilule · ✅ chaque onglet prend la taille de son contenu (toujours)
 - ✅ Éléments de la pilule fermée : heure, musique, barres animées, minuteur, points caméra/micro

@@ -22,6 +22,8 @@ import { hideIsland, openQuickMenu } from "./shell/quickMenu";
 import { DiagnosticsOverlay } from "./shell/DiagnosticsOverlay";
 import { useDiagnostics } from "./shell/useDiagnostics";
 import { ShaderBackground } from "./shell/shader/ShaderBackground";
+import { Companion } from "./modules/companion/Companion";
+import { useCompanion } from "./modules/companion/useCompanion";
 import { useIsland } from "./shell/useIsland";
 import { usePillGestures, type GestureTargets } from "./shell/usePillGestures";
 import { useEnabledModules } from "./shell/useEnabledModules";
@@ -82,6 +84,10 @@ export default function App() {
     onPanelWheel: settings.behavior.swipeAction === "dismiss" ? () => undefined : tabController.onPanelWheel,
   };
   const diagnostics = useDiagnostics();
+  const { mood } = useCompanion(contents, mode === "hover");
+  const character = settings.appearance.companion;
+  const companion = character === "none" ? undefined : <Companion character={character} mood={mood} />;
+  const companionEdge = character !== "none" && settings.appearance.companionBeside ? <Companion character={character} mood={mood} small /> : undefined;
   return (
     <MotionConfig reducedMotion={motion === "full" ? "never" : "always"}>
       <Island
@@ -98,6 +104,8 @@ export default function App() {
         tabSettings={settings.tabs}
         onOpenSettings={settings.behavior.settingsButton ? openSettingsWindow : undefined}
         cover={cover}
+        companion={companion}
+        companionEdge={companionEdge}
         background={
           <ShaderBackground settings={settings.appearance} running={!settings.appearance.gpuSaver || mode === "expanded"} animate={motion !== "off"} />
         }

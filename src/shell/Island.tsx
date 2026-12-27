@@ -49,24 +49,29 @@ interface IslandProps {
   cover: CoverBackdrop | null;
   /** Animated background drawn behind the content (WebGL), if any. */
   background?: ReactNode;
+  /** The companion, shown when the closed island has nothing else to show. */
+  companion?: ReactNode;
+  /** Its small version, at the left edge beside an activity; omitted = it hides then. */
+  companionEdge?: ReactNode;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover, background } = props;
+  const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover, background, companion, companionEdge } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
   const sections = useSectionHeights();
-  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0, sections.heights), geometry, !top && indicators.length === 0);
+  const shape = islandShape(mode, widensPill(top), expandedHeight(shown, barShown ? TAB_BAR_PX : 0, sections.heights), geometry, !top && indicators.length === 0 && !companion);
   const expanded = mode === "expanded";
   const swap = swapVariants(motionPrefs);
   const panel = panelVariants(motionPrefs);
   const page = tabPageVariants(motionPrefs);
   // The idle pill stays empty: calm at rest; its name only shows while hovered (if wanted).
   const idleLabel = mode === "hover" && geometry.showIdleName ? "idle" : null;
-  const labelKey = expanded ? null : top ? top.id : idleLabel;
+  const labelKey = expanded ? null : top ? top.id : companion ? "companion" : idleLabel;
+  const besideActivity = !expanded && top !== undefined && companionEdge !== undefined;
   const barAtBottom = tabSettings.position === "bottom";
   const corners = cornerRadii(shape, geometry, edge);
   const gap = islandGap(geometry);
@@ -76,7 +81,7 @@ export function Island(props: IslandProps) {
   return (
     <motion.div
       ref={islandRef}
-      className={`island island--${mode}`}
+      className={`island island--${mode}${besideActivity ? " island--with-companion" : ""}`}
       data-mode={mode}
       initial={false}
       style={placement}
@@ -112,10 +117,12 @@ export function Island(props: IslandProps) {
       <AnimatePresence mode="popLayout" initial={false}>
         {labelKey && (
           <motion.span key={labelKey} className="island__label" variants={swap} initial="initial" animate="animate" exit="exit">
-            {top ? top.badge : <span className="island__idle">{IDLE_LABEL}</span>}
+            {top ? top.badge : (companion ?? <span className="island__idle">{IDLE_LABEL}</span>)}
           </motion.span>
         )}
       </AnimatePresence>
+
+      {besideActivity && <span className="island__companion-edge">{companionEdge}</span>}
 
       {!expanded && indicators.length > 0 && (
         <span className="island__indicators">

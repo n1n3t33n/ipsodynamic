@@ -1,0 +1,146 @@
+/* The companion: predetermined loops, so CSS animations (they keep running when the page is busy).
+   Only transform and opacity move. */
+.companion {
+  position: relative;
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.companion--small {
+  width: 18px;
+  height: 18px;
+}
+
+.companion__figure {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 90%;
+}
+
+.companion__body {
+  fill: var(--accent);
+}
+
+.companion__leaf {
+  fill: color-mix(in srgb, var(--accent) 55%, white);
+}
+
+.companion__antenna,
+.companion__line {
+  fill: none;
+  stroke: #0b0b10;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.companion__antenna {
+  stroke: color-mix(in srgb, var(--accent) 55%, white);
+}
+
+.companion__eye {
+  fill: #0b0b10;
+}
+
+.companion__eye--blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: companion-blink 4.2s infinite;
+}
+
+.companion--idle .companion__figure {
+  animation: companion-breathe 3.6s ease-in-out infinite;
+}
+
+.companion--dance .companion__figure {
+  animation: companion-dance 0.9s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.companion--focus .companion__figure {
+  animation: companion-breathe 2.4s ease-in-out infinite;
+}
+
+.companion--sleepy .companion__figure {
+  animation: companion-breathe 5s ease-in-out infinite;
+}
+
+.companion--alarm .companion__figure {
+  animation: companion-shake 0.5s ease-in-out infinite;
+}
+
+.companion--happy .companion__figure {
+  animation: companion-hop 0.6s cubic-bezier(0.23, 1, 0.32, 1) 2;
+}
+
+.companion__z {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  font-size: 9px;
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted);
+  animation: companion-z 2.6s ease-out infinite;
+}
+
+@keyframes companion-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes companion-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.04, 0.96); }
+}
+
+@keyframes companion-dance {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-2px) rotate(8deg); }
+}
+
+@keyframes companion-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.2px); }
+  75% { transform: translateX(1.2px); }
+}
+
+@keyframes companion-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(0) scale(1.1, 0.9); }
+  60% { transform: translateY(-4px) scale(0.95, 1.05); }
+}
+
+@keyframes companion-z {
+  0% { opacity: 0; transform: translate(0, 2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(3px, -5px); }
+}
+
+/* Motion off (setting or system): the face still tells the mood, nothing moves. */
+[data-motion="off"] .companion *,
+[data-motion="off"] .companion {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion *,
+  .companion {
+    animation: none !important;
+  }
+}
+
+/* Beside an activity on the closed island: at the left edge, the badge makes room. */
+.island__companion-edge {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.island--with-companion .island__label {
+  padding-left: 22px;
+}

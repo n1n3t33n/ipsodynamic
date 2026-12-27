@@ -21,5 +21,6 @@ export function useTimersContent(enabled: boolean): IslandContent | null {
     tab: "timers",
     count: running > 0 ? running : undefined,
     pill: "timers",
+    signal: timers.alert ? "alert" : running > 0 ? "timer" : undefined,
   };
 }

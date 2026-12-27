@@ -24,6 +24,7 @@ export function useSystemContent(islandWidth: number): IslandContent | null {
     panelHeight: layout.height,
     tab: "system",
     pill: "system",
+    signal: system.alert?.kind === "lowBattery" ? "alert" : undefined,
     indicator: devicesInUse(system.state).length > 0 ? <PrivacyDots state={system.state} /> : null,
   };
 }
