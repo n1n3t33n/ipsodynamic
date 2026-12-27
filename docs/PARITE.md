@@ -10,10 +10,9 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Style au repos : capsule flottante, encoche collée au bord, fine ligne
 - ✅ Compagnon animé (trois personnages originaux) qui réagit à la musique, aux minuteurs, à la batterie
   faible, à l’heure et au survol
-  minuteurs, à la batterie et aux clics
 - ✅ Largeur et épaisseur de la pilule · ✅ chaque onglet prend la taille de son contenu (toujours)
 - ✅ Éléments de la pilule fermée : heure, musique, barres animées, minuteur, points caméra/micro
-  · ⬜ compagnon
+  · ✅ compagnon
 - ✅ Décalage depuis le bord et décalage horizontal · ✅ recentrer (bouton de remise à zéro du curseur)
 
 ## Écrans
