@@ -20,6 +20,18 @@ pub enum FieldKind {
     Color,
     /// Every option once, in the order the user chose.
     Order { options: Vec<ChoiceOption> },
+    /// Free text of at most `max_chars` characters; code is edited on several lines.
+    #[serde(rename_all = "camelCase")]
+    Text { max_chars: usize, syntax: TextSyntax },
+}
+
+/// What a text setting holds, so the settings window picks the editor (and checks GLSL).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum TextSyntax {
+    Plain,
+    Glsl,
+    Javascript,
 }
 
 /// Show a field only while another field of the same section has a given value.
@@ -80,6 +92,13 @@ impl Field {
             FieldKind::Order { options } => {
                 let list = value.as_array().ok_or_else(|| self.error("a list of options"))?;
                 Ok(Value::from(complete_order(list, options)))
+            }
+            FieldKind::Text { max_chars, .. } => {
+                let text = value.as_str().ok_or_else(|| self.error("a text"))?;
+                if text.chars().count() > *max_chars {
+                    return Err(self.error(&format!("at most {max_chars} characters")));
+                }
+                Ok(Value::String(text.replace('\0', "")))
             }
         }
     }
@@ -149,6 +168,10 @@ pub mod build {
         FieldKind::Order { options: option_list(options) }
     }
 
+    pub fn text(max_chars: usize, syntax: super::TextSyntax) -> FieldKind {
+        FieldKind::Text { max_chars, syntax }
+    }
+
     pub fn range(min: f64, max: f64, step: f64, unit: &str) -> FieldKind {
         FieldKind::Range { min, max, step, unit: unit.into() }
     }
@@ -178,6 +201,15 @@ mod tests {
         let f = field("g", "order", "Ordre", order(&[("a", "A"), ("b", "B"), ("c", "C")]), json!(["a", "b", "c"]));
         assert_eq!(f.validate(&json!(["c", "a", "c", "zzz"])), Ok(json!(["c", "a", "b"])));
         assert!(f.validate(&json!("a")).is_err());
+    }
+
+    #[test]
+    fn texts_are_bounded_and_lose_nul_characters() {
+        let f = field("g", "code", "Code", text(5, super::TextSyntax::Glsl), json!(""));
+        assert_eq!(f.validate(&json!("a\u{0}b")), Ok(json!("ab")));
+        assert_eq!(f.validate(&json!("ééééé")), Ok(json!("ééééé")));
+        assert!(f.validate(&json!("toolong")).is_err());
+        assert!(f.validate(&json!(3)).is_err());
     }
 
     #[test]

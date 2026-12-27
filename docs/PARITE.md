@@ -41,7 +41,8 @@ application n'est repris : seulement ce qu'elle permet de faire. ✅ fait · �
 - ✅ Thèmes : graphite (sombre), porcelaine (clair), encre (noir OLED), verre, néon, soie
 - ✅ Polices au choix : Inter, système, Space Grotesk, Rajdhani, Orbitron, Audiowide, Space Mono,
   matrice de points, afficheur 7 segments, rétro
-- ⬜ Fonds animés (shaders WebGL) avec intensité réglable et éditeur personnalisé
+- ✅ Fonds animés (shaders WebGL : aurore, plasma, vagues, nébuleuse) avec intensité réglable et éditeur
+  personnalisé vérifié en direct
 - ✅ Couleur d'accent, y compris d'après la pochette
 - ✅ Style de la barre de progression : lueur, vague, barres d'égaliseur, segments
 - ✅ Lueur de la pochette · ✅ force de la lueur et richesse des couleurs (Musique) · ✅ économie GPU au repos

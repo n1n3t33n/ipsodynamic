@@ -75,6 +75,27 @@ export function RangeControl({ id, label, value, onChange, kind }: ControlProps<
   );
 }
 
+/** Free text; code is edited in a monospace box, saved as you type (Rust checks the length). */
+export function TextControl({ id, label, value, onChange, maxChars, syntax }: ControlProps<string> & { maxChars: number; syntax: TextSyntax }) {
+  const code = syntax !== "plain";
+  const change = (e: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => onChange(e.target.value.slice(0, maxChars));
+  if (!code) return <input id={id} className="st-text" aria-label={label} value={value} maxLength={maxChars} onChange={change} />;
+  return (
+    <textarea
+      id={id}
+      className="st-text st-text--code"
+      aria-label={label}
+      value={value}
+      maxLength={maxChars}
+      spellCheck={false}
+      rows={10}
+      onChange={change}
+    />
+  );
+}
+
+type TextSyntax = Extract<FieldKind, { type: "text" }>["syntax"];
+
 export function ColorControl({ id, label, value, onChange }: ControlProps<string>) {
   return (
     <label className="st-color">

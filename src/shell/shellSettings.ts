@@ -1,3 +1,4 @@
+import { BACKGROUND_IDS, CUSTOM_SHADER_EXAMPLE, type BackgroundId } from "./shader/shaders";
 import type { DockEdge } from "../core/geometry";
 import type { SettingsValues } from "../core/settings/types";
 import type { GestureSettings } from "./gestures";
@@ -27,6 +28,11 @@ export interface ShellSettings {
     highContrast: boolean;
     /** Closed island: no blurred cover reflection nor background motion. */
     gpuSaver: boolean;
+    /** Animated WebGL background of the island. */
+    background: BackgroundId;
+    /** Opacity of that background, 5-80 %. */
+    backgroundIntensity: number;
+    customShader: string;
     accent: Accent;
     customAccent: string;
     font: FontId;
@@ -74,6 +80,9 @@ export const DEFAULT_SHELL_SETTINGS: ShellSettings = {
     shadow: true,
     highContrast: false,
     gpuSaver: false,
+    background: "none",
+    backgroundIntensity: 35,
+    customShader: CUSTOM_SHADER_EXAMPLE,
     accent: "azure",
     customAccent: "#4ba3ff",
     font: "inter",
@@ -183,6 +192,7 @@ export function readShellSettings(values: SettingsValues): ShellSettings {
       accent: oneOf(ACCENTS, appearance.accent, d.appearance.accent),
       customAccent: HEX.test(appearance.customAccent) ? appearance.customAccent : d.appearance.customAccent,
       font: oneOf(FONT_IDS, appearance.font, d.appearance.font),
+      background: oneOf(BACKGROUND_IDS, appearance.background, d.appearance.background),
     },
     island: { ...island, style: island.style === "notch" ? "notch" : "capsule", idleStyle: island.idleStyle === "line" ? "line" : "pill" },
     position: { ...position, edge: position.edge === "bottom" ? "bottom" : "top" },

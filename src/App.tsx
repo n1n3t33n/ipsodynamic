@@ -21,6 +21,7 @@ import { mutedItems, pillContent, pillIndicators } from "./shell/pill";
 import { hideIsland, openQuickMenu } from "./shell/quickMenu";
 import { DiagnosticsOverlay } from "./shell/DiagnosticsOverlay";
 import { useDiagnostics } from "./shell/useDiagnostics";
+import { ShaderBackground } from "./shell/shader/ShaderBackground";
 import { useIsland } from "./shell/useIsland";
 import { usePillGestures, type GestureTargets } from "./shell/usePillGestures";
 import { useEnabledModules } from "./shell/useEnabledModules";
@@ -97,6 +98,9 @@ export default function App() {
         tabSettings={settings.tabs}
         onOpenSettings={settings.behavior.settingsButton ? openSettingsWindow : undefined}
         cover={cover}
+        background={
+          <ShaderBackground settings={settings.appearance} running={!settings.appearance.gpuSaver || mode === "expanded"} animate={motion !== "off"} />
+        }
       />
       {diagnostics && <DiagnosticsOverlay figures={diagnostics} />}
     </MotionConfig>

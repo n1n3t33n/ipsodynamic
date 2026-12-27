@@ -9,7 +9,9 @@ export type FieldKind =
   | { type: "choice"; options: ChoiceOption[] }
   | { type: "range"; min: number; max: number; step: number; unit: string }
   | { type: "color" }
-  | { type: "order"; options: ChoiceOption[] };
+  | { type: "order"; options: ChoiceOption[] }
+  /** Code (glsl, javascript) is edited on several lines in a monospace box. */
+  | { type: "text"; maxChars: number; syntax: "plain" | "glsl" | "javascript" };
 
 export type SettingValue = boolean | number | string | string[];
 

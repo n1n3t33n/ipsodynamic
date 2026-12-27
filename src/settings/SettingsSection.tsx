@@ -2,7 +2,8 @@ import { RotateCcw } from "lucide-react";
 import type { Field, Section, SettingValue } from "../core/settings/types";
 import { ICON_SM, ICON_STROKE } from "../shell/icons";
 import { ConfirmButton } from "./ConfirmButton";
-import { ChoiceControl, ColorControl, OrderControl, RangeControl, ToggleControl } from "./FieldControls";
+import { ChoiceControl, ColorControl, OrderControl, RangeControl, TextControl, ToggleControl } from "./FieldControls";
+import { useGlslCheck } from "./useGlslCheck";
 import { conditionText, displayValue, groupFields, isDefault, isVisible, type SectionValues } from "./model";
 
 interface SectionProps {
@@ -15,6 +16,18 @@ interface SectionProps {
 }
 
 const WIDE_CHOICE_MIN = 3;
+
+/** Under a shader editor: whether it compiles, and the first error at the user's line. */
+function ShaderCheck({ source }: { source: string }) {
+  const check = useGlslCheck(source);
+  if (check.state === "checking") return null;
+  const text = check.state === "ok" ? "Le shader compile." : `Erreur : ${check.message}`;
+  return (
+    <p className={`st-row__help st-check st-check--${check.state}`} aria-live="polite">
+      {text}
+    </p>
+  );
+}
 
 function Control({ section, field, value, onChange }: { section: Section; field: Field; value: SettingValue; onChange: SectionProps["onChange"] }) {
   const id = `${section.id}-${field.key}`;
@@ -31,6 +44,13 @@ function Control({ section, field, value, onChange }: { section: Section; field:
       return <ColorControl {...common} value={String(value)} onChange={set} />;
     case "order":
       return <OrderControl {...common} value={Array.isArray(value) ? value : []} onChange={set} options={field.kind.options} />;
+    case "text":
+      return (
+        <>
+          <TextControl {...common} value={String(value)} onChange={set} maxChars={field.kind.maxChars} syntax={field.kind.syntax} />
+          {field.kind.syntax === "glsl" && <ShaderCheck source={String(value)} />}
+        </>
+      );
   }
 }
 
@@ -40,7 +60,7 @@ function FieldRow({ section, field, values, searching, onChange }: Omit<SectionP
   const value = displayValue(field, values);
   const condition = visible ? null : conditionText(section, field);
   // Three options or more (or a list to reorder) do not fit beside the label: the control goes below it.
-  const wide = field.kind.type === "order" || (field.kind.type === "choice" && field.kind.options.length >= WIDE_CHOICE_MIN);
+  const wide = field.kind.type === "order" || field.kind.type === "text" || (field.kind.type === "choice" && field.kind.options.length >= WIDE_CHOICE_MIN);
   return (
     <div className={`st-row${wide ? " st-row--wide" : ""}${visible ? "" : " st-row--inactive"}`}>
       <div className="st-row__text">

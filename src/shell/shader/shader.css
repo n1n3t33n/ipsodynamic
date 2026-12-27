@@ -1,0 +1,10 @@
+/* Animated background: behind the content and the sheen, clipped by the island's shape. */
+.island__shader {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--shader-opacity, 0.35);
+  pointer-events: none;
+}

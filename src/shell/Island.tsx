@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { IslandMode } from "../core/types";
 import { expandedHeight, type IslandContent } from "./contents";
@@ -47,13 +47,15 @@ interface IslandProps {
   onOpenSettings?: () => void;
   /** Given = the cover tints the open island. */
   cover: CoverBackdrop | null;
+  /** Animated background drawn behind the content (WebGL), if any. */
+  background?: ReactNode;
 }
 
 const IDLE_LABEL = "ipsodynamic";
 
 /** Display only: shape and material of the island; modules provide the content. */
 export function Island(props: IslandProps) {
-  const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover } = props;
+  const { islandRef, mode, gestures, contents, pill: top, indicators, geometry, edge, motionPrefs, tabs, tabSettings, onOpenSettings, cover, background } = props;
   const shown = pageContents(contents, tabs.current, tabSettings);
   const barShown = tabs.showBar || onOpenSettings !== undefined;
   const sections = useSectionHeights();
@@ -91,6 +93,7 @@ export function Island(props: IslandProps) {
       {...gestures}
     >
       <span className="island__backdrop" aria-hidden />
+      {background}
       <AnimatePresence initial={false}>
         {expanded && cover && (
           <motion.span

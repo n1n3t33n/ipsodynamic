@@ -1,8 +1,8 @@
 //! Settings of the island itself (look, shape, motion, behaviour). Modules add their own
 //! sections through `IslandModule::settings_section`. Values are read by `src/shell/shellSettings.ts`.
 
-use super::schema::build::{choice, field, order, range};
-use super::schema::{ChoiceOption, Field, FieldKind, Section};
+use super::schema::build::{choice, field, order, range, text};
+use super::schema::{ChoiceOption, Field, FieldKind, Section, TextSyntax};
 use serde_json::json;
 
 /// The island window is 520 px wide (tauri.conf.json); the open island must fit inside.
@@ -41,6 +41,11 @@ fn monitor_field(screens: &[Screen], legacy_monitor: usize) -> Field {
         .help("Aussi dans le menu de l'icône. Un écran débranché laisse la place à l'écran principal.")
 }
 
+/// Longest custom background accepted (a shader is a few lines).
+const MAX_SHADER_CHARS: usize = 8000;
+/// Starting point of the custom background; the island draws the same as the settings show.
+const CUSTOM_SHADER: &str = "// uv : position de 0 à 1 · t : secondes · u_accent : couleur d'accent\nvec3 shade(vec2 uv, float t) {\n  float d = length(uv - 0.5);\n  float ring = 0.5 + 0.5 * sin(d * 18.0 - t * 2.0);\n  return u_accent * ring * (1.0 - d);\n}";
+
 fn appearance() -> Section {
     Section {
         id: "appearance".into(),
@@ -70,6 +75,25 @@ fn appearance() -> Section {
             field("Matière", "shadow", "Ombre portée", FieldKind::Toggle, json!(true)),
             field("Matière", "highContrast", "Contraste élevé", FieldKind::Toggle, json!(false))
                 .help("Textes secondaires plus marqués."),
+            field(
+                "Fond animé",
+                "background",
+                "Fond",
+                choice(&[
+                    ("none", "Aucun"),
+                    ("aurora", "Aurore"),
+                    ("plasma", "Plasma"),
+                    ("waves", "Vagues"),
+                    ("nebula", "Nébuleuse"),
+                    ("custom", "Personnalisé"),
+                ]),
+                json!("none"),
+            )
+            .help("Dessiné par la carte graphique, 30 images/s, en demi-résolution, teinté par la couleur d'accent."),
+            field("Fond animé", "backgroundIntensity", "Intensité", range(5.0, 80.0, 5.0, "%"), json!(35)),
+            field("Fond animé", "customShader", "Shader personnalisé (GLSL)", text(MAX_SHADER_CHARS, TextSyntax::Glsl), json!(CUSTOM_SHADER))
+                .help("Écrivez une fonction vec3 shade(vec2 uv, float t) : uv va de 0 à 1, t compte les secondes, u_accent donne la couleur d'accent. Il tourne seulement dans la carte graphique, sans accès à vos fichiers.")
+                .when("background", json!("custom")),
             field("Matière", "gpuSaver", "Économie GPU au repos", FieldKind::Toggle, json!(false))
                 .help("Île fermée : plus de reflet flou de la pochette ni d'animation de fond."),
             field(
